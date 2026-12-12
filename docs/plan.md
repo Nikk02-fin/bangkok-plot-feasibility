@@ -26,6 +26,11 @@
 - Verifier briefs give the spec and the sources and ask for fixtures: expected values and the clause each rests on. They never ask for its reasoning and never mention transcripts.
 - The `src` of prayushkale/general-machines-assignment is never opened.
 - `trace/phase` is set at the start of every milestone (`build-m0` ... `build-m9`).
+- Every UI task from M4.3 on reads `DESIGN.md` (written by the impeccable skill's document job from shipped design A).
+- Skills, one job each: impeccable document (DESIGN.md, once), oil-ui (the two layouts as a comparison plus its differentiation check), impeccable critique (both layout screenshots, findings fixed before the candidate sees them), design-taste-frontend (app-frame rules and its `gate.mjs` with the app-screen `--kind`, after the pick), impeccable audit then polish (M7), impeccable harden (M8). frontend-design is never loaded next to design-taste-frontend.
+- Competitor screenshots live in `~/Desktop/GM-check/competitors/` and never enter the repo.
+- Sellable area and unit count are editable assumptions with the default stated on screen (net-to-gross efficiency 70 %, average unit 35 m²) until `docs/research/followup-research.md` lands; then its defaults replace these. Never a silent constant.
+- The repo is private until rc1 (Sun about 23:30): Pages is down, CI skips the deploy, live-URL specs skip with a message. Checks run on the local build.
 
 ## Review Focus
 
@@ -36,6 +41,8 @@ Judges "will try to break it". These five inputs are the most likely to bite and
 3. A plot partly or wholly outside the traced block: a "what-if" banner, rules still computed (M4 step 4).
 4. A plot so small the inset is empty, or so large that floor area passes 30,000 m²: "no legal building" with the rule that blocks it, or the 18 m road cap (M3 step 6, M5 step 5).
 5. Basemap or site file fails to load: the envelope and designs still render on plain ground with a banner (M2 step 6, M7 step 3).
+6. A share link that is tampered, oversized or from another version: the example plot loads with "This link couldn't be read", never a crash (M4.1 step 1 and step 5).
+7. A user who pans or zooms away from the plot: a pin below zoom 14 and a "Back to my plot" button bring it back (M4.2 step 4).
 
 ## Schedule
 
@@ -50,13 +57,18 @@ Clock started Sat 12 Dec 14:14 IST. Deadline Mon 14 Dec 14:14 IST. Target submit
 | Sat 20:00 to 20:30 | Break | | | |
 | Sat 20:30 to Sun 00:30 | **M3** geometry for any plot shape | S2 | Fable 5.2, effort xhigh + verifier | Verifier geometry fixtures and the property test pass |
 | **Sun 00:30 to 06:30** | **Sleep 1.** Night queue 1 runs unattended | S2 | | `docs/night-1.md` written, nothing pushed |
-| Sun 06:30 to 10:30 | **M4** site data, zone check, drawing, state | S3 | Fable 5.2, effort high | Draw a plot on the live map: envelope within 100 ms, zone badge correct |
-| Sun 10:30 to 14:30 | **M5** designs, checklists, floor table | S3 | Fable 5.2 | At least 2 designs; every floor table sums to its header |
-| Sun 14:30 to 15:00 | Break | | | |
-| Sun 15:00 to 18:00 | **M6** rules panel, toggles, inputs | S4 | Opus 5.5 | Each toggle changes the 3D and a number, with zero reloads |
-| Sun 18:00 to 21:00 | **M7** client-ready pass, failure states, perf rerun | S4 | Opus 5.5 | Screens saved; fps still at or above 50 |
-| Sun 21:00 to 23:30 | **M8** break-it: verifier attacks, reviewer pass | S4 | Opus 5.5 + verifier (opus) + reviewer (fable) | Every finding fixed or listed under known limits |
-| Sun 23:30 to Mon 00:00 | Buffer, tag `rc1` | S4 | | Tag pushed, live URL on `rc1` |
+| Sat 17:30 to 21:15 | **M4** site data, zone check, drawing, state (done early) | S3 | Opus 5.5, effort high | Draw a plot: envelope within 100 ms, zone badge correct (local build; repo private) |
+| Sat 21:15 to 23:00 | **M4.1** share link, **M4.2** never lose the plot | S3 | Opus 5.5 | Copied link reopens with identical numbers; 5 bad links fall back; pin and back button e2e |
+| Sat 23:00 to Sun 00:30 | **M4.3** DESIGN.md, two layouts, oil-ui comparison, impeccable critique | S3 | Opus 5.5 | `docs/screens/layout-1.png`, `layout-2.png`; **stop for the candidate's pick** |
+| **Sun 00:30 to 06:30** | **Sleep 1** | | | |
+| Sun 06:30 to 07:30 | Picked layout: taste app-frame rules, `gate.mjs` against the dev server | S4 | Opus 5.5 | Gate passes for the app-screen kind |
+| Sun 07:30 to 11:30 | **M5** three designs, parking placement, checklists, floor tables, also considered | S4 | Opus 5.5 | 3 designs; every floor table sums to its header |
+| Sun 11:30 to 15:00 | **M6** verdict sentence, "why this number", toggles in the popover | S4 | Opus 5.5 | Every figure opens its derivation; each toggle changes the 3D and a number |
+| Sun 15:00 to 15:30 | Break | | | |
+| Sun 15:30 to 18:30 | **M7** 3D labels, impeccable audit then polish, perf rerun | S5 | Opus 5.5 | Screens saved; fps at or above 50 |
+| Sun 18:30 to 21:30 | **M8** impeccable harden, verifier break-it, Fable reviewer | S5 | Opus 5.5 + verifier (opus) + reviewer (fable) | Every finding fixed or listed under known limits |
+| Sun 21:30 to 23:00 | Stretch, first to cut: AI eval | S5 | Opus 5.5 | Scores for haiku, sonnet, opus in `docs/ai-eval.md` |
+| Sun 23:00 to Mon 00:00 | Tag `rc1`, repo public, Pages re-enabled, every live check rerun | S5 | | Live URL on `rc1`; live specs pass |
 | **Mon 00:00 to 06:00** | **Sleep 2.** Night queue 2 runs unattended | S4 | | `docs/night-2.md` written, nothing pushed |
 | Mon 06:00 to 08:00 | **M9a** fixes from night 2, freeze | S5 | Opus 5.5 | Tag `final`; no code changes after this |
 | Mon 08:00 to 11:00 | **Candidate writes the Google Doc** (3 h) | none | | Seven parts written by the candidate |
@@ -283,59 +295,89 @@ export function compute(input: AppInput): Result;       // pure. `Design` and `N
 - [ ] **Step 5 (Review Focus 1):** e2e: dragging a vertex across an edge shows "The outline crosses itself" and the last valid envelope stays on screen.
 - [ ] **Step 6: Check.** `draw.spec.ts`: load a preset, set the road to 16 m: the envelope mesh is set within 100 ms; drag a vertex for 2 s: the mesh updates every frame and `performance.getEntriesByType('navigation').length` stays 1. Zone badge reads "ย.10-4 (approximate)". Commit: `drawing, zone check, live compute`.
 
-### Task M5: Designs, checklists, floor table (Sun 10:30 to 14:30, S3)
+### Task M4.1: Share link (Sat 21:15 to 22:15, S3)
 
-**Files:** Create `src/designs/types.ts`, `src/designs/generate.ts`, `src/designs/check.ts`, `tests/designs/generate.test.ts`, `tests/designs/check.test.ts`.
+**Files:** Modify `src/state/url.ts`, `src/state/app.ts`, `src/App.tsx`. Create `src/ui/CopyLink.tsx`, `tests/e2e/link.spec.ts`. Extend `tests/state/url.test.ts`.
 
-**Interfaces:** Consumes `Envelope`, `plateAt`, `areaM2`, `openSpaceMin`, `parkingMin`, `areaBreakdown`. Produces:
+**Interfaces:** Produces `readLink(hash: string): { kind: 'none' } | { kind: 'ok'; input: AppInput } | { kind: 'bad' }` (replaces `decodeHash`) and `encodeHash(i: AppInput): string`. Format `v=1`: ring as lng,lat pairs at 7 decimals, frontage edge, road width, building type, class, station flag, every option (rule toggles as `off=` ids). Parsed with a zod/mini schema: `MAX_HASH_CHARS = 4096`, 3 to 200 points, every point inside lng 100.30 to 100.95, lat 13.45 to 14.00 (Bangkok), road width 0 to 1,000 m (the engine flags anything outside (0, 120]), rule ids from `data/rules/y10.json` only, enums exact. Anything else is `bad`.
 
-```ts
-export interface Floor { index: number; topM: number; plate: MultiPoly; areaM2: number; use: 'parking' | 'residential' | 'office' }
-export interface Design { id: 'slab' | 'tower' | 'stepped'; name: string; sizeClass: SizeClass; floors: Floor[];
-  gfaM2: number; coverageM2: number; heightM: number; units60: number; parkingSpaces: number }
-export interface Ctx { input: AppInput; plot: PlotGeom; plotAreaM2: number; limits: [ClassLimits, ClassLimits]; envelopes: (Envelope | null)[] }
-export type NoBuilding = { none: true; blockedBy: RuleId; reason: string };
-export function generateDesigns(ctx: Ctx): Design[] | NoBuilding;       // 2 or 3 designs whenever one is legal
-export interface CheckItem { rule: RuleId; label: string; required: string; actual: string; pass: boolean; clause: string }
-export function checkDesign(d: Design, ctx: Ctx): CheckItem[];          // independent of how d was generated
-```
+- [ ] **Step 1:** `url.test.ts`: every field round-trips; these 5 return `{ kind: 'bad' }`: `#v=2&...` (other version), `p=abc`, two points only, a 5,000-character hash, a point at lng 120. `''` returns `{ kind: 'none' }`. Run: FAIL.
+- [ ] **Step 2:** Implement with zod/mini. Run: PASS.
+- [ ] **Step 3:** `app.ts`: `bad` loads the first example and sets `ui.linkNote = true`; the banner reads "This link couldn't be read. Showing an example plot instead." and can be dismissed.
+- [ ] **Step 4:** `CopyLink.tsx` in the header: button "Copy link" writes `location.origin + location.pathname + encodeHash(input)` (current input, not the throttled hash) to the clipboard and says "Copied" for 2 s; if the clipboard is refused it shows the link in a selected text field.
+- [ ] **Step 5: Check.** `link.spec.ts`: pick an example, set road 18 m and office, click "Copy link", open the clipboard URL in a new page: plot area, floor area, height, setback and open space read the same. The 5 bad links each open the example plot with the note and no page error. Commit: `share link: full state, schema, copy button`.
 
-Strategies: `slab` fills the widest legal plate on every floor until floor area or height runs out. `tower` uses a plate of at most 35 % of the plot, pushed to the back of the footprint, for the most height. `stepped` takes the full legal plate at each level, so it steps back under the sky plane. Each floor's `areaM2` is rounded to whole square metres and `gfaM2` is their sum.
+### Task M4.2: Never lose the plot (Sat 22:15 to 23:00, S3)
 
-- [ ] **Step 1:** `echo build-m5 > trace/phase`. Tests first. `generate.test.ts`, worked-example plot at 16 m: at least 2 designs; for each, `sum(floors.areaM2) === gfaM2`, `gfaM2 <= 19200`, `coverageM2 <= 2400 - openSpaceMin(i, gfaM2).m2`, and every `checkDesign` item passes. At 8 m: every design has `heightM < 23` and `gfaM2 <= 9999`.
-- [ ] **Step 2:** `check.test.ts`: a hand-built design with `gfaM2: 20000` on the 2,400 m2 plot fails `plan.far` with `actual: '8.33 : 1'`; one with a floor top at 50 m over a plate starting 6 m from the road fails `bma.skyplane`; one covering 1,700 m2 at 19,200 m2 fails `plan.osr`.
-- [ ] **Step 3:** Run. Expected: FAIL. Implement. Run. Expected: PASS.
-- [ ] **Step 4:** Wire `generateDesigns` into `compute()`; `threeLayer.setDesign` draws the selected design's floors.
-- [ ] **Step 5 (Review Focus 4):** tests: a 5 x 5 m plot returns `{ none: true }` with a non-empty `reason` and a `blockedBy` that is a setback rule id; a 100 x 100 m plot on a 12 m road caps every design at 30,000 m2 with a failing-if-exceeded `mr33.road18` item; on an 18 m road the cap is `plan.far` at 80,000 m2.
-- [ ] **Step 6: Check.** All design tests green. On the live site each preset shows at least 2 designs. Commit: `designs with independent checklists`.
+**Files:** Create `src/map/finder.ts`, `src/ui/BackToPlot.tsx`, `tests/map/finder.test.ts`, `tests/e2e/finder.spec.ts`. Modify `src/map/MapView.tsx`.
 
-### Task M6: Rules panel, toggles, inputs (Sun 15:00 to 18:00, S4)
+**Interfaces:** `BACK_BELOW_ZOOM = 15`, `PIN_BELOW_ZOOM = 14`, `LABEL_MIN_ZOOM = 15` (every label layer the app adds uses it as `minzoom`; M7's labels are the first). `needsBack(zoom: number, plotCornersOnScreen: number): boolean` is true when zoom < 15 or no corner of the plot is on screen. `framePlot()` is the camera move M4 already uses (pitch 60, headroom above the plot), as a fly.
 
-**Files:** Create `src/ui/Inputs.tsx`, `src/ui/RulesPanel.tsx`, `src/ui/DesignCards.tsx`, `src/ui/FloorTable.tsx`, `src/ui/Banners.tsx`, `src/ui/format.ts`, `tests/ui/format.test.ts`, `tests/e2e/panel.spec.ts`.
+- [ ] **Step 1:** `finder.test.ts`: `needsBack(16, 4)` false, `needsBack(14.9, 4)` true, `needsBack(17, 0)` true. Run: FAIL. Implement. Run: PASS.
+- [ ] **Step 2:** Pin: a MapLibre marker (teal, `aria-label="Your plot"`) at the plot's centroid, shown below zoom 14 only.
+- [ ] **Step 3:** `BackToPlot.tsx`: "Back to my plot" on the map, shown when `needsBack`; flies to the framed plot.
+- [ ] **Step 4: Check.** `finder.spec.ts`: jump to zoom 11; the pin and the button are visible; click; after the move zoom is at least 15, pitch is 60 and all corners are on screen; the button is gone. Commit: `never lose the plot: pin and back button`.
 
-**Interfaces:** Consumes `Result`. Produces `formatArea(m2): string` (`'2,400 m²'`), `formatThaiArea(m2): string` (`'1 rai 2 ngan 0 sq wah'` for 2,400), `formatRatio(n): string` (`'8.33 : 1'`).
+### Task M4.3: Layout options, then stop (Sat 23:00 to Sun 00:30, S3)
 
-- [ ] **Step 1:** `echo build-m6 > trace/phase`. `format.test.ts` with the three examples above. Implement.
-- [ ] **Step 2:** `Inputs`: building type, road width (number plus 6, 8, 10, 12, 16, 18, 30 m chips), "within 500 m of a station", class (auto, low, high), floor-to-floor height, the "parking floors count towards FAR" toggle with one line on why it is a toggle.
-- [ ] **Step 3:** `RulesPanel`: one row per `RuleRow`: value, condition, Thai clause, confidence dot, a "binding" mark, an on/off switch, and a link to the source PDF in the repo. `DesignCards`: one card per design with its checklist. `FloorTable`: floor, use, area, running total; footer equals the card's header number.
-- [ ] **Step 4 (Review Focus 2):** e2e: with no road width, the panel shows "Set the road this plot faces" and no number reads NaN or undefined.
-- [ ] **Step 5: Check.** `panel.spec.ts`: switching off `mr33.setback6` changes the footprint text and the mesh; flipping the parking toggle changes usable area by exactly the parking area shown; condo to office changes the open-land row from 30 % to 10 % and the parking row to 1 per 60 m²; navigation count stays 1. Commit: `rules panel with citations and toggles`.
+**Files:** Create `DESIGN.md`, `src/designs/answers.ts`, `tests/designs/answers.test.ts`, `src/ui/layout/Hero.tsx`, `src/ui/layout/Report.tsx`, `src/ui/AnswerCards.tsx`, `src/ui/RulesDrawer.tsx`, `docs/screens/layout-1.png`, `docs/screens/layout-2.png`. Modify `src/App.tsx`, `src/compute.ts` (input gains the sale assumptions), `src/state/url.ts`.
 
-### Task M7: Client-ready pass (Sun 18:00 to 21:00, S4)
+**Interfaces:** `AppInput.sale: { efficiencyPct: number; avgUnitM2: number }`, defaults 70 and 35, in the link. `answers(r: Result, i: AppInput): { big: { floorAreaM2, sellableM2, units, parkingSpaces }; tall: { floors, heightM, stepBack: string | null }; look: { id, name, ready: boolean }[] } | null`, built from `areaBreakdown`, `parkingMin`, `slabReach` and `heightRange`; nothing typed in.
 
-**Files:** Modify `src/ui/*`, `src/map/*`, `index.html`. Create `docs/screens/`.
+- [ ] **Step 1:** impeccable document: `DESIGN.md` from shipped design A (tokens, type, status marks, map paint, components).
+- [ ] **Step 2:** `answers.test.ts`, worked example at 16 m: floor area 19,200; parking 160 spaces (4,800 m² counted in FAR); sellable `floor((19,200 - 4,800) x 0.70)` = 10,080 m²; units `floor(10,080 / 35)` = 288; 15 floors, 48 m. Run: FAIL. Implement. Run: PASS.
+- [ ] **Step 3:** oil-ui builds both layouts on the same real plot, switched by `?layout=hero|report` until the pick. Layout 1, hero: 3D fills the screen; inputs as a slim strip top left; three answer cards float at the bottom (how big, how tall, what it looks like); rules in a drawer from the right, closed by default. Layout 2, report: 3D left 60 %, right 40 % reads as a feasibility memo: verdict sentence, the three answers as numbered sections, design cards, rules table last. Neither shows a rule table on first sight. Sale assumptions are editable where the sellable number shows, with the default stated.
+- [ ] **Step 4:** oil-ui differentiation check against `~/Desktop/GM-check/competitors/` (read in place, never copied into the repo).
+- [ ] **Step 5:** Screenshots at 1440 x 900, headed, local build: `layout-1.png`, `layout-2.png`. impeccable critique on both; fix what it finds; reshoot.
+- [ ] **Step 6: Check.** Both screenshots saved, all suites green. Commit: `two layout options`. **Stop. Nothing below this line until the candidate picks.**
 
-- [ ] **Step 1:** `echo build-m7 > trace/phase`. Load the frontend-design skill and refine the M4 step 0 direction and tokens (no restyle). Reference for the bar: `docs/research/silicon-bricks.md` section 3 (defensible, cited, status dots, plain panels). One layout: map and 3D left, panel right.
-- [ ] **Step 2:** States: first load (a preset is already drawn), loading, outside block, crossed outline, no legal building. Labels: "approximate" on the zone, "estimate" on heights with the measured share, plan name and year. Attribution for OpenStreetMap and the basemap. Share link button. An "Assumptions" drawer listing `assumptions.ts`.
-- [ ] **Step 3 (Review Focus 5):** rerun the M2 blocked-network test against the finished UI.
-- [ ] **Step 4: Check.** Rerun `orbit.spec.ts` on the full app: still at or above 50 fps; update `docs/perf.md`. Save screenshots at 1440 x 900 and 1280 x 720 to `docs/screens/`. Commit: `client-ready pass`.
+### After the pick (in this order)
 
-### Task M8: Break-it (Sun 21:00 to 23:30, S4)
+- [ ] design-taste-frontend app-frame rules on the picked layout; run its `gate.mjs` against the dev server with the app-screen `--kind`; fix until it passes. Delete the other layout.
 
-- [ ] **Step 1:** `echo build-m8 > trace/phase`. Dispatch the `verifier`: inputs `docs/brief.md` section 3, `docs/research/rules.md`, `docs/spec/geometry.md`; output `tests/fixtures/attack.json` and `tests/attack.test.ts` covering road widths 0, 5.99, 6, 9.99, 10, 11.99, 12, 17.99, 18, 20, 20.01, 80; plots of 3, 4, 50 and 200 vertices; collinear and duplicate points; areas from 20 m² to 50,000 m²; both building types; every single rule switched off in turn. It runs them and replies with the failing cases only: input, expected with clause, actual.
-- [ ] **Step 2:** Fix each failure with a test first. A failure that cannot be fixed tonight goes into `README.md` under "Known limits" with its input.
-- [ ] **Step 3:** Dispatch the `reviewer` (read-only) on `src/` against `docs/brief.md`. Fix or log each of its findings (at most 5).
-- [ ] **Step 4: Check.** `npm test` and `npm run e2e` green; `git tag rc1 && git push --tags`; live URL shows the `rc1` commit.
+### Task M5: Three designs, parking, checklists, floor tables, also considered (Sun 07:30 to 11:30, S4)
+
+**Files:** Create `src/designs/generate.ts`, `src/designs/check.ts`, `src/designs/parking.ts`, `tests/designs/generate.test.ts`, `tests/designs/check.test.ts`, `tests/designs/parking.test.ts`. Modify `src/designs/types.ts`, `src/compute.ts`.
+
+**Interfaces:** `Design.id: 'tower' | 'podium-tower' | 'low-rise'`; `Floor.level: number` (negative for basement); `Floor.use: 'parking' | 'residential' | 'office' | 'lobby'`; `Design.parking: { placement: 'basement' | 'podium'; spaces: number; areaM2: number }`; `Result.alsoConsidered: { id: string; name: string; lostBecause: string; rule: RuleId | null }[]`. `CheckItem` as in the M5 interface above, shown as ✓ Pass / ✕ Fail.
+
+- [ ] **Step 1:** `echo build-m5 > trace/phase`. Tests first, worked example at 16 m: 3 designs; each floor table sums to `gfaM2`; parking floors count in `gfaM2` by default and their area equals spaces x 30 m²; basement and podium placements each pass every check item; every rejected option carries a non-empty `lostBecause`.
+- [ ] **Step 2:** `check.test.ts`: the three hand-built failures from the earlier M5 plan (FAR, sky plane, open space). Run: FAIL. Implement. Run: PASS.
+- [ ] **Step 3:** Low-rise block on an 8 m road: under 23 m and 9,999 m²; tower and podium + tower appear in also considered with `mr33.road10`.
+- [ ] **Step 4:** Research lands separately: road widening, FAR bonus (ข้อ 51 to 57) and parking in FAR in `docs/research/followup-research.md`; a recheck of `rules.md` in `docs/research/followup-recheck.md`. Do not research them here. When they land, report what changes; the candidate decides.
+- [ ] **Step 5: Check.** All design tests green; each example plot shows 3 designs or a "no legal building" reason. Commit: `three designs with parking, checklists and also considered`.
+
+### Task M6: Verdict, "why this number", toggles (Sun 11:30 to 15:00, S4)
+
+**Files:** Create `src/engine/derive.ts`, `src/ui/Verdict.tsx`, `src/ui/WhyPopover.tsx`, `tests/engine/derive.test.ts`, `tests/ui/verdict.test.ts`, `tests/e2e/why.spec.ts`. Modify `src/compute.ts`, every component that shows a figure.
+
+**Interfaces:** `type FigureId = string`; `interface Derivation { id: FigureId; label: string; value: number; unit: string; formula: string; ruleId: RuleId | null; clause: string | null; binds: boolean }`; `Result.derivations: Record<FigureId, Derivation>`; `verdict(r: Result, i: AppInput): string`.
+
+- [ ] **Step 1:** `echo build-m6 > trace/phase`. `verdict.test.ts`: worked example at 16 m reads "A 15-storey condo fits here. Floor area is what stops it."; at 8 m it states the threshold plainly: "Road under 10 m: stays below 23 m and 10,000 m²."
+- [ ] **Step 2:** `derive.test.ts`: the floor-area derivation on the worked example has `formula` "2,400 m² x 8 = 19,200 m²", the Thai clause of `plan.far`, `binds: true`; every figure id the UI shows has a derivation with no NaN. Run: FAIL. Implement in `compute()`. Run: PASS.
+- [ ] **Step 3:** Every figure on screen is a button opening `WhyPopover`: value, formula with the real numbers, Thai clause with a link to the source PDF, binds or not, and the rule's on/off switch (rule toggles live here).
+- [ ] **Step 4: Check.** `why.spec.ts`: each figure opens its popover; switching off `mr33.setback6` from the popover changes the footprint figure and the mesh; navigation count stays 1. Commit: `verdict and why this number`.
+
+### Task M7: 3D labels, audit, polish (Sun 15:30 to 18:30, S5)
+
+- [ ] **Step 1:** `echo build-m7 > trace/phase`. Labels on the 3D at `minzoom` `LABEL_MIN_ZOOM`: setback per edge, sky-plane height at the front line, the road edge, edge lengths. Test: label text equals the derivation values.
+- [ ] **Step 2:** impeccable audit (keyboard, contrast, responsive), then polish. States from the earlier M7: first load, loading, outside block, crossed outline, no legal building; attribution; assumptions drawer.
+- [ ] **Step 3: Check.** Rerun `orbit.spec.ts` on the full app: at or above 50 fps; update `docs/perf.md`. Screens at 1440 x 900 and 1280 x 720 in `docs/screens/`. Commit: `labels, audit and polish`.
+
+### Task M8: Harden and break-it (Sun 18:30 to 21:30, S5)
+
+- [ ] **Step 1:** `echo build-m8 > trace/phase`. impeccable harden.
+- [ ] **Step 2:** Verifier break-it as before: inputs `docs/brief.md` section 3, `docs/research/rules.md`, `docs/spec/geometry.md`; output `tests/fixtures/attack.json` and `tests/attack.test.ts` (road widths 0, 5.99, 6, 9.99, 10, 11.99, 12, 17.99, 18, 20, 20.01, 80; 3, 4, 50 and 200 vertices; collinear and duplicate points; 20 m² to 50,000 m²; both types; every rule off in turn); it replies with failing cases only. Fix each with a test first; what cannot be fixed goes in `README.md` under "Known limits".
+- [ ] **Step 3:** Fable `reviewer` (read-only) on `src/` against `docs/brief.md`; fix or log each finding (at most 5).
+- [ ] **Step 4: Check.** `npm test` and `npm run e2e` green.
+
+### Stretch, first to cut: AI eval (Sun 21:30 to 23:00, S5)
+
+About 20 verified plots (the verifier's fixtures plus the three examples) asked to Haiku, Sonnet and Opus open-book (rules.md given), each answer scored against the engine on floor area, height class, setbacks and open space. Results in `docs/ai-eval.md`. Cut first if anything above runs late.
+
+### rc1 (Sun 23:00 to Mon 00:00)
+
+- [ ] `git tag rc1 && git push --tags`; the candidate makes the repo public; Pages re-enabled; CI deploys; every live spec (`BASE_URL=<live> npm run e2e`) and the orbit perf rerun before sleep.
 
 **Night queue 2 (Mon 00:00 to 06:00, unattended, branch `night-2`, no push):** full test and e2e run three times to catch flakes; perf rerun; `scripts/check_links.sh` dry run against the live URL and repo; write `docs/night-2.md`.
 
@@ -352,5 +394,6 @@ Strategies: `slab` fills the widest legal plate on every floor until floor area 
 
 ## Self-review notes
 
+- Next-block coverage (Sat 21:15): share link (M4.1), never lose the plot (M4.2), two layouts and the stop for the pick (M4.3), taste gate after the pick, three designs with parking and also considered (M5), verdict and "why this number" (M6), 3D labels (M7), harden (M8), AI eval stretch.
 - Brief coverage: inputs (M4, M6), rules shown (M1, M6), allowed space (M3, M2), two designs with checklists (M5), any plot shape (M3, M4), accurate and adding up (M3, M5, M6), real site (M2, M4), live (M4, M6), finished (M7), "we will try to break it" (Review Focus, M8).
 - Not built, and said so on screen or in the README: corner and two-road plots (U10), the other 12 ย.10 blocks, area overlay ordinances and aviation limits (U5), planned road-widening lines (U9), FAR bonus above 0 % (the option exists in `Options`; the UI leaves it at 0 unless M6 finishes early).
