@@ -1,7 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import * as maplibregl from 'maplibre-gl';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BLOCK_RING } from '../site/zone';
 import { app, backToPlot, ui, type UiState } from '../state/app';
 import type { AppState } from '../state/store';
@@ -9,6 +9,8 @@ import type { MapTokens } from '../ui/tokens';
 import { BASEMAP_SOURCE, basemapStyle, dataUrl, registerPmtiles } from './basemap';
 import { attachDraw } from './draw';
 import { needsBack, PIN_BELOW_ZOOM, pinAt } from './finder';
+import { RESET_BEARING, RESET_PITCH } from './nav';
+import { NavControls } from './NavControls';
 import { designMesh } from '../geo/mesh';
 import type { EnvelopeMesh } from './mesh-types';
 import { createThreeLayer, type ThreeLayer } from './threeLayer';
@@ -77,6 +79,8 @@ const FRAMING = { headroom: 0.5, bottomPx: 0 };
 export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteError(): void }) {
   const framing = FRAMING;
   const el = useRef<HTMLDivElement>(null);
+  const [mapRef, setMapRef] = useState<maplibregl.Map | null>(null);
+  const resetRef = useRef<() => void>(() => {});
   const errRef = useRef(onSiteError);
   useEffect(() => { errRef.current = onSiteError; });
 
@@ -85,10 +89,10 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
     registerPmtiles();
     const t = tokens;
     const map = new maplibregl.Map({
-      container: el.current, style: basemapStyle(t), center: [100.5724, 13.7363], zoom: 16.5, pitch: 60, bearing: -28,
+      container: el.current, style: basemapStyle(t), center: [100.5724, 13.7363], zoom: 16.5, pitch: RESET_PITCH, bearing: RESET_BEARING,
       maxPitch: 75, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'top-right');
+    setMapRef(map);
     const three = createThreeLayer('envelope', {
       envelope: t.envelope, envelopeOpacity: t.envelopeOpacity, envelopeEdge: t.envelopeEdge, design: t.measured,
       lightAzimuth: t.light.azimuth, lightPolar: t.light.polar,
@@ -160,7 +164,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         map.setFilter('site-estimated', ['all', building, ['==', ['get', 'height_source'], 'estimate'], keep] as never);
         map.setFilter('site-measured', ['all', building, ['!=', ['get', 'height_source'], 'estimate'], keep] as never);
       };
-      const frame = (duration: number) => {
+      const frame = (duration: number, bearing = map.getBearing()) => {
         const ring = app.getState().input.ringLngLat;
         if (ring.length < 2) return;
         const [a, b, c, d] = bbox(ring);
@@ -169,12 +173,12 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         const { clientWidth: w, clientHeight: h } = map.getContainer();
         const cam = map.cameraForBounds([[a, b], [c, d]], {
           padding: { top: Math.round(h * framing.headroom), bottom: Math.round(h * 0.14) + framing.bottomPx, left: Math.round(w * 0.3), right: Math.round(w * 0.18) },
-          pitch: 60, bearing: map.getBearing(), maxZoom: 17.6,
+          pitch: RESET_PITCH, bearing, maxZoom: 17.6,
         });
         if (!cam) return;
         const top = envelopeTopM(app.getState().result.mesh);
         const zoom = (cam.zoom ?? 16) - (top > TALL_M ? Math.log2(top / TALL_M) * 0.4 : 0);
-        const target = { center: cam.center, zoom, pitch: 60, bearing: map.getBearing() };
+        const target = { center: cam.center, zoom, pitch: RESET_PITCH, bearing };
         if (duration === 0) map.jumpTo(target); else map.flyTo({ ...target, duration, essential: true });
       };
       // Never lose the plot: a pin when zoomed out, and the back button whenever the plot is out of view.
@@ -221,6 +225,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         if (s.modelledHeights !== prev.modelledHeights) map.setPaintProperty('site-estimated', 'fill-extrusion-height', s.modelledHeights ? HEIGHT_MODELLED : HEIGHT_DEFAULT);
       };
       cleanups.push(app.subscribe(onResult), ui.subscribe(onUi));
+      resetRef.current = () => frame(900, RESET_BEARING);
       showEnvelope();
       showDesign();
       frame(0);
@@ -250,6 +255,11 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
     // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);
 
-  return <div ref={el} className="map" data-testid="map" />;
+  return (
+    <>
+      <div ref={el} className="map" data-testid="map" />
+      {mapRef && <NavControls map={mapRef} onReset={() => resetRef.current()} />}
+    </>
+  );
 }
 

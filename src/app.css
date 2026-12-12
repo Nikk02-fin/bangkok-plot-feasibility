@@ -184,8 +184,13 @@ fieldset.chips { border: 0; margin: var(--space-2) 0 0; padding: 0; min-width: 0
   .chip-btn { padding: 0 14px; }
   .examples { gap: var(--space-1); }
   .legend-chip summary, .assume-summary { display: flex; align-items: center; }
-  .maplibregl-ctrl-group button { width: 44px; height: 44px; }
-  .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; }
+  .nav { top: var(--space-3); right: var(--space-3); }
+  .nav-pad { grid-template-columns: repeat(2, 44px); }
+  .nav-btn { width: 44px; height: 44px; }
+  .nav-help-btn { width: auto; }
+  .nav-hint { position: absolute; top: 96px; right: calc(100% + var(--space-2)); width: min(232px, calc(100vw - 140px)); }
+  .nav-help { width: min(300px, calc(100vw - 140px)); }
+  .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-repeat: no-repeat; background-position: center; }
 }
 
 /* Designs (M5): tabs with an elevation, the picked design's checklist and floor table, also considered */
@@ -234,3 +239,26 @@ fieldset.designs { border: 0; margin: var(--space-2) 0 0; padding: 0; min-width:
 .water-list label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .water-list select { font: inherit; font-size: var(--text-s); padding: 2px 4px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--panel); }
 .verdict-second { margin: 0 0 var(--space-2); color: var(--muted); }
+
+/* 3D navigation (M5.1): paired controls top right of the map, the first-visit tip under them, the gesture list beside */
+.nav { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.nav-anchor { position: relative; }
+.nav-pad { display: grid; grid-template-columns: repeat(2, 32px); gap: 1px; margin: 0; padding: 0; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--line); box-shadow: 0 6px 24px rgba(31, 48, 56, 0.12); overflow: hidden; }
+.nav-btn { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; background: var(--panel); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; }
+.nav-btn:hover { background: var(--accent-soft); }
+.nav-btn:active { background: #c9e2e5; }
+.nav-btn[aria-disabled='true'] { color: var(--muted); background: var(--panel); opacity: 0.5; cursor: default; }
+.nav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; position: relative; z-index: 1; }
+.nav-help-btn { grid-column: 1 / -1; width: auto; }
+.nav-needle { transform-box: fill-box; transform-origin: center; }
+.nav-needle-n { fill: var(--fail); }
+.nav-needle-s { fill: var(--muted); }
+.nav-hint { width: 232px; padding: var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-m); box-shadow: 0 6px 24px rgba(31, 48, 56, 0.12); font-size: var(--text-s); }
+.nav-hint p { margin: 0 0 var(--space-2); }
+.nav-hint .btn { padding: 4px 10px; }
+.nav-help { position: absolute; top: 0; right: calc(100% + var(--space-2)); left: auto; width: 300px; max-height: 70vh; overflow-y: auto; margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--panel); color: var(--ink); box-shadow: 0 6px 24px rgba(31, 48, 56, 0.18); font-size: var(--text-s); z-index: 4; }
+.nav-help-title { margin: 0 0 var(--space-2); font-weight: 600; font-size: var(--text-m); }
+.nav-help-list { margin: 0; display: grid; gap: var(--space-2); }
+.nav-help-list dt { font-weight: 600; }
+.nav-help-list dd { margin: 0; color: var(--muted); }
+.nav-help-note { margin: var(--space-2) 0 0; color: var(--muted); }

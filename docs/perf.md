@@ -123,3 +123,11 @@ compute() now also generates the designs (three on a high-rise road, two on a lo
 | Headless (software WebGL) | 71.7 ms click to envelope; 6 fps drag, 8 of 8 changed frames updated |
 
 Open for M7's perf rerun: the click-to-envelope time grew tenfold with the designs (generation, the picked design's checklist and floor table, and its mesh, all on the same frame).
+
+## M5.1: navigation pad, 2026-12-13
+
+| Measure | Value |
+|---|---|
+| Orbit, headed GPU, with the pad on screen (it re-renders on camera moves) | 1,198 frames, median 120.5 fps, p95 8.8 ms, max 17.6 ms |
+| Live envelope updates during the orbit | 600 frames, median 120.5 fps, 601 drawn |
+| Hold to repeat, headless software WebGL | the 400 ms first repeat fired at 554 ms and the 150 ms repeats about 200 ms apart (main thread busy drawing): `nav.spec.ts` waits for the steps, not a fixed time |
