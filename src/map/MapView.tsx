@@ -142,7 +142,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         const { result } = app.getState();
         const { mode, designId } = ui.getState();
         // The allowed space of the class of the design on screen (the verdict's class by default).
-        const picked = result.designs.find((x) => x.id === designId);
+        const picked = result.designs.find((x) => x.id === designId) ?? result.designs[0];
         const classMesh = picked && !result.lastValid ? result.meshes[picked.sizeClass === 'low' ? 0 : 1] : null;
         const mesh = mode === 'drawing' ? null : classMesh ?? result.mesh;
         if (mesh !== shown) { shown = mesh; three.setEnvelope(mesh); }

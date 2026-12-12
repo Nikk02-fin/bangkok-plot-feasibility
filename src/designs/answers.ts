@@ -1,27 +1,34 @@
-// The three answers the brief asks for: how big, how tall, and what it might look like. Everything comes from
-// compute()'s result, the engine (parking, floor area) and the geometry (plates); the sale assumptions are
-// stated defaults the user can change, never silent constants. M5's design generator replaces `look`.
+// The three answers the brief asks for: how big, how tall, and what it might look like, led by the design that
+// reaches the most floor area (compute() orders the designs that way). Every product shown is reproducible from
+// the numbers shown beside it; the sale assumptions are stated defaults the user can change.
 import type { AppInput, Result } from '../compute';
-import { areaBreakdown } from '../engine/limits';
-import type { EngineInput } from '../engine/types';
-import { heightRange, slabReach, type Reach } from './reach';
+import { rule } from '../engine/rules';
+import { parkingFor } from './parking';
+import { heightRange } from './reach';
 import { SALE_DEFAULTS } from './sale';
+import type { Design } from './types';
 
 export { SALE_DEFAULTS } from './sale';
-/** Units of this size or more need their own parking space (bma.parkUnit). */
-const UNIT_PARKING_M2 = 60;
 
 export interface Answers {
-  big: { floorAreaM2: number; parkingSpaces: number; parkingAreaM2: number; parkingInFloorArea: boolean; sellableM2: number; units: number | null; sharePct: number; avgUnitM2: number; defaultSharePct: number };
-  tall: { floors: number; heightM: number; limitedBy: Reach['limitedBy']; frontM: number; backM: number; stepsBack: boolean };
+  lead: Design;
+  /** A low-rise design to name on the verdict's second line, when the lead is a high-rise. */
+  lowRise: Design | null;
+  big: {
+    floorAreaM2: number;
+    /** The zone's ratio and the plot area it is taken on, and their product (shown as a sum). */
+    far: number; ratioPlotAreaM2: number; farM2: number;
+    /** The class's floor-area cap and the rule that sets it. */
+    capM2: number; capRule: string;
+    parkingSpaces: number; parkingAreaM2: number; parkingInFloorArea: boolean;
+    sellableM2: number; units: number | null; sharePct: number; avgUnitM2: number; defaultSharePct: number;
+  };
+  tall: { floors: number; heightM: number; frontM: number; backM: number; capM: number | null };
 }
 
-function engineOf(r: Result, i: AppInput): EngineInput {
-  return { plotAreaM2: r.ratioPlotAreaM2, plannedWidthM: r.plannedWidthM, roadWidthM: i.roadWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
-}
+const storeys = (d: Design) => d.floors.filter((f) => f.level > 0).length;
 
-
-/** The panels, the cards and the verdict all ask for the same frame's answers: compute them once per result. */
+/** The panels and the verdict all ask for the same frame's answers: compute them once per result. */
 let memo: { r: Result; i: AppInput; a: Answers | null } | null = null;
 
 export function answers(r: Result, i: AppInput): Answers | null {
@@ -32,34 +39,27 @@ export function answers(r: Result, i: AppInput): Answers | null {
 }
 
 function answersOf(r: Result, i: AppInput): Answers | null {
-  const c = r.chosen;
-  const slab = slabReach(r, i);
-  const range = heightRange(r);
-  if (!c || !slab || !range) return null;
-  const defaultSharePct = c.sizeClass === 'high' ? SALE_DEFAULTS.highRiseSharePct : SALE_DEFAULTS.lowRiseSharePct;
-  const sharePct = i.sale?.efficiencyPct ?? defaultSharePct;
-  const avgUnitM2 = i.sale?.avgUnitM2 ?? SALE_DEFAULTS.avgUnitM2;
-  const eng = engineOf(r, i);
-  const gfa = c.maxGfaM2;
-
-  // Sellable is a share of gross floor area (parking inside it when parking counts, added to it when not).
-  // Units of 60 m2 or more each need a space: with parking outside the floor area, more units mean more gross,
-  // so settle units and parking together. The sequence only rises and converges in a few steps.
-  const bigUnits = i.type === 'condo' && avgUnitM2 >= UNIT_PARKING_M2;
-  const unitsFor = (b: { totalBuiltM2: number }) => Math.floor(Math.floor(b.totalBuiltM2 * (sharePct / 100)) / avgUnitM2);
-  let b = areaBreakdown(eng, gfa, 0);
-  let units = unitsFor(b);
-  for (let k = 0; k < 50; k++) {
-    if (!bigUnits) break;
-    b = areaBreakdown(eng, gfa, units);
-    const next = unitsFor(b);
-    if (next === units) break;
-    units = next;
-  }
-  const sellableM2 = Math.floor(b.totalBuiltM2 * (sharePct / 100));
-
+  const lead = r.designs[0];
+  if (!lead || r.lastValid) return null;
+  const limits = r.limits[lead.sizeClass === 'low' ? 0 : 1];
+  const env = r.envelopes[lead.sizeClass === 'low' ? 0 : 1];
+  const range = env ? heightRange({ ...r, envelope: env }) : null;
+  const eng = { plotAreaM2: r.ratioPlotAreaM2, roadWidthM: i.roadWidthM, plannedWidthM: r.plannedWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
+  const sale = parkingFor(eng, lead.gfaM2, lead.sizeClass, i.sale);
+  const defaultSharePct = lead.sizeClass === 'high' ? SALE_DEFAULTS.highRiseSharePct : SALE_DEFAULTS.lowRiseSharePct;
+  const far = rule('plan.far').value;
   return {
-    big: { floorAreaM2: gfa, parkingSpaces: b.parkingSpaces, parkingAreaM2: b.parkingAreaM2, parkingInFloorArea: i.options.parkingCountsInFar, sellableM2, units: i.type === 'condo' ? units : null, sharePct, avgUnitM2, defaultSharePct },
-    tall: { floors: slab.floors, heightM: slab.heightM, limitedBy: slab.limitedBy, frontM: range.frontM, backM: range.backM, stepsBack: slab.heightM > range.frontM },
+    lead,
+    lowRise: lead.sizeClass === 'high' ? r.designs.find((d) => d.sizeClass === 'low') ?? null : null,
+    big: {
+      floorAreaM2: lead.gfaM2, far, ratioPlotAreaM2: r.ratioPlotAreaM2, farM2: far * r.ratioPlotAreaM2,
+      capM2: limits.maxGfaM2, capRule: limits.gfaBinding,
+      parkingSpaces: lead.parking.spaces, parkingAreaM2: lead.parking.areaM2, parkingInFloorArea: i.options.parkingCountsInFar,
+      sellableM2: sale.sellableM2, units: sale.units, sharePct: i.sale?.efficiencyPct ?? defaultSharePct,
+      avgUnitM2: i.sale?.avgUnitM2 ?? SALE_DEFAULTS.avgUnitM2, defaultSharePct,
+    },
+    tall: { floors: storeys(lead), heightM: lead.heightM, frontM: range?.frontM ?? 0, backM: range?.backM ?? 0, capM: limits.heightCapM },
   };
 }
+
+export { storeys };

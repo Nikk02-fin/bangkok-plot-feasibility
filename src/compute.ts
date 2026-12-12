@@ -65,6 +65,8 @@ export interface Result {
   mesh: EnvelopeMesh | null;
   /** [low, high]: each class's allowed space as a mesh, so the 3D can show the class of the design on screen. */
   meshes: [EnvelopeMesh | null, EnvelopeMesh | null];
+  /** [low, high]: each class's allowed space. */
+  envelopes: [Envelope | null, Envelope | null];
 }
 
 const same = (a: Pt, b: Pt) => a[0] === b[0] && a[1] === b[1];
@@ -74,11 +76,11 @@ function toLngLat(ring: Ring, origin: [number, number]): [number, number][] {
   return ring.map(([x, y]) => [origin[0] + x / kx, origin[1] + y / 110574]);
 }
 /**
- * Plot area to 0.01 m2. The lng/lat round trip leaves about 1e-8 m2 of floating error, and the engine floors
- * allowances to whole square metres, so 2,399.99999999 m2 would lose a square metre of floor area. No survey is
- * finer than a square centimetre.
+ * Plot areas to the nearest whole square metre, so every product on screen reproduces from the numbers shown
+ * beside it (8 : 1 x 1,110 m² = 8,880 m²; a 3 m strip on a 30 m edge is 90 m²). Coordinates carry about 1 cm, which
+ * moves a 30 m edge's strip by about 0.03 m², so anything finer than a whole square metre is noise.
  */
-const roundArea = (a: number) => Math.round(a * 100) / 100;
+const wholeM2 = (a: number) => Math.max(0, Math.round(a));
 
 /** The normalised ring's edge that is the input's frontage edge, found by its end points; null if it collapsed. */
 function mapFrontage(local: Ring, edge: number | null, ring: Ring): number | null {
@@ -100,7 +102,7 @@ export function compute(input: AppInput): Result {
   const geomError = 'error' in norm ? norm.error : null;
   const ring = 'ring' in norm ? norm.ring : null;
   const frontageEdge = ring ? mapFrontage(local, input.frontageEdge, ring) : null;
-  const plotAreaM2 = ring ? roundArea(areaM2([[ring]])) : 0;
+  const plotAreaM2 = ring ? wholeM2(areaM2([[ring]])) : 0;
   let frontageM: number | null = null;
   if (ring && frontageEdge !== null) {
     const a = ring[frontageEdge]!, b = ring[(frontageEdge + 1) % ring.length]!;
@@ -113,8 +115,8 @@ export function compute(input: AppInput): Result {
   const plannedWidthM = input.plannedWidthM ?? null;
   const strip = input.options.disabledRules.includes('plan.roadstrip') ? 0 : stripDepthM(input.roadWidthM, plannedWidthM);
   const stripPoly = ring && frontageEdge !== null && strip > 0 ? stripOf(ring, frontageEdge, strip) : [];
-  const stripAreaM2 = roundArea(areaM2(stripPoly));
-  const ratioPlotAreaM2 = input.options.stripInPlotArea ? plotAreaM2 : roundArea(plotAreaM2 - stripAreaM2);
+  const stripAreaM2 = wholeM2(areaM2(stripPoly));
+  const ratioPlotAreaM2 = input.options.stripInPlotArea ? plotAreaM2 : Math.max(0, plotAreaM2 - stripAreaM2);
   const engine: EngineInput = {
     plotAreaM2: ratioPlotAreaM2, roadWidthM: input.roadWidthM, plannedWidthM, frontageM, hasWaterEdge: water.length > 0,
     type: input.type, withinStation500m: input.withinStation500m, options: input.options,
@@ -137,14 +139,14 @@ export function compute(input: AppInput): Result {
   const set = plot && ready
     ? generateDesigns({ input, plot, ratioPlotAreaM2, limits, envelopes, engine, rows })
     : { designs: [], alsoConsidered: [], noBuilding: null };
-  // The designs of the verdict's class come first, so the first one on screen sits inside the envelope shown.
-  set.designs.sort((a, b) => Number(b.sizeClass === chosen.sizeClass) - Number(a.sizeClass === chosen.sizeClass));
+  // The design that reaches the most floor area leads (the verdict names it); ties keep the generator's order.
+  set.designs.sort((a, b) => b.gfaM2 - a.gfaM2);
   const meshOf = (e: Envelope | null) => (e === null ? null : e === envelope ? mesh : envelopeMesh(e, origin));
 
   return {
     problems, plotAreaM2, ratioPlotAreaM2, stripAreaM2, plannedWidthM, zone,
     stripLngLat: stripPoly.map((poly) => toLngLat(poly[0]!, origin)), limits, rows, envelope,
     designs: set.designs, alsoConsidered: set.alsoConsidered, noBuilding: set.noBuilding, lastValid: false,
-    chosen, frontageM, plot, origin: ring ? origin : null, mesh, meshes: [meshOf(envelopes[0]), meshOf(envelopes[1])],
+    chosen, frontageM, plot, origin: ring ? origin : null, mesh, meshes: [meshOf(envelopes[0]), meshOf(envelopes[1])], envelopes,
   };
 }

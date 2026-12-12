@@ -15,7 +15,7 @@ import { RulesTable } from '../RulesTable';
 import { Toolbar } from '../Toolbar';
 import { MAP } from '../tokens';
 import { TypeSwitch } from '../TypeSwitch';
-import { verdict } from '../verdict';
+import { verdict, verdictSecond } from '../verdict';
 
 function Memo() {
   const r = useApp((s) => s.result);
@@ -32,6 +32,7 @@ function Memo() {
         {preset && <> · <a href={preset.osm} target="_blank" rel="noreferrer">outline from OpenStreetMap</a></>}
       </p>
       <Verdict className="verdict" text={drawing ? 'Drawing a new plot.' : line ?? 'Set the plot and its road to see what fits.'} />
+      {line && !drawing && verdictSecond(r, i) && <p className="verdict-second" data-testid="verdict-second">{verdictSecond(r, i)}</p>}
       {line && estimated && !drawing && <p className="verdict-caveat">The road width is the example's estimate: set it to confirm.</p>}
       <PlotFacts testIds />
       <div className="memo-inputs">

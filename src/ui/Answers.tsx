@@ -1,7 +1,7 @@
 // The brief's three questions, answered: how big, how tall, and what it might look like, as numbered sections
 // of the memo.
 import { useMemo } from 'react';
-import { answers, SALE_DEFAULTS, type Answers as A } from '../designs/answers';
+import { answers, SALE_DEFAULTS, storeys, type Answers as A } from '../designs/answers';
 import { rule } from '../engine/rules';
 import { app, useApp } from '../state/app';
 import { formatArea, formatM } from './format';
@@ -55,22 +55,24 @@ export function HowBig() {
   const a = useAnswers();
   const r = useApp((s) => s.result);
   const type = useApp((s) => s.input.type);
-  if (!a || !r.chosen) return null;
+  if (!a) return null;
   const b = a.big;
-  const c = r.chosen;
-  const why = c.gfaBinding === 'plan.far'
-    ? `${rule('plan.far').value} : 1 floor area ratio x ${formatArea(r.ratioPlotAreaM2)} ${r.ratioPlotAreaM2 < r.plotAreaM2 ? 'of plot outside the planned road strip' : 'plot'} (${rule('plan.far').clause}).`
-    : `Capped by ${r.rows.find((row) => row.id === c.gfaBinding)?.label ?? c.gfaBinding}.`;
+  const label = (id: string) => r.rows.find((row) => row.id === id)?.label.toLowerCase() ?? id;
+  const strip = r.ratioPlotAreaM2 < r.plotAreaM2 ? ' of plot outside the planned road strip' : ' plot';
   return (
     <Section n={1} title="How big">
       <p className="answer-figure" data-testid="fig-floor-area">{formatArea(b.floorAreaM2)}<span className="answer-unit"> of floor area</span></p>
-      <p className="answer-why">{why}</p>
+      <p className="answer-why" data-testid="far-sum">
+        {b.far} : 1 floor area ratio x {formatArea(b.ratioPlotAreaM2)}{strip} = {formatArea(b.farM2)} ({rule('plan.far').clause}).
+        {b.capM2 < b.farM2 ? ` The ${label(b.capRule)} caps it at ${formatArea(b.capM2)}.` : ''}
+        {b.floorAreaM2 < b.capM2 ? ` This ${a.lead.name.toLowerCase()} reaches ${formatArea(b.floorAreaM2)} before ${a.lead.sizeClass === 'low' ? 'the 23 m limit' : 'the sky plane'} stops it.` : ''}
+      </p>
       <dl className="answer-facts">
-        <div><dt>{type === 'condo' ? 'Sellable' : 'Lettable'}</dt><dd>{formatArea(b.sellableM2)}</dd></div>
-        {b.units !== null && <div><dt>Units</dt><dd>{b.units.toLocaleString('en-US')}</dd></div>}
-        <div><dt>Parking</dt><dd>{b.parkingSpaces.toLocaleString('en-US')} spaces</dd></div>
+        <div><dt>{type === 'condo' ? 'Sellable' : 'Lettable'}</dt><dd data-testid="fig-sellable">{formatArea(b.sellableM2)}</dd></div>
+        {b.units !== null && <div><dt>Units</dt><dd data-testid="fig-units">{b.units.toLocaleString('en-US')}</dd></div>}
+        <div><dt>Parking</dt><dd data-testid="fig-parking">{b.parkingSpaces.toLocaleString('en-US')} spaces</dd></div>
       </dl>
-      <p className="answer-note">{b.parkingInFloorArea ? `Parking takes ${formatArea(b.parkingAreaM2)} of the floor area.` : `Parking adds ${formatArea(b.parkingAreaM2)} outside the floor area.`}</p>
+      <p className="answer-note" data-testid="parking-note">{b.parkingInFloorArea ? `Parking takes ${formatArea(b.parkingAreaM2)} of the floor area.` : `Parking adds ${formatArea(b.parkingAreaM2)} outside the floor area.`}</p>
       <SaleControls big={b} />
     </Section>
   );
@@ -78,7 +80,6 @@ export function HowBig() {
 
 export function HowTall() {
   const a = useAnswers();
-  const cap = useApp((s) => s.result.chosen?.heightCapM ?? null);
   const designs = useApp((s) => s.result.designs);
   if (!a) return null;
   const t = a.tall;
@@ -87,10 +88,10 @@ export function HowTall() {
     <Section n={2} title="How tall">
       <p className="answer-figure" data-testid="fig-height">{t.floors} floors<span className="answer-unit">, {formatM(t.heightM)}</span></p>
       <p className="answer-note">
-        {cap !== null
-          ? `The teal shape is the space the law allows, kept under ${cap} m. Using the full floor area, the building reaches ${formatM(t.heightM)}.`
-          : `The teal shape is the space the law allows, up to ${formatM(t.backM)} at the back. Using the full floor area, the building reaches ${formatM(t.heightM)}${t.stepsBack ? `; above ${formatM(t.frontM)} its floors step back from the street` : ''}.`}
-        {tallest && tallest.heightM > t.heightM + 0.01 ? ` On smaller floors it goes higher: the ${tallest.name.toLowerCase()} below reaches ${tallest.floors.filter((f) => f.level > 0).length} floors, ${formatM(tallest.heightM)}.` : ''}
+        {t.capM !== null
+          ? `The teal shape is the space the law allows a low-rise: under ${t.capM} m. This ${a.lead.name.toLowerCase()} reaches ${formatM(t.heightM)}.`
+          : `The teal shape is the space the law allows, up to ${formatM(t.backM)} at the back, ${formatM(t.frontM)} at the front building line. This ${a.lead.name.toLowerCase()} reaches ${formatM(t.heightM)}.`}
+        {tallest && tallest !== a.lead && tallest.heightM > t.heightM + 0.01 ? ` The ${tallest.name.toLowerCase()} goes to ${storeys(tallest)} floors, ${formatM(tallest.heightM)}.` : ''}
       </p>
     </Section>
   );

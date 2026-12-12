@@ -10,7 +10,7 @@ const BROKEN_OUTLINE = new Set(['self-intersecting', 'zero-area']);
 export function carryOver(prev: Result | null, next: Result): Result {
   const broken = next.problems.some((p) => BROKEN_OUTLINE.has(p));
   if (!broken || !prev?.envelope || !prev.mesh) return next;
-  return { ...next, envelope: prev.envelope, mesh: prev.mesh, meshes: prev.meshes, plot: prev.plot, origin: prev.origin, chosen: prev.chosen, lastValid: true };
+  return { ...next, envelope: prev.envelope, mesh: prev.mesh, meshes: prev.meshes, envelopes: prev.envelopes, plot: prev.plot, origin: prev.origin, chosen: prev.chosen, lastValid: true };
 }
 
 export interface AppState {

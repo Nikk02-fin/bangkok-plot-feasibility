@@ -233,3 +233,4 @@ fieldset.designs { border: 0; margin: var(--space-2) 0 0; padding: 0; min-width:
 .water-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
 .water-list label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .water-list select { font: inherit; font-size: var(--text-s); padding: 2px 4px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--panel); }
+.verdict-second { margin: 0 0 var(--space-2); color: var(--muted); }

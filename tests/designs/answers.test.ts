@@ -16,16 +16,21 @@ describe('answers', () => {
     // Sellable share of gross floor area (in-building parking included): low end of each working range.
     expect(SALE_DEFAULTS).toEqual({ highRiseSharePct: 50, lowRiseSharePct: 60, avgUnitM2: 35 });
   });
-  it('worked example at 16 m (high-rise): how big', () => {
-    expect(of(base).big).toEqual({ floorAreaM2: 19200, parkingSpaces: 160, parkingAreaM2: 4800, parkingInFloorArea: true, sellableM2: 9600, units: 274, sharePct: 50, avgUnitM2: 35, defaultSharePct: 50 });
+  it('worked example at 16 m: the tower leads (19,200 m², first of the two that reach it); how big', () => {
+    expect(of(base).lead.id).toBe('tower');
+    expect(of(base).big).toEqual({ floorAreaM2: 19200, far: 8, ratioPlotAreaM2: 2400, farM2: 19200, capM2: 19200, capRule: 'plan.far',
+      parkingSpaces: 160, parkingAreaM2: 4800, parkingInFloorArea: true, sellableM2: 9600, units: 274, sharePct: 50, avgUnitM2: 35, defaultSharePct: 50 });
   });
-  it('worked example at 16 m: how tall', () => {
-    const t = of(base).tall;
-    expect(t).toMatchObject({ floors: 15, heightM: 48, limitedBy: 'floor-area', frontM: 44 });
-    expect(t.stepsBack).toBe(true);
+  it('worked example at 16 m: how tall is the tower (14,400 m² of homes on an 840 m² back plate: 18 floors, 57.6 m)', () => {
+    expect(of(base).tall).toMatchObject({ floors: 18, heightM: 57.6, frontM: 44, capM: null });
+    expect(of(base).lowRise?.id).toBe('low-rise');
   });
-  it('8 m road (low-rise): the low-rise share, 60 % of 9,999 m2', () => {
-    expect(of({ ...base, roadWidthM: 8 }).big).toMatchObject({ floorAreaM2: 9999, sellableM2: 5999, units: 171, sharePct: 60, defaultSharePct: 60 });
+  it('8 m road: the low-rise block leads, 60 % of 9,999 m² sellable; 5 floors (7,479 m² of homes on 1,680 m² plates)', () => {
+    const a = of({ ...base, roadWidthM: 8 });
+    expect(a.lead.id).toBe('low-rise');
+    expect(a.big).toMatchObject({ floorAreaM2: 9999, sellableM2: 5999, units: 171, sharePct: 60, defaultSharePct: 60 });
+    expect(a.tall).toMatchObject({ floors: 5, heightM: 16, capM: 23 });
+    expect(a.lowRise).toBeNull();
   });
   it('the assumptions move the answer: 80 % and 50 m2 units give 15,360 m2 and 307 units', () => {
     expect(of({ ...base, sale: { efficiencyPct: 80, avgUnitM2: 50 } }).big).toMatchObject({ sellableM2: 15360, units: 307, sharePct: 80, defaultSharePct: 50 });
