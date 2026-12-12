@@ -1,0 +1,252 @@
+{
+  "zone": "ย.10",
+  "plan": "Bangkok Comprehensive Plan B.E. 2556 (Royal Gazette 130/41 ก, 16 May 2013). 4th revision is a draft, not in force.",
+  "mirror": "docs/research/rules.md",
+  "sources": {
+    "plan": "docs/research/sources/pdf/bkk-comprehensive-plan-2556.pdf",
+    "bma": "docs/research/sources/pdf/bma-building-control-ordinance-2544.pdf",
+    "mr33": "docs/research/sources/pdf/mr33-2535-consolidated.pdf",
+    "mr55": "docs/research/sources/pdf/mr55-2543-consolidated.pdf",
+    "ann281": "docs/research/sources/pdf/bma-announcement-281-2535-floor-area.pdf"
+  },
+  "rules": [
+    {
+      "id": "plan.far",
+      "label": "Floor area ratio",
+      "value": 8,
+      "unit": "ratio",
+      "display": "≤ 8 : 1",
+      "condition": "All uses. Plots split after use still count together",
+      "clause": "Plan ข้อ 17 para 3 (1)",
+      "source": "plan p. 37",
+      "confidence": "high"
+    },
+    {
+      "id": "plan.osr",
+      "label": "Open space ratio",
+      "value": 0.04,
+      "unit": "share of floor area",
+      "display": "≥ 4 % of total floor area",
+      "condition": "And never below the building-law open space minimum",
+      "clause": "Plan ข้อ 17 para 3 (2)",
+      "source": "plan p. 37",
+      "confidence": "high"
+    },
+    {
+      "id": "plan.permeable",
+      "label": "Planted, permeable ground",
+      "value": 0.5,
+      "unit": "share of open space",
+      "display": "≥ 50 % of the required open space",
+      "condition": "Base taken as the larger required open space (U2, stricter)",
+      "clause": "Plan ข้อ 17 para 3 (2)",
+      "source": "plan p. 37",
+      "confidence": "medium"
+    },
+    {
+      "id": "plan.office12",
+      "label": "Office over 10,000 m²",
+      "value": 12,
+      "unit": "m",
+      "params": { "areaM2": 10000, "stationM": 500, "frontageM": 12 },
+      "display": "Only on a road with right-of-way ≥ 12 m, or within 500 m of a station",
+      "condition": "Office. Frontage test on the plot's road only (U7)",
+      "clause": "Plan ข้อ 17 para 2 (10)",
+      "source": "plan p. 36",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.highrise",
+      "label": "High-rise threshold",
+      "value": 23,
+      "unit": "m",
+      "display": "23 m and higher, ground to roof-deck floor",
+      "condition": "Below it the building is not a high-rise",
+      "clause": "BMA ข้อ 5 (110)",
+      "source": "bma p. 1",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.xl",
+      "label": "Extra-large threshold",
+      "value": 10000,
+      "unit": "m2",
+      "display": "10,000 m² and more",
+      "condition": "Below it the building is not extra-large",
+      "clause": "BMA ข้อ 5 (102)",
+      "source": "bma p. 1",
+      "confidence": "high"
+    },
+    {
+      "id": "mr33.road10",
+      "label": "Road for high-rise or extra-large",
+      "value": 10,
+      "unit": "m",
+      "params": { "frontageM": 12, "maxGfaM2": 30000 },
+      "display": "Right-of-way ≥ 10 m, plot side ≥ 12 m on it, up to 30,000 m²",
+      "condition": "High-rise or extra-large",
+      "clause": "MR 33 ข้อ 2 para 1",
+      "source": "mr33 p. 2",
+      "confidence": "high"
+    },
+    {
+      "id": "mr33.road18",
+      "label": "Road above 30,000 m²",
+      "value": 18,
+      "unit": "m",
+      "params": { "frontageM": 12, "areaM2": 30000 },
+      "display": "Right-of-way ≥ 18 m, plot side ≥ 12 m on it",
+      "condition": "Floor area over 30,000 m²",
+      "clause": "MR 33 ข้อ 2 para 2",
+      "source": "mr33 p. 2",
+      "confidence": "high"
+    },
+    {
+      "id": "mr33.setback6",
+      "label": "High-rise setback",
+      "value": 6,
+      "unit": "m",
+      "display": "≥ 6 m from the road boundary and from every neighbour edge",
+      "condition": "High-rise or extra-large. Above and below ground, foundations excluded",
+      "clause": "MR 33 ข้อ 4",
+      "source": "mr33 p. 2",
+      "confidence": "high"
+    },
+    {
+      "id": "mr33.far10",
+      "label": "National floor area cap",
+      "value": 10,
+      "unit": "ratio",
+      "display": "≤ 10 : 1",
+      "condition": "High-rise or extra-large. Never binds in ย.10",
+      "clause": "MR 33 ข้อ 5",
+      "source": "mr33 p. 2",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.road6c",
+      "label": "Road setback, narrow road",
+      "value": 6,
+      "unit": "m",
+      "display": "Building line ≥ 6 m from the road centre line",
+      "condition": "Right-of-way under 10 m",
+      "clause": "BMA ข้อ 50 para 2 (1)",
+      "source": "bma p. 15",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.road10pct",
+      "label": "Road setback, medium road",
+      "value": 0.1,
+      "unit": "share of road width",
+      "params": { "minRoadM": 10, "maxRoadM": 20 },
+      "display": "≥ 1/10 of the right-of-way from the road boundary",
+      "condition": "Right-of-way 10 m to 20 m",
+      "clause": "BMA ข้อ 50 para 2 (2)",
+      "source": "bma p. 15",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.road2m",
+      "label": "Road setback, wide road",
+      "value": 2,
+      "unit": "m",
+      "display": "≥ 2 m from the road boundary",
+      "condition": "Right-of-way over 20 m",
+      "clause": "BMA ข้อ 50 para 2 (3)",
+      "source": "bma p. 15",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.openings3",
+      "label": "Neighbour setback, wall with openings",
+      "value": 3,
+      "unit": "m",
+      "params": { "lowM": 2, "bandM": 9 },
+      "display": "≥ 2 m up to 9 m high, ≥ 3 m above 9 m",
+      "condition": "Not high-rise or extra-large. Windows or balconies on that side",
+      "clause": "BMA ข้อ 54",
+      "source": "bma p. 16",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.blank55",
+      "label": "Neighbour setback, blank wall",
+      "value": 2,
+      "unit": "m",
+      "params": { "lowM": 1, "bandM": 15 },
+      "display": "Open space all round ≥ 1 m up to 15 m high, ≥ 2 m over 15 m",
+      "condition": "Not high-rise or extra-large. No openings on that side (C2: stricter than MR 55)",
+      "clause": "BMA ข้อ 55",
+      "source": "bma p. 16",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.skyplane",
+      "label": "Sky plane",
+      "value": 2,
+      "unit": "ratio",
+      "display": "Height ≤ 2 × distance to the far side of the road",
+      "condition": "Every building. h ≤ 2 × (d + W), d from the plot's road boundary",
+      "clause": "BMA ข้อ 49 para 1",
+      "source": "bma p. 14",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.open30",
+      "label": "Open space, residential",
+      "value": 0.3,
+      "unit": "share of plot",
+      "display": "≥ 30 % of the plot",
+      "condition": "Any residential building (C1: plot base, stricter)",
+      "clause": "BMA ข้อ 52 (1)",
+      "source": "bma p. 15",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.open10",
+      "label": "Open space, office",
+      "value": 0.1,
+      "unit": "share of plot",
+      "display": "≥ 10 % of the plot",
+      "condition": "Office with no residential part (C1: plot base, stricter)",
+      "clause": "BMA ข้อ 52 (2)",
+      "source": "bma p. 15",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.parkUnit",
+      "label": "Parking, condo",
+      "value": 1,
+      "unit": "spaces per unit",
+      "display": "1 space per unit of 60 m² or more",
+      "condition": "Condo (U8: smaller units fall to the floor-area rule)",
+      "clause": "BMA ข้อ 83 (3), ข้อ 84 (3)",
+      "source": "bma p. 27",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.park60",
+      "label": "Parking, office",
+      "value": 60,
+      "unit": "m2 per space",
+      "display": "1 space per 60 m² of floor area",
+      "condition": "Office",
+      "clause": "BMA ข้อ 83 (6), ข้อ 84 (6)",
+      "source": "bma p. 27",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.park120",
+      "label": "Parking, large building",
+      "value": 120,
+      "unit": "m2 per space",
+      "params": { "areaM2": 2000 },
+      "display": "1 space per 120 m², or the by-use total, whichever is more",
+      "condition": "Over 2,000 m² (U11: base is total floor area, stricter)",
+      "clause": "BMA ข้อ 84 (16)",
+      "source": "bma p. 28",
+      "confidence": "high"
+    }
+  ]
+}

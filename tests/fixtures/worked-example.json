@@ -1,0 +1,324 @@
+{
+  "plot": {
+    "ring_m": [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        60
+      ],
+      [
+        0,
+        60
+      ]
+    ],
+    "frontage_edge": 0,
+    "zone": "ย.10",
+    "type": "condo"
+  },
+  "notes": [
+    "Derived by hand from docs/research/worked-example-problem.md and docs/research/sources/pdf/*.txt only.",
+    "Where two values are supported, 'value' is the stricter and 'alt' the other, except permeable_min_m2 where 'value' uses the required open space as the base (the question asks for the minimum at the answer-2 floor area).",
+    "exclusive_upper: the legal limit is strictly below this number.",
+    "Page cites: plan ข้อ 17 para 3 (FAR 8:1, OSR 4%, permeable 50%) sits on PDF page 37 of the plan extract."
+  ],
+  "cases": [
+    {
+      "id": "w16",
+      "road_width_m": 16,
+      "expect": {
+        "highrise_allowed": {
+          "value": true,
+          "unit": "none",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 2 para 1",
+          "working": "Road W=16 >= 10 m, frontage AB=40 >= 12 m, road keeps width to a road at least as wide (spec). GFA 19,200 <= 30,000 so the 10 m test applies."
+        },
+        "extra_large_allowed": {
+          "value": true,
+          "unit": "none",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 2 para 1",
+          "working": "Same test as high-rise; 19,200 >= 10,000 so the building is extra-large (MR33 ข้อ 1, BMA ข้อ 5 (102)) and it is allowed."
+        },
+        "gfa_cap_from_road_m2": {
+          "value": 30000,
+          "unit": "m2",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 2 para 2",
+          "working": "Over 30,000 m2 needs a road of >= 18 m; W=16 < 18, so GFA <= 30,000. Not binding (FAR gives 19,200).",
+          "alt": {
+            "value": null,
+            "clause": "read as 'no binding cap'"
+          }
+        },
+        "max_gfa_m2": {
+          "value": 19200,
+          "unit": "m2",
+          "source": "bkk-comprehensive-plan-2556",
+          "clause": "ข้อ 17 para 3 (1)",
+          "working": "FAR 8:1 x 2,400 = 19,200. Other caps: MR33 ข้อ 5 FAR 10:1 = 24,000; road cap 30,000. Min = 19,200.",
+          "alt": {
+            "value": 24000,
+            "clause": "MR33 ข้อ 5 (FAR 10:1, looser)"
+          }
+        },
+        "setback_road_m": {
+          "value": 6,
+          "unit": "m",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 4",
+          "working": "Extra-large: outermost part >= 6 m from public road. BMA ข้อ 50 para 2 (2) gives 16/10 = 1.6 m, looser.",
+          "alt": {
+            "value": 1.6,
+            "clause": "BMA ข้อ 50 para 2 (2) / MR55 ข้อ 41 (2): 1/10 x 16"
+          }
+        },
+        "setback_side_m": {
+          "value": 6,
+          "unit": "m",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 4",
+          "working": "Extra-large: >= 6 m from others' land (BC, DA). Openings rule BMA ข้อ 54 / MR55 ข้อ 50 (2) gives 3 m, looser. MR33 ข้อ 3 6 m fire lane fits inside this strip.",
+          "alt": {
+            "value": 3,
+            "clause": "BMA ข้อ 54 (3rd floor up or over 9 m)"
+          }
+        },
+        "setback_rear_m": {
+          "value": 6,
+          "unit": "m",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 4",
+          "working": "CD adjoins private land: same as side, 6 m.",
+          "alt": {
+            "value": 3,
+            "clause": "BMA ข้อ 54"
+          }
+        },
+        "footprint_w_m": {
+          "value": 28,
+          "unit": "m",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 4",
+          "working": "40 - 6 - 6 = 28 (along AB)"
+        },
+        "footprint_d_m": {
+          "value": 48,
+          "unit": "m",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 4",
+          "working": "60 - 6 - 6 = 48 (away from road)"
+        },
+        "footprint_m2": {
+          "value": 1344,
+          "unit": "m2",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 4",
+          "working": "28 x 48 = 1,344. Leaves 2,400 - 1,344 = 1,056 open >= 768, so open space does not shrink it."
+        },
+        "open_space_min_m2": {
+          "value": 768.0,
+          "unit": "m2",
+          "source": "bkk-comprehensive-plan-2556",
+          "clause": "ข้อ 17 para 3 (2)",
+          "working": "OSR 4% x 19,200 = 768. Building-law floor: MR33 ข้อ 6 (1) 30% x 2,400 = 720 (same as BMA ข้อ 52 (1)). Plan says never below the building-law minimum; 768 > 720 so 768.",
+          "alt": {
+            "value": 720,
+            "clause": "MR33 ข้อ 6 (1) / BMA ข้อ 52 (1): 30% of plot"
+          }
+        },
+        "permeable_min_m2": {
+          "value": 384.0,
+          "unit": "m2",
+          "source": "bkk-comprehensive-plan-2556",
+          "clause": "ข้อ 17 para 3 (2)",
+          "working": "50% of the open space: 0.5 x 768 = 384 (base = required open space). If the base is the actual open space left by the max footprint, 0.5 x 1,056 = 528.",
+          "alt": {
+            "value": 528,
+            "clause": "same clause, base = actual open space 1,056 at max footprint"
+          }
+        },
+        "height_front_line_m": {
+          "value": 44,
+          "unit": "m",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 49 para 1",
+          "working": "h <= 2 x distance to opposite side of road: 2 x (16 + 6) = 44. Same rule MR55 ข้อ 44."
+        },
+        "height_rear_line_m": {
+          "value": 140,
+          "unit": "m",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 49 para 1",
+          "working": "Rear line at 54 m from AB: 2 x (16 + 54) = 140."
+        },
+        "height_abs_cap_m": {
+          "value": null,
+          "unit": "m",
+          "source": "bkk-comprehensive-plan-2556",
+          "clause": "ข้อ 17",
+          "working": "High-rise allowed (MR33 ข้อ 2); ย.10 has no height cap."
+        },
+        "parking_min_spaces": {
+          "value": 160,
+          "unit": "spaces",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 84 (16), ข้อ 85",
+          "working": "Large building (> 2,000 m2, BMA ข้อ 5 (101)): 1 per 120 m2 = 19,200/120 = 160, or the per-use sum (ข้อ 84 (3): 1 per unit), whichever larger. Fewest units -> 160 is the minimum.",
+          "alt": {
+            "value": 320,
+            "clause": "ข้อ 84 (3): 1 per unit; at most 19,200/60 = 320 units"
+          }
+        }
+      }
+    },
+    {
+      "id": "w8",
+      "road_width_m": 8,
+      "expect": {
+        "highrise_allowed": {
+          "value": false,
+          "unit": "none",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 2 para 1",
+          "working": "W=8 < 10 m: no high-rise. Height must stay under 23 m (MR33 ข้อ 1)."
+        },
+        "extra_large_allowed": {
+          "value": false,
+          "unit": "none",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 2 para 1",
+          "working": "W=8 < 10 m: no extra-large. GFA must stay under 10,000 m2 (MR33 ข้อ 1, BMA ข้อ 5 (102))."
+        },
+        "gfa_cap_from_road_m2": {
+          "value": 9999,
+          "unit": "m2",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 2 para 1 with ข้อ 1",
+          "working": "Extra-large starts at 10,000 m2 ('ตั้งแต่'), so the cap is strictly under 10,000; whole m2 (ป.281 ผนวก ง 1.4) gives 9,999.",
+          "exclusive_upper": 10000
+        },
+        "max_gfa_m2": {
+          "value": 9999,
+          "unit": "m2",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 2 para 1 with ข้อ 1",
+          "working": "min(FAR 8 x 2,400 = 19,200; under 10,000) = 9,999. Feasible: footprint <= 1,680 (720 open) x 7 floors at 3.2 m = 22.4 m < 23 m -> 11,760 >= 9,999.",
+          "exclusive_upper": 10000
+        },
+        "setback_road_m": {
+          "value": 2.0,
+          "unit": "m",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 50 para 2 (1)",
+          "working": "Road < 10 m: 6 m from road centreline; centreline is 4 m from AB, so 6 - 4 = 2 m. Same MR55 ข้อ 41 (1)."
+        },
+        "setback_side_m": {
+          "value": 3,
+          "unit": "m",
+          "source": "mr55-2543-consolidated",
+          "clause": "ข้อ 50 (2)",
+          "working": "Windows/balconies, height over 9 m and under 23 m: walls 3 m from boundary. BMA ข้อ 54 gives 2 m for floors 1-2 (up to 9 m) and 3 m above; BMA ข้อ 55 2 m all round (> 15 m), looser.",
+          "alt": {
+            "value": 2,
+            "clause": "BMA ข้อ 54 (floors up to 2 / up to 9 m only)"
+          }
+        },
+        "setback_rear_m": {
+          "value": 3,
+          "unit": "m",
+          "source": "mr55-2543-consolidated",
+          "clause": "ข้อ 50 (2)",
+          "working": "CD adjoins private land, windows on all sides: 3 m.",
+          "alt": {
+            "value": 2,
+            "clause": "BMA ข้อ 54 (floors up to 2 / up to 9 m only)"
+          }
+        },
+        "footprint_w_m": {
+          "value": 34,
+          "unit": "m",
+          "source": "mr55-2543-consolidated",
+          "clause": "ข้อ 50 (2)",
+          "working": "40 - 3 - 3 = 34"
+        },
+        "footprint_d_m": {
+          "value": 55.0,
+          "unit": "m",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 50 para 2 (1), MR55 ข้อ 50 (2)",
+          "working": "60 - 2 - 3 = 55"
+        },
+        "footprint_m2": {
+          "value": 1870.0,
+          "unit": "m2",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 50 para 2 (1), MR55 ข้อ 50 (2)",
+          "working": "34 x 55 = 1,870 from distances alone. Open space (720) then limits ground coverage to 2,400 - 720 = 1,680."
+        },
+        "open_space_min_m2": {
+          "value": 720.0,
+          "unit": "m2",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 52 (1)",
+          "working": "Plan OSR 4% x 9,999 = 399.96 but never below building-law minimum. BMA ข้อ 52 (1): 30% x 2,400 = 720. MR55 ข้อ 33 (1) bases 30% on the largest floor (0.3 x 1,870 = 561). Stricter: 720.",
+          "alt": {
+            "value": 561,
+            "clause": "MR55 ข้อ 33 (1): 30% of largest floor at max footprint 1,870"
+          }
+        },
+        "permeable_min_m2": {
+          "value": 360.0,
+          "unit": "m2",
+          "source": "bkk-comprehensive-plan-2556",
+          "clause": "ข้อ 17 para 3 (2)",
+          "working": "50% of required open space 720 = 360.",
+          "alt": {
+            "value": 280.5,
+            "clause": "50% of MR55 ข้อ 33 (1) open space 561"
+          }
+        },
+        "height_front_line_m": {
+          "value": 20.0,
+          "unit": "m",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 49 para 1",
+          "working": "2 x (8 + 2) = 20."
+        },
+        "height_rear_line_m": {
+          "value": 130,
+          "unit": "m",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 49 para 1",
+          "working": "Rear line at 57 m from AB: 2 x (8 + 57) = 130 (the 23 m cap governs)."
+        },
+        "height_abs_cap_m": {
+          "value": 23,
+          "unit": "m",
+          "source": "mr33-2535-consolidated",
+          "clause": "ข้อ 1 (อาคารสูง) with ข้อ 2 para 1",
+          "working": "No high-rise on W < 10: height to roof-deck floor must be under 23 m ('ตั้งแต่ 23.00' is high-rise).",
+          "exclusive_upper": 23
+        },
+        "parking_min_spaces": {
+          "value": 84,
+          "unit": "spaces",
+          "source": "bma-building-control-ordinance-2544",
+          "clause": "ข้อ 84 (16), ข้อ 85",
+          "working": "Large building: 9,999/120 = 83.3 -> round fraction up (ข้อ 85) = 84.",
+          "alt": {
+            "value": 166,
+            "clause": "ข้อ 84 (3): 1 per unit; at most floor(9,999/60) = 166 units"
+          }
+        }
+      }
+    }
+  ]
+}

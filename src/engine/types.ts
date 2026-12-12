@@ -1,0 +1,52 @@
+export type BuildingType = 'condo' | 'office';
+/** low: under 23 m and under 10,000 m2. high: high-rise or extra-large. */
+export type SizeClass = 'low' | 'high';
+/** One of the ids in data/rules/y10.json. */
+export type RuleId = string;
+
+export interface Options {
+  parkingCountsInFar: boolean;
+  farBonusPct: number;
+  openingsOnAllSides: boolean;
+  floorToFloorM: number;
+  disabledRules: RuleId[];
+}
+
+export interface EngineInput {
+  plotAreaM2: number;
+  roadWidthM: number | null;
+  frontageM: number | null;
+  type: BuildingType;
+  withinStation500m: boolean;
+  options: Options;
+}
+
+export interface ClassLimits {
+  sizeClass: SizeClass;
+  allowed: boolean;
+  blockedBy: RuleId | null;
+  maxGfaM2: number;
+  gfaBinding: RuleId;
+  /** 23 means "under 23 m to the roof-deck floor". null: no cap. */
+  heightCapM: number | null;
+  setbackRoadM: number;
+  setbackNeighbourM: number;
+  /** Rule ids that set the two setbacks; null when that rule is switched off. */
+  setbackRoadRule: RuleId | null;
+  setbackNeighbourRule: RuleId | null;
+}
+
+export interface RuleRow {
+  id: RuleId;
+  label: string;
+  value: string;
+  condition: string;
+  clause: string;
+  source: string;
+  confidence: 'high' | 'medium';
+  applies: boolean;
+  binding: boolean;
+  enabled: boolean;
+}
+
+export type InputProblem = 'no-road-width' | 'no-frontage' | 'frontage-under-12' | 'bad-road-width';

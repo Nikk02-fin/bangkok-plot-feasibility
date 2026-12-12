@@ -40,3 +40,32 @@ One line per call. Proposed by: me (candidate), claude (this session), parent ch
 | 2026-12-12 | M2 step 3: the wedge is built from `classLimits()` and `skyPlaneHeightM()` output, no typed numbers | parent chat | Makes M2 the first real end-to-end slice (rule table, engine, 3D on the map) on Saturday night, not Sunday | `docs/plan.md` Task M2 step 3 |
 | 2026-12-12 | M4 step 0 added (30 min): design direction with the design-taste-frontend skill, tokens in code. M7 refines instead of restyling | parent chat | Every component built from M4 on uses one set of tokens, so M7 is a polish pass, not a rewrite | `docs/plan.md` Task M4 step 0, Task M7 step 1; `docs/research/silicon-bricks.md` §3 |
 | 2026-12-12 | Email redacted in `docs/brief.md` and scrubbed from git history before the first push (`git filter-branch` on the unpushed local history; local backup ref kept, not pushed). Commit hashes in `trace/buildtrace.jsonl` before this row are the pre-rewrite hashes | me (redact), claude (history scrub) | Redacting only the latest file would still publish the address in the public history | `git log -p` has 0 matches for the address after the rewrite |
+| 2026-12-12 | M1: owner vs verifier on the worked example: 31 of 32 keys same value, 1 key the owner did not answer (W = 8 rear-line height, verifier 130 m, under the 23 m class cap so it never binds). No value differs. Engine passes all 32 fixture keys | claude | Owner answers were committed before the verifier ran; the verifier had the problem and the primary texts | Table below; `tests/fixtures/worked-example.json`; `npx vitest run tests/engine` |
+| 2026-12-12 | Flag for the candidate: permeable-ground base (U2 widened). Plan ข้อ 17 para 3 (2) says 50 % "ของพื้นที่ว่าง" (of the open space). Owner and engine: 50 % of the required open space (384 m² at W = 16). Verifier alt: 50 % of the open space the design actually leaves (528 m² with a 1,344 m² footprint). The clause does not settle it. Recommendation: the design checklist in M5 tests the stricter, 50 % of actual open space; the rules panel keeps the minimum | claude | A feasibility tool must not over-promise (C3). Reading the text, "the open space" is not tied to the required minimum | Plan PDF p. 37; fixture key `permeable_min_m2` alt |
+| 2026-12-12 | Rule table page fix from the verifier: plan.far, plan.osr, plan.permeable are on PDF p. 37, plan.office12 on p. 36 (ข้อ 17 starts on p. 35, where the FAR on the page, 7 : 1, belongs to ข้อ 16) | claude (verifier caught) | Page cited must show the number | `data/rules/y10.json`; plan extract pages 35 to 37 |
+| 2026-12-12 | Process flag: the verifier's own arithmetic test (`tests/worked-example.test.ts`) imports `data/rules/y10.json`, `src/engine/rules.ts` and `src/engine/assumptions.ts`, outside the inputs its brief named. Its fixture values cite only primary clauses and match the owner's earlier, independent answers, so the cross-check stands, but its permeable and setback alts may have been read with our table in view | claude | Independence is the point of the verifier; recorded rather than assumed | `tests/worked-example.test.ts` lines 4 to 6 |
+
+## M1: worked example, owner vs verifier
+
+Owner: `docs/research/worked-example.md` (committed before any verifier run). Verifier: `tests/fixtures/worked-example.json` (written in build session 1 from the problem and the primary texts). Engine: `src/engine/limits.ts`, asserted in `tests/engine/worked-example.test.ts`.
+
+| Key | W16 owner | W16 verifier | W8 owner | W8 verifier | Result |
+|---|---|---|---|---|---|
+| highrise_allowed | yes | yes | no | no | same |
+| extra_large_allowed | yes | yes | no | no | same |
+| gfa_cap_from_road_m2 | 30,000 | 30,000 | under 10,000 | 9,999 | same |
+| max_gfa_m2 | 19,200 | 19,200 (alt 24,000, MR 33 ข้อ 5) | just under 10,000 | 9,999 | same |
+| setback_road_m | 6 | 6 (alt 1.6) | 2 | 2 | same |
+| setback_side_m | 6 | 6 (alt 3) | 3 | 3 (alt 2, MR 55 ข้อ 50 (2)) | same |
+| setback_rear_m | 6 | 6 (alt 3) | 3 | 3 (alt 2) | same |
+| footprint_w_m | 28 | 28 | 34 | 34 | same |
+| footprint_d_m | 48 | 48 | 55 | 55 | same |
+| footprint_m2 | 1,344 | 1,344 | 1,870 | 1,870 | same |
+| open_space_min_m2 | 768 | 768 (alt 720) | 720 | 720 (alt 561, MR 55 ข้อ 33: C1) | same |
+| permeable_min_m2 | 384 | 384 (alt 528) | 360 | 360 (alt 280.5) | same value; base flagged above |
+| height_front_line_m | 44 | 44 | 20 | 20 | same |
+| height_rear_line_m | 140 | 140 | not given | 130 | owner silent; 130 = 2 × (57 + 8) stands, never binds under the 23 m cap |
+| height_abs_cap_m | none | none | under 23 | 23 (exclusive) | same |
+| parking_min_spaces | 160 | 160 (alt 320, one per unit) | 84 | 84 (alt 166) | same |
+
+Alts the engine does not use, and why: 24,000 and 1.6 m and 3 m are looser rules the stricter one overrides; 561 m² is the MR 55 floor base, overridden by C1; one-per-unit parking depends on the unit count, so the engine takes it as an input (`units60`) and the minimum at zero units is 160 or 84.

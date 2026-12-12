@@ -1,0 +1,206 @@
+// Pure rule engine for zone ย.10. Every threshold is read from data/rules/y10.json.
+// Where rules overlap the strictest applies (docs/research/rules.md C1 to C4).
+import { MAX_ROAD_M, PARKING_M2_PER_SPACE, UNDER_EXTRA_LARGE_M2 } from './assumptions';
+import { param, rule, RULES } from './rules';
+import type { ClassLimits, EngineInput, InputProblem, RuleId, RuleRow } from './types';
+
+/** Definitions of the size classes. They cannot be switched off. */
+export const FIXED_RULES: readonly RuleId[] = ['bma.highrise', 'bma.xl'];
+
+const EPS = 1e-9;
+/** Whole square metres or spaces, rounded up: a requirement is never rounded in the owner's favour. */
+const ceilWhole = (x: number) => Math.max(0, Math.ceil(x - EPS));
+/** Whole square metres, rounded down: an allowance is never rounded in the owner's favour. */
+const floorWhole = (x: number) => Math.max(0, Math.floor(x + EPS));
+
+export function isOn(i: EngineInput, id: RuleId): boolean {
+  return FIXED_RULES.includes(id) || !i.options.disabledRules.includes(id);
+}
+
+export function validRoad(w: number | null): w is number {
+  return w !== null && Number.isFinite(w) && w > 0 && w <= MAX_ROAD_M;
+}
+
+function validFrontage(f: number | null): f is number {
+  return f !== null && Number.isFinite(f) && f > 0;
+}
+
+function safeArea(a: number): number {
+  return Number.isFinite(a) && a > 0 ? a : 0;
+}
+
+export function inputProblems(i: EngineInput): InputProblem[] {
+  const out: InputProblem[] = [];
+  if (i.roadWidthM === null) out.push('no-road-width');
+  else if (!validRoad(i.roadWidthM)) out.push('bad-road-width');
+  if (!validFrontage(i.frontageM)) out.push('no-frontage');
+  else if (i.frontageM < param('mr33.road10', 'frontageM')) out.push('frontage-under-12');
+  return out;
+}
+
+export function skyPlaneHeightM(distFromRoadBoundaryM: number, roadWidthM: number): number {
+  return rule('bma.skyplane').value * (distFromRoadBoundaryM + roadWidthM);
+}
+
+interface Setback { m: number; rule: RuleId | null }
+
+/** BMA ข้อ 50 para 2: road-edge setback from the road boundary, by right-of-way. */
+function bmaRoadSetback(i: EngineInput): Setback {
+  const w = validRoad(i.roadWidthM) ? i.roadWidthM : 0; // unknown road: centre line at the boundary, strictest
+  const pct = rule('bma.road10pct');
+  let id: RuleId;
+  let m: number;
+  if (w < param('bma.road10pct', 'minRoadM')) { id = 'bma.road6c'; m = Math.max(0, rule(id).value - w / 2); }
+  else if (w <= param('bma.road10pct', 'maxRoadM')) { id = pct.id; m = w * pct.value; }
+  else { id = 'bma.road2m'; m = rule(id).value; }
+  return isOn(i, id) ? { m, rule: id } : { m: 0, rule: null };
+}
+
+/** BMA ข้อ 54 (openings) or ข้อ 55 (blank wall). The whole-building value is the upper band, the stricter. */
+function bmaNeighbourSetback(i: EngineInput): Setback {
+  const id = i.options.openingsOnAllSides ? 'bma.openings3' : 'bma.blank55';
+  return isOn(i, id) ? { m: rule(id).value, rule: id } : { m: 0, rule: null };
+}
+
+function stricter(a: Setback, b: Setback): Setback {
+  return b.m >= a.m && b.rule ? b : a;
+}
+
+function farCapM2(i: EngineInput): number {
+  const bonus = Number.isFinite(i.options.farBonusPct) ? Math.min(Math.max(i.options.farBonusPct, 0), 20) : 0;
+  return floorWhole(safeArea(i.plotAreaM2) * rule('plan.far').value * (1 + bonus / 100));
+}
+
+function pickCap(caps: { id: RuleId; m2: number }[]): { id: RuleId; m2: number } {
+  let best = caps[0]!;
+  for (const c of caps) if (c.m2 < best.m2) best = c;
+  return best;
+}
+
+export function classLimits(i: EngineInput): [ClassLimits, ClassLimits] {
+  const area = safeArea(i.plotAreaM2);
+  const w = validRoad(i.roadWidthM) ? i.roadWidthM : null;
+  const f = validFrontage(i.frontageM) ? i.frontageM : null;
+  const road = bmaRoadSetback(i);
+  const nb = bmaNeighbourSetback(i);
+
+  // Low class: under 23 m and under 10,000 m2. No road test of its own (rules.md section 2).
+  const lowCaps = [{ id: 'bma.xl', m2: UNDER_EXTRA_LARGE_M2 }];
+  if (isOn(i, 'plan.far')) lowCaps.unshift({ id: 'plan.far', m2: farCapM2(i) });
+  const lowCap = pickCap(lowCaps);
+  const low: ClassLimits = {
+    sizeClass: 'low', allowed: true, blockedBy: null,
+    maxGfaM2: lowCap.m2, gfaBinding: lowCap.id,
+    heightCapM: rule('bma.highrise').value,
+    setbackRoadM: road.m, setbackNeighbourM: nb.m,
+    setbackRoadRule: road.rule, setbackNeighbourRule: nb.rule,
+  };
+
+  // High class: high-rise or extra-large (MR 33).
+  const front12 = param('mr33.road10', 'frontageM');
+  const roadOk = !isOn(i, 'mr33.road10') || (w !== null && w >= rule('mr33.road10').value && f !== null && f >= front12);
+  const highCaps: { id: RuleId; m2: number }[] = [];
+  if (isOn(i, 'plan.far')) highCaps.push({ id: 'plan.far', m2: farCapM2(i) });
+  const officeRoadOk = w !== null && w >= rule('plan.office12').value && f !== null && f >= param('plan.office12', 'frontageM');
+  if (i.type === 'office' && isOn(i, 'plan.office12') && !i.withinStation500m && !officeRoadOk) {
+    highCaps.push({ id: 'plan.office12', m2: param('plan.office12', 'areaM2') });
+  }
+  const road18Ok = w !== null && w >= rule('mr33.road18').value && f !== null && f >= param('mr33.road18', 'frontageM');
+  if (isOn(i, 'mr33.road18') && !road18Ok) highCaps.push({ id: 'mr33.road18', m2: param('mr33.road18', 'areaM2') });
+  if (isOn(i, 'mr33.far10') || highCaps.length === 0) highCaps.push({ id: 'mr33.far10', m2: floorWhole(area * rule('mr33.far10').value) });
+  const highCap = pickCap(highCaps);
+
+  const six: Setback = isOn(i, 'mr33.setback6') ? { m: rule('mr33.setback6').value, rule: 'mr33.setback6' } : { m: 0, rule: null };
+  const hRoad = stricter(road, six);
+  const hNb = stricter(nb, six);
+  const high: ClassLimits = {
+    sizeClass: 'high', allowed: roadOk, blockedBy: roadOk ? null : 'mr33.road10',
+    maxGfaM2: roadOk ? highCap.m2 : 0, gfaBinding: roadOk ? highCap.id : 'mr33.road10',
+    heightCapM: null,
+    setbackRoadM: hRoad.m, setbackNeighbourM: hNb.m,
+    setbackRoadRule: hRoad.rule, setbackNeighbourRule: hNb.rule,
+  };
+  return [low, high];
+}
+
+/** The allowed class with the larger floor area; low wins a tie (no high-rise needed for the same area). */
+export function autoClass(limits: [ClassLimits, ClassLimits]): ClassLimits {
+  const [low, high] = limits;
+  return high.allowed && high.maxGfaM2 > low.maxGfaM2 ? high : low;
+}
+
+export function openSpaceMin(i: EngineInput, gfaM2: number): { m2: number; binding: RuleId; permeableM2: number } {
+  const typeId = i.type === 'condo' ? 'bma.open30' : 'bma.open10';
+  const byPlot = isOn(i, typeId) ? ceilWhole(safeArea(i.plotAreaM2) * rule(typeId).value) : 0;
+  const byOsr = isOn(i, 'plan.osr') ? ceilWhole(safeArea(gfaM2) * rule('plan.osr').value) : 0;
+  const m2 = Math.max(byPlot, byOsr);
+  const binding = byOsr > byPlot ? 'plan.osr' : typeId;
+  const permeableM2 = isOn(i, 'plan.permeable') ? ceilWhole(m2 * rule('plan.permeable').value) : 0;
+  return { m2, binding, permeableM2 };
+}
+
+export function parkingMin(i: EngineInput, gfaM2: number, units60: number): { spaces: number; binding: RuleId } {
+  const gfa = safeArea(gfaM2);
+  const units = Number.isFinite(units60) && units60 > 0 ? Math.floor(units60) : 0;
+  const useId = i.type === 'condo' ? 'bma.parkUnit' : 'bma.park60';
+  let byUse = 0;
+  if (isOn(i, useId)) byUse = i.type === 'condo' ? units * rule(useId).value : ceilWhole(gfa / rule(useId).value);
+  const large = isOn(i, 'bma.park120') && gfa > param('bma.park120', 'areaM2') ? ceilWhole(gfa / rule('bma.park120').value) : 0;
+  return large > byUse ? { spaces: large, binding: 'bma.park120' } : { spaces: byUse, binding: useId };
+}
+
+export function areaBreakdown(i: EngineInput, gfaM2: number, units60: number):
+  { farGfaM2: number; parkingSpaces: number; parkingAreaM2: number; usableM2: number; totalBuiltM2: number } {
+  const gfa = safeArea(gfaM2);
+  const parkingSpaces = parkingMin(i, gfa, units60).spaces;
+  const parkingAreaM2 = parkingSpaces * PARKING_M2_PER_SPACE;
+  if (i.options.parkingCountsInFar) {
+    return { farGfaM2: gfa, parkingSpaces, parkingAreaM2, usableM2: Math.max(0, gfa - parkingAreaM2), totalBuiltM2: gfa };
+  }
+  return { farGfaM2: gfa, parkingSpaces, parkingAreaM2, usableM2: gfa, totalBuiltM2: gfa + parkingAreaM2 };
+}
+
+function appliesTo(i: EngineInput, id: RuleId): boolean {
+  const w = validRoad(i.roadWidthM) ? i.roadWidthM : null;
+  switch (id) {
+    case 'plan.office12': case 'bma.open10': case 'bma.park60': return i.type === 'office';
+    case 'bma.open30': case 'bma.parkUnit': return i.type === 'condo';
+    case 'bma.road6c': return w === null || w < param('bma.road10pct', 'minRoadM');
+    case 'bma.road10pct': return w !== null && w >= param('bma.road10pct', 'minRoadM') && w <= param('bma.road10pct', 'maxRoadM');
+    case 'bma.road2m': return w !== null && w > param('bma.road10pct', 'maxRoadM');
+    case 'bma.openings3': return i.options.openingsOnAllSides;
+    case 'bma.blank55': return !i.options.openingsOnAllSides;
+    default: return true;
+  }
+}
+
+export function ruleRows(i: EngineInput): RuleRow[] {
+  const limits = classLimits(i);
+  const chosen = autoClass(limits);
+  const binding = new Set<RuleId | null>([
+    chosen.gfaBinding, chosen.setbackRoadRule, chosen.setbackNeighbourRule, 'bma.skyplane',
+    openSpaceMin(i, chosen.maxGfaM2).binding, parkingMin(i, chosen.maxGfaM2, 0).binding,
+  ]);
+  if (chosen.sizeClass === 'low') binding.add('bma.highrise');
+  if (limits[1].blockedBy) binding.add(limits[1].blockedBy);
+  if (openSpaceMin(i, chosen.maxGfaM2).permeableM2 > 0) binding.add('plan.permeable');
+  return RULES.map((r) => {
+    const enabled = isOn(i, r.id);
+    const applies = appliesTo(i, r.id);
+    return {
+      id: r.id, label: r.label, value: r.display, condition: r.condition, clause: r.clause,
+      source: r.source, confidence: r.confidence, applies, enabled,
+      binding: enabled && applies && binding.has(r.id),
+    };
+  });
+}
+
+/** The floor-area cap the road alone sets, or null when the road sets none (MR 33 ข้อ 2). */
+export function roadGfaCap(i: EngineInput): { m2: number; rule: RuleId } | null {
+  const [, high] = classLimits({ ...i, options: { ...i.options, disabledRules: [] } });
+  if (!high.allowed) return { m2: UNDER_EXTRA_LARGE_M2, rule: 'mr33.road10' };
+  const w = validRoad(i.roadWidthM) ? i.roadWidthM : 0;
+  const f = validFrontage(i.frontageM) ? i.frontageM : 0;
+  if (w >= rule('mr33.road18').value && f >= param('mr33.road18', 'frontageM')) return null;
+  return { m2: param('mr33.road18', 'areaM2'), rule: 'mr33.road18' };
+}
