@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T16:28:09.955Z",
+  "title": "Design System: Plot feasibility",
+  "extensions": {
+    "colorMeta": {
+      "slate-teal": {
+        "role": "primary",
+        "displayName": "Slate Teal",
+        "canonical": "#0d7480",
+        "tonalRamp": [
+          "#000f14",
+          "#00303c",
+          "#00515c",
+          "#0b737f",
+          "#3f98a4",
+          "#67bdca",
+          "#8be1ee",
+          "#cff7fd"
+        ]
+      },
+      "slate-teal-deep": {
+        "role": "primary",
+        "displayName": "Slate Teal Deep",
+        "canonical": "#0a5f69",
+        "tonalRamp": [
+          "#000f13",
+          "#002f39",
+          "#004f59",
+          "#26727c",
+          "#4e96a0",
+          "#73bbc6",
+          "#96dfea",
+          "#d3f6fb"
+        ]
+      },
+      "envelope-edge": {
+        "role": "primary",
+        "displayName": "Envelope Edge",
+        "canonical": "#06464e",
+        "tonalRamp": [
+          "#000e12",
+          "#002e36",
+          "#124e56",
+          "#397078",
+          "#5c949c",
+          "#81b9c2",
+          "#a3dde6",
+          "#d9f5f9"
+        ]
+      },
+      "teal-wash": {
+        "role": "primary",
+        "displayName": "Teal Wash",
+        "canonical": "#dcecee",
+        "tonalRamp": [
+          "#070c0d",
+          "#1d292b",
+          "#3b4849",
+          "#5b696b",
+          "#7e8c8e",
+          "#a2b1b3",
+          "#c5d4d6",
+          "#e8f0f1"
+        ]
+      },
+      "survey-white": {
+        "role": "neutral",
+        "displayName": "Survey White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f7f9fa",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252727",
+          "#444546",
+          "#656667",
+          "#88898a",
+          "#acaeaf",
+          "#cfd1d2",
+          "#eeeeef"
+        ]
+      },
+      "plate-grey": {
+        "role": "neutral",
+        "displayName": "Plate Grey",
+        "canonical": "#ecf0f2",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242728",
+          "#424647",
+          "#636768",
+          "#868a8c",
+          "#abafb0",
+          "#ced2d4",
+          "#edeff0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f3038",
+        "tonalRamp": [
+          "#060c10",
+          "#182931",
+          "#364851",
+          "#576972",
+          "#798d96",
+          "#9db2bc",
+          "#c0d5df",
+          "#e6f0f6"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#5d6c73",
+        "tonalRamp": [
+          "#070c0f",
+          "#1b292f",
+          "#39484e",
+          "#5a6970",
+          "#7c8c93",
+          "#a1b1b9",
+          "#c3d4dc",
+          "#e8f0f4"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dbe2e5",
+        "tonalRamp": [
+          "#090c0d",
+          "#22272a",
+          "#404648",
+          "#61676a",
+          "#848a8d",
+          "#a8afb2",
+          "#cbd2d5",
+          "#eceff1"
+        ]
+      },
+      "pass-green": {
+        "role": "status",
+        "displayName": "Pass Green",
+        "canonical": "#3f7d14",
+        "tonalRamp": [
+          "#001100",
+          "#003300",
+          "#155400",
+          "#3a780a",
+          "#5d9c3a",
+          "#81c360",
+          "#a4e783",
+          "#d9fbca"
+        ]
+      },
+      "fail-red": {
+        "role": "status",
+        "displayName": "Fail Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#260000",
+          "#640000",
+          "#8e0000",
+          "#b7271c",
+          "#e25242",
+          "#ff7966",
+          "#ff9e88",
+          "#ffd8cb"
+        ]
+      },
+      "caution-amber": {
+        "role": "status",
+        "displayName": "Caution Amber",
+        "canonical": "#a15c00",
+        "tonalRamp": [
+          "#1c0300",
+          "#4d0b00",
+          "#713000",
+          "#975200",
+          "#bd762c",
+          "#e59b55",
+          "#ffbe78",
+          "#ffe6c4"
+        ]
+      },
+      "caution-wash": {
+        "role": "status",
+        "displayName": "Caution Wash",
+        "canonical": "#fbefdc",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2e2516",
+          "#4d4434",
+          "#6f6554",
+          "#928876",
+          "#b8ac9a",
+          "#dbcfbd",
+          "#f4eee4"
+        ]
+      },
+      "site-warning-wash": {
+        "role": "status",
+        "displayName": "Site Warning Wash",
+        "canonical": "#fff4d6",
+        "tonalRamp": [
+          "#0e0b03",
+          "#2e250d",
+          "#4d442b",
+          "#6f654b",
+          "#93896d",
+          "#b8ad91",
+          "#dbd0b3",
+          "#f4eedf"
+        ]
+      },
+      "whatif-wash": {
+        "role": "status",
+        "displayName": "Whatif Wash",
+        "canonical": "#fff1e0",
+        "tonalRamp": [
+          "#0f0a06",
+          "#2f2418",
+          "#4e4335",
+          "#706455",
+          "#948778",
+          "#b9ac9c",
+          "#dccfbe",
+          "#f4ede5"
+        ]
+      },
+      "link-error-wash": {
+        "role": "status",
+        "displayName": "Link Error Wash",
+        "canonical": "#fdecec",
+        "tonalRamp": [
+          "#0f0a0a",
+          "#2f2323",
+          "#4f4141",
+          "#706262",
+          "#948585",
+          "#b9aaaa",
+          "#ddcccc",
+          "#f5ecec"
+        ]
+      },
+      "ground": {
+        "role": "map",
+        "displayName": "Ground",
+        "canonical": "#eef1f2",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252728",
+          "#434546",
+          "#646667",
+          "#878a8a",
+          "#acaeaf",
+          "#cfd1d2",
+          "#edefef"
+        ]
+      },
+      "park": {
+        "role": "map",
+        "displayName": "Park",
+        "canonical": "#dfe8e2",
+        "tonalRamp": [
+          "#090c0a",
+          "#222824",
+          "#404742",
+          "#616863",
+          "#838c86",
+          "#a8b0ab",
+          "#cbd4ce",
+          "#ebf0ed"
+        ]
+      },
+      "water": {
+        "role": "map",
+        "displayName": "Water",
+        "canonical": "#bcd4da",
+        "tonalRamp": [
+          "#050d0f",
+          "#162a2f",
+          "#34494e",
+          "#556a70",
+          "#778e93",
+          "#9bb3b9",
+          "#bed6dc",
+          "#e5f1f4"
+        ]
+      },
+      "road": {
+        "role": "map",
+        "displayName": "Road",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "road-casing": {
+        "role": "map",
+        "displayName": "Road Casing",
+        "canonical": "#dfe5e8",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232729",
+          "#414648",
+          "#62676a",
+          "#858a8d",
+          "#a9afb2",
+          "#ccd2d5",
+          "#eceff0"
+        ]
+      },
+      "massing-measured": {
+        "role": "map",
+        "displayName": "Massing Measured",
+        "canonical": "#fbfcfd",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262627",
+          "#444546",
+          "#656667",
+          "#88898a",
+          "#adaeaf",
+          "#d0d1d2",
+          "#eeeeef"
+        ]
+      },
+      "massing-estimated": {
+        "role": "map",
+        "displayName": "Massing Estimated",
+        "canonical": "#e7ecee",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232729",
+          "#424647",
+          "#636769",
+          "#858a8c",
+          "#aaafb1",
+          "#cdd2d4",
+          "#eceff0"
+        ]
+      },
+      "map-label": {
+        "role": "map",
+        "displayName": "Map Label",
+        "canonical": "#7d8b92",
+        "tonalRamp": [
+          "#070c0e",
+          "#1d282e",
+          "#3b474d",
+          "#5b686f",
+          "#7e8c93",
+          "#a2b1b8",
+          "#c5d4db",
+          "#e8f0f4"
+        ]
+      },
+      "map-place-label": {
+        "role": "map",
+        "displayName": "Map Place Label",
+        "canonical": "#4d5d64",
+        "tonalRamp": [
+          "#060c0f",
+          "#1a292f",
+          "#38484e",
+          "#596970",
+          "#7b8c94",
+          "#a0b1b9",
+          "#c2d4dd",
+          "#e7f0f4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Panel title: zone and plot area."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "The headline figures in stat cards, tabular."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Road width input value."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Panel copy, problems, toolbar text."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Buttons, chips, table cells, labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Notes under figures, clauses, legends, fine print."
+      },
+      "kicker": {
+        "displayName": "Kicker",
+        "purpose": "Uppercase teal section label."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Build hash only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "map-card",
+        "value": "0 6px 24px rgba(31, 48, 56, 0.12)",
+        "purpose": "Cards floating over the map."
+      },
+      {
+        "name": "problem-card",
+        "value": "0 4px 16px rgba(31, 48, 56, 0.12)",
+        "purpose": "Problem messages over the map."
+      },
+      {
+        "name": "floating-action",
+        "value": "0 6px 24px rgba(31, 48, 56, 0.18)",
+        "purpose": "Back to my plot."
+      },
+      {
+        "name": "pin",
+        "value": "0 2px 8px rgba(31, 48, 56, 0.35)",
+        "purpose": "The plot pin at city zoom."
+      }
+    ],
+    "motion": [
+      {
+        "name": "camera-fly",
+        "value": "1200ms, MapLibre flyTo",
+        "purpose": "Framing the plot after an example pick or Back to my plot."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action on a surface.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Draw a plot</button>",
+      "css": ".ds-btn { font: 500 12.5px/1.45 \"Geist Variable\", system-ui, sans-serif; padding: 6px 12px; border-radius: 6px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-btn-primary { background: #0d7480; border-color: #0d7480; color: #ffffff; } .ds-btn-primary:hover { background: #0a5f69; } .ds-btn:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary actions.",
+      "html": "<button class=\"ds-btn\">Copy link</button>",
+      "css": ".ds-btn { font: 500 12.5px/1.45 \"Geist Variable\", system-ui, sans-serif; padding: 6px 12px; border-radius: 6px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-btn:hover { border-color: #0d7480; } .ds-btn:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Road Chips",
+      "kind": "chip",
+      "refersTo": "chip-road",
+      "description": "Common road widths; pressed is the current width.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\">8 m</button><button class=\"ds-chip\" aria-pressed=\"true\">16 m</button><button class=\"ds-chip\">18 m</button></div>",
+      "css": ".ds-chips { display: flex; gap: 6px; } .ds-chip { font: 400 12.5px/1.45 \"Geist Variable\", system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 999px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-chip[aria-pressed=\"true\"] { background: #0d7480; border-color: #0d7480; color: #ffffff; } .ds-chip:hover { border-color: #0d7480; } .ds-chip:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-chip:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Stat Card",
+      "kind": "card",
+      "refersTo": "stat-card",
+      "description": "A headline figure with the rule that sets it.",
+      "html": "<div class=\"ds-stat\"><span class=\"ds-stat-label\">Floor area</span><span class=\"ds-stat-value\">17,622 m²</span><span class=\"ds-stat-note\">FAR 8 : 1</span></div>",
+      "css": ".ds-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 10px; background: #ecf0f2; font-family: \"Geist Variable\", system-ui, sans-serif; color: #1f3038; width: 180px; } .ds-stat-label { font-size: 12.5px; color: #5d6c73; } .ds-stat-value { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-stat-note { font-size: 11px; color: #5d6c73; }"
+    },
+    {
+      "name": "Status Mark",
+      "kind": "custom",
+      "refersTo": "pass-green",
+      "description": "Pass, fail, to confirm: glyph and word, never colour alone.",
+      "html": "<span class=\"ds-status ds-pass\"><b>✓</b> Pass</span> <span class=\"ds-status ds-fail\"><b>✕</b> Fail</span> <span class=\"ds-status ds-caution\"><b>!</b> To confirm</span>",
+      "css": ".ds-status { font: 500 12.5px/1.45 \"Geist Variable\", system-ui, sans-serif; display: inline-flex; gap: 4px; } .ds-pass { color: #3f7d14; } .ds-fail { color: #b42318; } .ds-caution { color: #a15c00; }"
+    },
+    {
+      "name": "Tags",
+      "kind": "chip",
+      "refersTo": "tag-binding",
+      "description": "Binding rule and estimate markers.",
+      "html": "<span class=\"ds-tag\">binding</span> <span class=\"ds-tag ds-tag-estimate\">estimate</span>",
+      "css": ".ds-tag { font: 500 11px/1.45 \"Geist Variable\", system-ui, sans-serif; padding: 1px 6px; border-radius: 6px; background: #dcecee; color: #0d7480; } .ds-tag-estimate { background: #fbefdc; color: #a15c00; }"
+    },
+    {
+      "name": "Map Card",
+      "kind": "card",
+      "refersTo": "map-card",
+      "description": "A card floating over the map: the plot toolbar.",
+      "html": "<div class=\"ds-mapcard\"><button class=\"ds-mapcard-primary\">Draw a plot</button><span class=\"ds-mapcard-label\">or start from an example</span><button class=\"ds-mapcard-quiet\" aria-pressed=\"true\">Car park off Thong Lo</button></div>",
+      "css": ".ds-mapcard { display: flex; flex-direction: column; gap: 8px; width: 300px; padding: 12px; border-radius: 10px; border: 1px solid #dbe2e5; background: #ffffff; box-shadow: 0 6px 24px rgba(31, 48, 56, 0.12); font-family: \"Geist Variable\", system-ui, sans-serif; } .ds-mapcard-primary { font: 500 14px/1.45 inherit; padding: 8px 12px; border-radius: 6px; border: 0; background: #0d7480; color: #fff; cursor: pointer; } .ds-mapcard-primary:hover { background: #0a5f69; } .ds-mapcard-label { font-size: 11px; color: #5d6c73; padding: 2px 8px; } .ds-mapcard-quiet { text-align: left; font: 500 12.5px/1.45 inherit; padding: 4px 8px; border-radius: 6px; border: 0; background: transparent; color: #1f3038; cursor: pointer; } .ds-mapcard-quiet[aria-pressed=\"true\"] { background: #dcecee; color: #06464e; } .ds-mapcard-quiet:focus-visible, .ds-mapcard-primary:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Slate Survey",
+    "overview": "A surveyor's plate laid over the real city. The map is quiet ground: pale slate earth, white streets, every neighbouring building a soft, untextured block. On that ground one thing is coloured: the plot and the space the law allows above it, in a single slate teal. The client should read the subject first and the city second, and every number beside it should feel measured, not marketed.\n\nThe mood is calm and serious, the register of a feasibility memo rather than a sales deck. Panels are white paper with hairline rules; figures are set in tabular Geist at a modest size; the only shouting is the teal envelope. Status is always spelled out (a glyph and a word), never left to colour, because a planner will screenshot this and a print or a colour-blind reader must still get \"Fail\".\n\nRejected, by the candidate's review of the M2 site: a busy basemap full of restaurant labels in two languages, labels drawn under the 3D massing, an envelope that reads as a thin blue sliver, every building the same flat grey with no depth, and a camera that opens too far out.",
+    "keyCharacteristics": [
+      "One accent (slate teal) reserved for the plot, the allowed space and primary actions.",
+      "Context massing in two quiet whites: measured heights solid, estimated heights paler and translucent.",
+      "White panels, hairline borders, flat surfaces; shadows only on cards that float over the map.",
+      "Tabular figures, one language on the map, labels upright to the viewer.",
+      "Status and confidence by shape and word first, colour second."
+    ],
+    "rules": [
+      {
+        "name": "The One Subject Rule",
+        "body": "Teal belongs to the plot, its allowed space and the action that changes them. Nothing else on the map is coloured.",
+        "section": "colors"
+      },
+      {
+        "name": "The Spelled-Out Status Rule",
+        "body": "Pass, fail and \"to confirm\" are always a glyph and a word (✓ Pass, ✕ Fail, ! To confirm) in a status colour, never colour alone and never the accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Panel Rule",
+        "body": "Anything attached to the frame is flat paper with a hairline; only things floating over the map cast a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep Slate Teal (#0d7480) for the plot, the allowed space and primary actions only.",
+      "**Do** write every status as a glyph and a word; keep status hues at least 60 degrees from the teal.",
+      "**Do** set figures in tabular numerals and name the rule or reason under each one.",
+      "**Do** label anything not measured as an estimate (road width from an example, building heights).",
+      "**Do** draw the subject over the labels and the context massing under them; one language on the map, labels upright."
+    ],
+    "donts": [
+      "**Don't** add a second accent, gradients or tinted panels; the panel is white paper with hairlines.",
+      "**Don't** show points of interest, house numbers or road shields on the basemap.",
+      "**Don't** put shadows on anything attached to the frame (header, banners, panel).",
+      "**Don't** convey pass or fail by colour alone, or in teal.",
+      "**Don't** use em dashes in any copy."
+    ]
+  }
+}
