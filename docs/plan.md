@@ -23,7 +23,7 @@
 - Live means no reload and one result per animation frame. Budget: `compute()` at most 8 ms on this laptop.
 - No em dashes anywhere: code comments, UI copy, docs, commits. No co-author trailers on commits.
 - Build sessions never call the hiring MCP server (except `time_left` when the candidate asks) and never read or print the access key.
-- `docs/caught.md` and the submission Google Doc belong to the candidate. Claude does not edit either.
+- The candidate's private notes (formerly `docs/caught.md`; kept outside the repo since Sat 12 Dec, and git-ignored) and the submission Google Doc belong to the candidate. Claude does not read, edit or commit either.
 - Verifier briefs give the spec and the sources and ask for fixtures: expected values and the clause each rests on. They never ask for its reasoning and never mention transcripts.
 - The `src` of prayushkale/general-machines-assignment is never opened.
 - `trace/phase` is set at the start of every milestone (`build-m0` ... `build-m9`).

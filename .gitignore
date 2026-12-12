@@ -28,3 +28,6 @@ data/raw/
 test-results/
 playwright-report/
 .taste-skill/
+
+# candidate's private notes, kept outside the repo
+docs/caught.md
