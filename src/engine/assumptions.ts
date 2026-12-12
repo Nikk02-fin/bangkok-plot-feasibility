@@ -20,4 +20,5 @@ export const DEFAULT_OPTIONS: Options = {
   floorToFloorM: FLOOR_TO_FLOOR_M.condo,
   disabledRules: [],
   permeableBase: 'left-open',
+  stripInPlotArea: false,
 };

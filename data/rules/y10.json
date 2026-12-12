@@ -48,7 +48,11 @@
       "label": "Office over 10,000 m²",
       "value": 12,
       "unit": "m",
-      "params": { "areaM2": 10000, "stationM": 500, "frontageM": 12 },
+      "params": {
+        "areaM2": 10000,
+        "stationM": 500,
+        "frontageM": 12
+      },
       "display": "Only on a road with right-of-way ≥ 12 m, or within 500 m of a station",
       "condition": "Office. Frontage test on the plot's road only (U7)",
       "clause": "Plan ข้อ 17 para 2 (10)",
@@ -82,7 +86,10 @@
       "label": "Road for high-rise or extra-large",
       "value": 10,
       "unit": "m",
-      "params": { "frontageM": 12, "maxGfaM2": 30000 },
+      "params": {
+        "frontageM": 12,
+        "maxGfaM2": 30000
+      },
       "display": "Right-of-way ≥ 10 m, plot side ≥ 12 m on it, up to 30,000 m²",
       "condition": "High-rise or extra-large",
       "clause": "MR 33 ข้อ 2 para 1",
@@ -94,7 +101,10 @@
       "label": "Road above 30,000 m²",
       "value": 18,
       "unit": "m",
-      "params": { "frontageM": 12, "areaM2": 30000 },
+      "params": {
+        "frontageM": 12,
+        "areaM2": 30000
+      },
       "display": "Right-of-way ≥ 18 m, plot side ≥ 12 m on it",
       "condition": "Floor area over 30,000 m²",
       "clause": "MR 33 ข้อ 2 para 2",
@@ -139,7 +149,10 @@
       "label": "Road setback, medium road",
       "value": 0.1,
       "unit": "share of road width",
-      "params": { "minRoadM": 10, "maxRoadM": 20 },
+      "params": {
+        "minRoadM": 10,
+        "maxRoadM": 20
+      },
       "display": "≥ 1/10 of the right-of-way from the road boundary",
       "condition": "Right-of-way 10 m to 20 m",
       "clause": "BMA ข้อ 50 para 2 (2)",
@@ -162,7 +175,10 @@
       "label": "Neighbour setback, wall with openings",
       "value": 3,
       "unit": "m",
-      "params": { "lowM": 2, "bandM": 9 },
+      "params": {
+        "lowM": 2,
+        "bandM": 9
+      },
       "display": "≥ 2 m up to 9 m high, ≥ 3 m above 9 m",
       "condition": "Not high-rise or extra-large. Windows or balconies on that side",
       "clause": "BMA ข้อ 54",
@@ -174,7 +190,10 @@
       "label": "Neighbour setback, blank wall",
       "value": 2,
       "unit": "m",
-      "params": { "lowM": 1, "bandM": 15 },
+      "params": {
+        "lowM": 1,
+        "bandM": 15
+      },
       "display": "Open space all round ≥ 1 m up to 15 m high, ≥ 2 m over 15 m",
       "condition": "Not high-rise or extra-large. No openings on that side (C2: stricter than MR 55)",
       "clause": "BMA ข้อ 55",
@@ -241,11 +260,49 @@
       "label": "Parking, large building",
       "value": 120,
       "unit": "m2 per space",
-      "params": { "areaM2": 2000 },
+      "params": {
+        "areaM2": 2000
+      },
       "display": "1 space per 120 m², or the by-use total, whichever is more",
       "condition": "Over 2,000 m² (U11: base is total floor area, stricter)",
       "clause": "BMA ข้อ 84 (16)",
       "source": "bma p. 28",
+      "confidence": "high"
+    },
+    {
+      "id": "bma.park15road6",
+      "label": "Road for a car park of 15 or more",
+      "value": 6,
+      "unit": "m",
+      "params": {
+        "spaces": 15
+      },
+      "display": "Right-of-way ≥ 6 m when the car park has 15 or more spaces",
+      "condition": "Any building whose minimum parking is 15 spaces or more; on a narrower road the floor area stays where parking is under 15",
+      "clause": "BMA ข้อ 90",
+      "source": "bma p. 29",
+      "confidence": "high"
+    },
+    {
+      "id": "plan.roadstrip",
+      "label": "Planned road strip",
+      "value": 0,
+      "unit": "m",
+      "display": "No building inside the planned right-of-way",
+      "condition": "Frontage on a planned road wider than the existing one; strip depth = (planned − existing) ÷ 2, half each side of the existing centre line (stricter reading)",
+      "clause": "Plan ข้อ 45",
+      "source": "plan p. 75",
+      "confidence": "medium"
+    },
+    {
+      "id": "plan.roadline",
+      "label": "Building line on a widened road",
+      "value": 0,
+      "unit": "m",
+      "display": "Road setback counts from the planned right-of-way line",
+      "condition": "Planned roads of type ก and ข that widen an existing road; road-width tests still use the existing width",
+      "clause": "Plan ข้อ 36 last paragraph",
+      "source": "plan p. 73",
       "confidence": "high"
     }
   ]

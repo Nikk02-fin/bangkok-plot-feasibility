@@ -8,7 +8,7 @@ export function PlotFacts({ testIds = false }: { testIds?: boolean }) {
   const i = useApp((s) => s.input);
   const c = r.chosen;
   if (r.plotAreaM2 <= 0) return null;
-  const engine = { plotAreaM2: r.plotAreaM2, roadWidthM: i.roadWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
+  const engine = { plotAreaM2: r.ratioPlotAreaM2, plannedWidthM: r.plannedWidthM, roadWidthM: i.roadWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
   const ready = r.envelope !== null && c !== null && !r.lastValid;
   const id = (s: string) => (testIds ? s : undefined);
   return (

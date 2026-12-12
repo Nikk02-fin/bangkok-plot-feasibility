@@ -18,9 +18,9 @@ export function slabReach(r: Result, input: AppInput, coverCapM2 = Infinity): Re
   const env = r.envelope;
   const c = r.chosen;
   if (!env || !c || r.lastValid) return null;
-  const engine = { plotAreaM2: r.plotAreaM2, roadWidthM: input.roadWidthM, frontageM: r.frontageM, type: input.type, withinStation500m: input.withinStation500m, options: input.options };
+  const engine = { plotAreaM2: r.ratioPlotAreaM2, plannedWidthM: r.plannedWidthM, roadWidthM: input.roadWidthM, frontageM: r.frontageM, type: input.type, withinStation500m: input.withinStation500m, options: input.options };
   const f2f = input.options.floorToFloorM;
-  const maxCover = Math.min(coverCapM2, r.plotAreaM2 - openSpaceMin(engine, c.maxGfaM2).m2);
+  const maxCover = Math.min(coverCapM2, r.ratioPlotAreaM2 - openSpaceMin(engine, c.maxGfaM2).m2);
   let sum = 0;
   let k = 0;
   while (sum < c.maxGfaM2 && k < MAX_FLOORS) {

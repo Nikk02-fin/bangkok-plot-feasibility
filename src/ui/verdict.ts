@@ -13,6 +13,9 @@ export function verdict(r: Result, i: AppInput): string | null {
   if (!a || !c) return null;
   const fits = `A ${a.tall.floors}-storey ${WORD[i.type]} fits here.`;
   const road10 = rule('mr33.road10').value;
+  if (c.gfaBinding === 'bma.park15road6') {
+    return `${fits} Road under ${rule('bma.park15road6').value} m: a car park of ${param('bma.park15road6', 'spaces')} or more spaces is not allowed here, so it stays at or under ${c.maxGfaM2.toLocaleString('en-US')} m².`;
+  }
   if (c.sizeClass === 'low' && !r.limits[1].allowed && r.limits[1].blockedBy === 'mr33.road10') {
     const roadShort = i.roadWidthM !== null && i.roadWidthM < road10;
     const why = roadShort ? `Road under ${road10} m` : `Road edge under ${param('mr33.road10', 'frontageM')} m`;

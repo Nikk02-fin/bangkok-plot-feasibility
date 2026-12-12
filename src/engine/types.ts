@@ -13,11 +13,16 @@ export interface Options {
   /** Plan ข้อ 17 para 3 (2) "50 % of the open space". left-open: of the ground the design leaves open (default,
    *  stricter). required: of the required open space only (lenient reading, labelled toggle). */
   permeableBase: 'left-open' | 'required';
+  /** Planned road widening: count the strip inside the planned right-of-way in plot area for FAR and the
+   *  open-space percentages. Off by default (stricter reading). */
+  stripInPlotArea: boolean;
 }
 
 export interface EngineInput {
   plotAreaM2: number;
   roadWidthM: number | null;
+  /** Planned right-of-way of the frontage road (Plan ข้อ 44), null when none. Never used for road-width tests. */
+  plannedWidthM?: number | null;
   frontageM: number | null;
   type: BuildingType;
   withinStation500m: boolean;
@@ -32,8 +37,11 @@ export interface ClassLimits {
   gfaBinding: RuleId;
   /** 23 means "under 23 m to the roof-deck floor". null: no cap. */
   heightCapM: number | null;
+  /** Distance from the title road edge to the building line, the planned road strip included. */
   setbackRoadM: number;
   setbackNeighbourM: number;
+  /** Depth of the planned road strip on the frontage (Plan ข้อ 45), 0 when there is none. */
+  stripDepthM: number;
   /** Rule ids that set the two setbacks; null when that rule is switched off. */
   setbackRoadRule: RuleId | null;
   setbackNeighbourRule: RuleId | null;

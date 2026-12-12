@@ -44,9 +44,24 @@ export function skyPlaneHeightM(distFromRoadBoundaryM: number, roadWidthM: numbe
 
 interface Setback { m: number; rule: RuleId | null }
 
+/**
+ * Planned road widening (Plan ข้อ 36, 45): the strip between today's road edge and the planned right-of-way
+ * line, half the widening each side of the existing centre line (the plan does not say; stricter reading).
+ */
+export function stripDepthM(roadWidthM: number | null, plannedWidthM: number | null | undefined): number {
+  if (!validRoad(roadWidthM) || plannedWidthM === null || plannedWidthM === undefined || !Number.isFinite(plannedWidthM)) return 0;
+  return plannedWidthM > roadWidthM ? (plannedWidthM - roadWidthM) / 2 : 0;
+}
+
+/** The width the road setback rule is read at: the planned width on a widened road (ข้อ 36), else today's. */
+function setbackWidth(i: EngineInput): number | null {
+  return isOn(i, 'plan.roadline') && stripDepthM(i.roadWidthM, i.plannedWidthM) > 0 ? i.plannedWidthM! : i.roadWidthM;
+}
+
 /** BMA ข้อ 50 para 2: road-edge setback from the road boundary, by right-of-way. */
 function bmaRoadSetback(i: EngineInput): Setback {
-  const w = validRoad(i.roadWidthM) ? i.roadWidthM : 0; // unknown road: centre line at the boundary, strictest
+  const ws = setbackWidth(i);
+  const w = validRoad(ws) ? ws : 0; // unknown road: centre line at the boundary, strictest
   const pct = rule('bma.road10pct');
   let id: RuleId;
   let m: number;
@@ -77,23 +92,49 @@ function pickCap(caps: { id: RuleId; m2: number }[]): { id: RuleId; m2: number }
   return best;
 }
 
+/**
+ * BKK ข้อ 90: on a road under 6 m no car park of 15 or more spaces, so the floor area stops where the minimum
+ * parking would reach 15. Parking only grows with floor area, so a binary search finds the largest such area.
+ */
+function park15Cap(i: EngineInput, capM2: number): number | null {
+  const w = validRoad(i.roadWidthM) ? i.roadWidthM : 0;
+  if (!isOn(i, 'bma.park15road6') || w >= rule('bma.park15road6').value) return null;
+  const limit = param('bma.park15road6', 'spaces');
+  if (parkingMin(i, capM2, 0).spaces < limit) return null;
+  let lo = 0, hi = Math.floor(capM2);
+  while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (parkingMin(i, mid, 0).spaces < limit) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+
+/** The class's floor-area cap after BKK ข้อ 90. */
+function withPark15(i: EngineInput, cap: { id: RuleId; m2: number }): { id: RuleId; m2: number } {
+  const m2 = park15Cap(i, cap.m2);
+  return m2 === null ? cap : { id: 'bma.park15road6', m2 };
+}
+
 export function classLimits(i: EngineInput): [ClassLimits, ClassLimits] {
   const area = safeArea(i.plotAreaM2);
   const w = validRoad(i.roadWidthM) ? i.roadWidthM : null;
   const f = validFrontage(i.frontageM) ? i.frontageM : null;
+  const strip = isOn(i, 'plan.roadstrip') ? stripDepthM(i.roadWidthM, i.plannedWidthM) : 0;
+  // From the planned right-of-way line (ข้อ 36) when the line is on; never inside the strip (ข้อ 45).
+  const lineOffset = isOn(i, 'plan.roadline') ? stripDepthM(i.roadWidthM, i.plannedWidthM) : 0;
+  const fromLine = (s: Setback): Setback => (lineOffset > 0 || strip > 0
+    ? { m: Math.max(strip, lineOffset + s.m), rule: s.rule ?? (strip > 0 ? 'plan.roadstrip' : null) }
+    : s);
   const road = bmaRoadSetback(i);
   const nb = bmaNeighbourSetback(i);
 
   // Low class: under 23 m and under 10,000 m2. No road test of its own (rules.md section 2).
   const lowCaps = [{ id: 'bma.xl', m2: UNDER_EXTRA_LARGE_M2 }];
   if (isOn(i, 'plan.far')) lowCaps.unshift({ id: 'plan.far', m2: farCapM2(i) });
-  const lowCap = pickCap(lowCaps);
+  const lowCap = withPark15(i, pickCap(lowCaps));
   const low: ClassLimits = {
     sizeClass: 'low', allowed: true, blockedBy: null,
     maxGfaM2: lowCap.m2, gfaBinding: lowCap.id,
     heightCapM: rule('bma.highrise').value,
-    setbackRoadM: road.m, setbackNeighbourM: nb.m,
-    setbackRoadRule: road.rule, setbackNeighbourRule: nb.rule,
+    setbackRoadM: fromLine(road).m, setbackNeighbourM: nb.m,
+    setbackRoadRule: fromLine(road).rule, setbackNeighbourRule: nb.rule, stripDepthM: strip,
   };
 
   // High class: high-rise or extra-large (MR 33).
@@ -108,7 +149,7 @@ export function classLimits(i: EngineInput): [ClassLimits, ClassLimits] {
   const road18Ok = w !== null && w >= rule('mr33.road18').value && f !== null && f >= param('mr33.road18', 'frontageM');
   if (isOn(i, 'mr33.road18') && !road18Ok) highCaps.push({ id: 'mr33.road18', m2: param('mr33.road18', 'areaM2') });
   if (isOn(i, 'mr33.far10') || highCaps.length === 0) highCaps.push({ id: 'mr33.far10', m2: floorWhole(area * rule('mr33.far10').value) });
-  const highCap = pickCap(highCaps);
+  const highCap = withPark15(i, pickCap(highCaps));
 
   const six: Setback = isOn(i, 'mr33.setback6') ? { m: rule('mr33.setback6').value, rule: 'mr33.setback6' } : { m: 0, rule: null };
   const hRoad = stricter(road, six);
@@ -117,8 +158,8 @@ export function classLimits(i: EngineInput): [ClassLimits, ClassLimits] {
     sizeClass: 'high', allowed: roadOk, blockedBy: roadOk ? null : 'mr33.road10',
     maxGfaM2: roadOk ? highCap.m2 : 0, gfaBinding: roadOk ? highCap.id : 'mr33.road10',
     heightCapM: null,
-    setbackRoadM: hRoad.m, setbackNeighbourM: hNb.m,
-    setbackRoadRule: hRoad.rule, setbackNeighbourRule: hNb.rule,
+    setbackRoadM: fromLine(hRoad).m, setbackNeighbourM: hNb.m,
+    setbackRoadRule: fromLine(hRoad).rule, setbackNeighbourRule: hNb.rule, stripDepthM: strip,
   };
   return [low, high];
 }
@@ -178,6 +219,8 @@ function appliesTo(i: EngineInput, id: RuleId): boolean {
     case 'bma.road10pct': return w !== null && w >= param('bma.road10pct', 'minRoadM') && w <= param('bma.road10pct', 'maxRoadM');
     case 'bma.road2m': return w !== null && w > param('bma.road10pct', 'maxRoadM');
     case 'bma.openings3': return i.options.openingsOnAllSides;
+    case 'bma.park15road6': return w === null || w < rule('bma.park15road6').value;
+    case 'plan.roadstrip': case 'plan.roadline': return stripDepthM(i.roadWidthM, i.plannedWidthM) > 0;
     case 'bma.blank55': return !i.options.openingsOnAllSides;
     default: return true;
   }

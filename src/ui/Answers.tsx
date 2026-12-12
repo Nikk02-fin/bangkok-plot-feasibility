@@ -59,7 +59,7 @@ export function HowBig() {
   const b = a.big;
   const c = r.chosen;
   const why = c.gfaBinding === 'plan.far'
-    ? `${rule('plan.far').value} : 1 floor area ratio x ${formatArea(r.plotAreaM2)} plot (${rule('plan.far').clause}).`
+    ? `${rule('plan.far').value} : 1 floor area ratio x ${formatArea(r.ratioPlotAreaM2)} ${r.ratioPlotAreaM2 < r.plotAreaM2 ? 'of plot outside the planned road strip' : 'plot'} (${rule('plan.far').clause}).`
     : `Capped by ${r.rows.find((row) => row.id === c.gfaBinding)?.label ?? c.gfaBinding}.`;
   return (
     <Section n={1} title="How big">

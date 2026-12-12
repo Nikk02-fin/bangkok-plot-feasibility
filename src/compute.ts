@@ -2,10 +2,11 @@
 // Outline (lng/lat) -> local metres -> normalised ring -> engine limits -> envelope for the chosen class -> mesh.
 // Designs arrive in M5 (designs: [], noBuilding: null until then).
 import type { Design, NoBuilding } from './designs/types';
-import { autoClass, classLimits, inputProblems, ruleRows, validRoad } from './engine/limits';
+import { autoClass, classLimits, inputProblems, ruleRows, stripDepthM, validRoad } from './engine/limits';
 import type { BuildingType, ClassLimits, EngineInput, InputProblem, Options, RuleRow, SizeClass } from './engine/types';
 import { buildEnvelope, type Envelope, type PlotGeom } from './geo/envelope';
 import { envelopeMesh, type EnvelopeMesh } from './geo/mesh';
+import { areaWithin } from './geo/strip';
 import { areaM2, normalise, toLocal, type NormaliseError, type Pt, type Ring } from './geo/project';
 import { zoneCheck, type ZoneCheck } from './site/zone';
 
@@ -18,6 +19,8 @@ export interface AppInput {
   withinStation500m: boolean;
   options: Options;
   chosenClass: 'auto' | SizeClass;
+  /** Planned right-of-way of the frontage road (Plan ข้อ 44), metres; absent or null when there is none. */
+  plannedWidthM?: number | null;
   /** Sale assumptions (not law): sellable share of gross floor area and average unit size, each optional;
    *  absent means the stated default (src/designs/answers.ts SALE_DEFAULTS). */
   sale?: { efficiencyPct?: number; avgUnitM2?: number };
@@ -27,7 +30,15 @@ export type Problem = InputProblem | NormaliseError;
 
 export interface Result {
   problems: Problem[];
+  /** Title area of the plot. */
   plotAreaM2: number;
+  /** Plot area used for FAR and the open-space percentages: the title area less the planned road strip,
+   *  unless the strip is counted (Options.stripInPlotArea). */
+  ratioPlotAreaM2: number;
+  /** Area of the planned road strip inside the plot (Plan ข้อ 45), 0 when none. */
+  stripAreaM2: number;
+  /** The planned width the result was computed with (null when none). */
+  plannedWidthM: number | null;
   zone: ZoneCheck;
   limits: [ClassLimits, ClassLimits];
   rows: RuleRow[];
@@ -80,8 +91,12 @@ export function compute(input: AppInput): Result {
     frontageM = Math.hypot(b[0] - a[0], b[1] - a[1]);
   }
 
+  const plannedWidthM = input.plannedWidthM ?? null;
+  const strip = input.options.disabledRules.includes('plan.roadstrip') ? 0 : stripDepthM(input.roadWidthM, plannedWidthM);
+  const stripAreaM2 = ring && frontageEdge !== null && strip > 0 ? roundArea(areaWithin(ring, frontageEdge, strip)) : 0;
+  const ratioPlotAreaM2 = input.options.stripInPlotArea ? plotAreaM2 : roundArea(plotAreaM2 - stripAreaM2);
   const engine: EngineInput = {
-    plotAreaM2, roadWidthM: input.roadWidthM, frontageM,
+    plotAreaM2: ratioPlotAreaM2, roadWidthM: input.roadWidthM, plannedWidthM, frontageM,
     type: input.type, withinStation500m: input.withinStation500m, options: input.options,
   };
   const limits = classLimits(engine);
@@ -98,7 +113,7 @@ export function compute(input: AppInput): Result {
   const mesh = envelope ? envelopeMesh(envelope, origin) : null;
 
   return {
-    problems, plotAreaM2, zone, limits, rows, envelope, designs: [], noBuilding: null, lastValid: false,
+    problems, plotAreaM2, ratioPlotAreaM2, stripAreaM2, plannedWidthM, zone, limits, rows, envelope, designs: [], noBuilding: null, lastValid: false,
     chosen, frontageM, plot, origin: ring ? origin : null, mesh,
   };
 }

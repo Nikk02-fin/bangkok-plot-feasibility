@@ -47,8 +47,10 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 | Road edge | ≥ 2 m from the road boundary | W > 20 m | BMA ข้อ 50 para 2 (3) | High |
 | Road edge, high-rise or extra-large | ≥ 6 m from the road boundary | Above and below ground, foundations excluded | MR 33 ข้อ 4 | High |
 | Neighbour edge, high-rise or extra-large | ≥ 6 m | Above and below ground | MR 33 ข้อ 4 | High |
-| Neighbour edge, other buildings, wall with openings or balcony | ≥ 2 m up to 9 m high; ≥ 3 m above 9 m | Per storey band: floor 2 and below, floor 3 and above | BMA ข้อ 54; MR 55 ข้อ 50 | High |
+| Neighbour edge, other buildings, wall with openings or balcony | ≥ 3 m on every wall with openings once the building is over 9 m; ≥ 2 m for a building up to 9 m | Whole building: MR 55 ข้อ 50 (2) is stricter than BMA ข้อ 54's per-storey band (2 m on floor 2 and below), and both apply, the stricter binding (C3; `followup-recheck.md` parts 2 R4 and 4) | BMA ข้อ 54; MR 55 ข้อ 50 | High |
 | Neighbour edge, other buildings, blank wall | Open space all round ≥ 1 m (height ≤ 15 m) or ≥ 2 m (over 15 m) | MR 55 allows 0.5 m: conflict C2 | BMA ข้อ 55 | High |
+| Planned road strip | No building inside the planned right-of-way; strip depth = (planned − existing width) ÷ 2, half each side of the existing centre line (stricter reading: the plan does not say how the line is set out) | Plot on a planned road wider than today's road (in ย.10-4: ข 38 Soi 39, ข 41 Soi 49/11, 49, 49/4, both 16 m) | Plan ข้อ 45 | Medium |
+| Road edge on a widened road | The road setback counts from the planned right-of-way line; road-width tests (10 m, 18 m, office 12 m) still use the existing width; the sky plane is measured to the far existing line | Planned roads of type ก and ข that widen an existing road | Plan ข้อ 36 last paragraph | High |
 | Front open space | 12 m wide, for buildings over 3 storeys that do not stand on a public way | "On a public way" = road-side face longer than 1/8 of the building perimeter and within 20 m of the way | BMA ข้อ 52 (6), ข้อ 53 | Medium |
 
 ## 4. Height
@@ -77,6 +79,7 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 | Condo | 1 space per unit | Listed for units of 60 m² or more: see U8 | BMA ข้อ 83 (3), ข้อ 84 (3) | High |
 | Office | 1 space per 60 m² of floor area | Office work-room area 300 m² or more | BMA ข้อ 83 (6), ข้อ 84 (6) | High |
 | Large building | 1 space per 120 m², or the by-use total, whichever is more | Over 2,000 m² | BMA ข้อ 84 (16) | High |
+| Road for the car park | A car park of 15 or more spaces connects to a public road ≥ 6 m wide | On a narrower road the building stays at the floor area whose parking is under 15 spaces (2,000 m² for a condo with small units) | BMA ข้อ 90 | High |
 | Rounding | Any fraction counts as one space, per use | | BMA ข้อ 85 | High |
 | Stall size | 2.40 × 5.00 m | Perpendicular parking | BMA ข้อ 86 (1) | High |
 
@@ -110,7 +113,7 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 | U6 | Environmental impact report triggers. Lead only (residential 80 units or 4,000 m²), not verified by us | Not shown until verified |
 | U7 | Plan ข้อ 36: the exact test on both ends of the access road (12 m one end, 8 m the other) | Office rule uses W ≥ 12 m on the frontage only, flagged |
 | U8 | Parking for condo units under 60 m² | Floor-area rule (1 per 120 m²) still applies to any large building |
-| U9 | Planned road-widening lines. Plan ข้อ 36 last para treats a planned line as the road boundary | Not modelled |
+| U9 | Planned road-widening lines. Plan ข้อ 36 last para treats a planned line as the road boundary | Closed for block ย.10-4 (M5): modelled with the strip (ข้อ 45) and the line (ข้อ 36), stricter readings, `followup-research.md` §1. Roads of type ค and wider and new-build roads are not modelled (none in the block) |
 | U10 | Corner and two-road plots: no matching clause read in the Bangkok ordinance | Single frontage in the first version |
 | U11 | Base for the 1 space per 120 m² rule: total floor area, or floor area without the parking floors. ป.281/2535 annex ค has a separate "area for calculating parking" column, not read in detail | Total floor area (stricter) |
 

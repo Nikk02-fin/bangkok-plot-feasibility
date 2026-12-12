@@ -26,7 +26,7 @@ export interface Answers {
 }
 
 function engineOf(r: Result, i: AppInput): EngineInput {
-  return { plotAreaM2: r.plotAreaM2, roadWidthM: i.roadWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
+  return { plotAreaM2: r.ratioPlotAreaM2, plannedWidthM: r.plannedWidthM, roadWidthM: i.roadWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
 }
 
 function firstPlate(r: Result, i: AppInput, cap: number): number {
@@ -71,7 +71,7 @@ function answersOf(r: Result, i: AppInput): Answers | null {
   }
   const sellableM2 = Math.floor(b.totalBuiltM2 * (sharePct / 100));
 
-  const towerCap = Math.floor(r.plotAreaM2 * TOWER_PLATE_SHARE);
+  const towerCap = Math.floor(r.ratioPlotAreaM2 * TOWER_PLATE_SHARE);
   const tower = slabReach(r, i, towerCap);
   const lowInput: AppInput = { ...i, chosenClass: 'low' };
   const lowResult = compute(lowInput);
