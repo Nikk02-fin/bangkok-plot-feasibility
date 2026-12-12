@@ -1,44 +1,56 @@
-// Plan M4 step 2: the input round-trips through the URL hash; a bad hash never throws.
+// Plan M4.1: the whole input round-trips through the link (v=1); a bad, tampered or oversized link is
+// read as 'bad' (the app then shows the example plot with a note), never a throw.
 import { describe, expect, it } from 'vitest';
 import type { AppInput } from '../../src/compute';
 import { DEFAULT_OPTIONS } from '../../src/engine/assumptions';
-import { decodeHash, encodeHash } from '../../src/state/url';
+import { encodeHash, MAX_HASH_CHARS, readLink } from '../../src/state/url';
 
 const input: AppInput = {
   ringLngLat: [[100.5724001, 13.7363002], [100.5727702, 13.7363], [100.5727702, 13.7368426], [100.5724, 13.7368426]],
   frontageEdge: 0, roadWidthM: 16, type: 'condo', withinStation500m: false, options: DEFAULT_OPTIONS, chosenClass: 'auto',
 };
+const ok = (h: string) => { const r = readLink(h); if (r.kind !== 'ok') throw new Error(`not ok: ${h}`); return r.input; };
 
-describe('url hash', () => {
-  it('round-trips every field', () => {
+describe('share link', () => {
+  it('round-trips every field, rule toggles included', () => {
     const changed: AppInput = {
       ...input, frontageEdge: 2, roadWidthM: 9.5, type: 'office', withinStation500m: true, chosenClass: 'low',
       options: { ...DEFAULT_OPTIONS, parkingCountsInFar: false, floorToFloorM: 3.5, disabledRules: ['mr33.setback6', 'plan.osr'], permeableBase: 'required', openingsOnAllSides: false, farBonusPct: 5 },
     };
-    expect(decodeHash(encodeHash(input))).toEqual(input);
-    expect(decodeHash(encodeHash(changed))).toEqual(changed);
+    expect(ok(encodeHash(input))).toEqual(input);
+    expect(ok(encodeHash(changed))).toEqual(changed);
   });
-  it('keeps no road width and no frontage as null', () => {
+  it('keeps no road width and no frontage as null, and a road width the engine will flag (200 m) as typed', () => {
     const blank = { ...input, roadWidthM: null, frontageEdge: null };
-    expect(decodeHash(encodeHash(blank))).toEqual(blank);
+    expect(ok(encodeHash(blank))).toEqual(blank);
+    expect(ok(encodeHash({ ...input, roadWidthM: 200 })).roadWidthM).toBe(200);
   });
-  it('is short enough to share: a 12-point plot stays under 400 characters', () => {
+  it('a 12-point plot stays under 400 characters', () => {
     const ring = Array.from({ length: 12 }, (_, k) => [100.57 + k * 1e-4, 13.73 + k * 1e-4] as [number, number]);
     expect(encodeHash({ ...input, ringLngLat: ring }).length).toBeLessThan(400);
   });
-  it('a missing, foreign or damaged hash gives null, never a throw', () => {
-    for (const h of ['', '#', '#foo=bar', '#v=1&p=abc', '#v=1&p=1,2;3', '#v=1&p=1,2;3,4;5,6&w=x&t=house', '#v=1&p=1e999,2;3,4;5,6', '#%E0%A4%A']) {
-      expect(() => decodeHash(h)).not.toThrow();
-    }
-    expect(decodeHash('')).toBeNull();
-    expect(decodeHash('#foo=bar')).toBeNull();
-    expect(decodeHash('#v=1&p=1e999,2;3,4;5,6')).toBeNull();
+  it('no hash is not a link', () => {
+    expect(readLink('')).toEqual({ kind: 'none' });
+    expect(readLink('#')).toEqual({ kind: 'none' });
   });
-  it('an unknown type or class falls back to the default, a bad road width to none', () => {
-    const h = encodeHash(input).replace('t=condo', 't=house').replace('c=auto', 'c=mega').replace('w=16', 'w=abc');
-    const d = decodeHash(h)!;
-    expect(d.type).toBe('condo');
-    expect(d.chosenClass).toBe('auto');
-    expect(d.roadWidthM).toBeNull();
-  });
+  const good = encodeHash(input);
+  const bad: [string, string][] = [
+    ['another version', good.replace('v=1', 'v=2')],
+    ['coordinates that are not numbers', good.replace(/p=[^&]+/, 'p=abc,def;1,2;3,4')],
+    ['two points', good.replace(/p=[^&]+/, 'p=100.5724,13.7363;100.5727,13.7363')],
+    ['oversized', `${good}&x=${'9'.repeat(MAX_HASH_CHARS)}`],
+    ['a point outside Bangkok', good.replace('100.5724001', '120')],
+    ['an unknown building type', good.replace('t=condo', 't=house')],
+    ['an unknown rule id', `${good}&off=mr33.setback6,drop.tables`],
+    ['a fractional road edge', good.replace('f=0', 'f=0.5')],
+    ['a foreign hash', '#section-2'],
+    ['broken percent encoding', '#v=1&p=%E0%A4%A'],
+    ['201 points', good.replace(/p=[^&]+/, `p=${Array.from({ length: 201 }, (_, k) => `${100.5 + k * 1e-5},13.73`).join(';')}`)],
+  ];
+  for (const [what, h] of bad) {
+    it(`${what}: read as bad, no throw`, () => {
+      expect(() => readLink(h)).not.toThrow();
+      expect(readLink(h)).toEqual({ kind: 'bad' });
+    });
+  }
 });

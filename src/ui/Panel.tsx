@@ -37,7 +37,7 @@ export function Panel() {
   return (
     <aside className="panel" aria-label="What the law permits">
       <p className="kicker">Permitted on this plot</p>
-      <h2 className="panel-title">{r.plotAreaM2 > 0 ? <>Zone ย.10, plot {formatArea(r.plotAreaM2)}</> : 'Zone ย.10'}</h2>
+      <h2 className="panel-title">{r.plotAreaM2 > 0 ? <>Zone ย.10, plot <span data-testid="fig-plot-area">{formatArea(r.plotAreaM2)}</span></> : 'Zone ย.10'}</h2>
       <p className="panel-sub">
         {preset ? `${preset.name}. ` : ''}{TYPE_WORD[input.type]}. What the law permits before any design.
         {preset && <> Outline: <a href={preset.osm} target="_blank" rel="noreferrer">OpenStreetMap</a>.</>}
@@ -52,12 +52,12 @@ export function Panel() {
           <div className="stats">
             <div className="stat">
               <span className="stat-label">Floor area</span>
-              <span className="stat-value">{formatArea(c.maxGfaM2)}</span>
+              <span className="stat-value" data-testid="fig-floor-area">{formatArea(c.maxGfaM2)}</span>
               <span className="stat-note">{c.gfaBinding === 'plan.far' ? `FAR ${rule('plan.far').value} : 1` : `set by ${binding?.label ?? c.gfaBinding}`}</span>
             </div>
             <div className="stat">
               <span className="stat-label">Height at full floor area</span>
-              <span className="stat-value">{reach ? <>{formatM(reach.heightM)} · {reach.floors} floors</> : 'none'}</span>
+              <span className="stat-value" data-testid="fig-height">{reach ? <>{formatM(reach.heightM)} · {reach.floors} floors</> : 'none'}</span>
               {range && (
                 <span className="stat-note">
                   {reach?.limitedBy === 'height' ? 'height runs out first; ' : ''}
@@ -67,12 +67,12 @@ export function Panel() {
             </div>
             <div className="stat">
               <span className="stat-label">Setback</span>
-              <span className="stat-value">{formatM(c.setbackRoadM)}</span>
+              <span className="stat-value" data-testid="fig-setback">{formatM(c.setbackRoadM)}</span>
               <span className="stat-note">{c.setbackRoadM === c.setbackNeighbourM ? 'all edges' : `road edge, ${formatM(c.setbackNeighbourM)} the others`}</span>
             </div>
             <div className="stat">
               <span className="stat-label">Open space</span>
-              <span className="stat-value">{formatArea(openSpaceMin(engine, c.maxGfaM2).m2)}</span>
+              <span className="stat-value" data-testid="fig-open-space">{formatArea(openSpaceMin(engine, c.maxGfaM2).m2)}</span>
               <span className="stat-note">at least, half of what is left open planted</span>
             </div>
           </div>

@@ -1,16 +1,43 @@
-// The input as a URL hash, so a plot can be shared as a link. Options at their defaults are left out.
-// decodeHash never throws: anything it cannot read gives null (the app then opens on the first example).
+// The whole input as a URL hash, so a plot can be shared as a link. Version 1:
+//   v=1  p=lng,lat;lng,lat;...  (7 decimals)  f=road edge  w=road width  t=condo|office  c=auto|low|high
+//   s=1 (within 500 m of a station)  and the options that differ from the defaults: pk, ff, off (rules
+//   switched off), pb, op, fb.
+// readLink parses with a schema and never throws. Anything it cannot read in full is 'bad': the app then
+// shows the example plot with a note. A link is never half-applied.
+import * as z from 'zod/mini';
 import type { AppInput } from '../compute';
 import { DEFAULT_OPTIONS } from '../engine/assumptions';
 import { RULES } from '../engine/rules';
 
 const VERSION = '1';
-const RULE_IDS = new Set(RULES.map((r) => r.id));
-const num = (s: string | null): number | null => {
-  if (s === null || s.trim() === '') return null;
-  const n = Number(s);
-  return Number.isFinite(n) ? n : null;
-};
+/** Longer than any honest link: 200 points at about 22 characters each, plus the options. */
+export const MAX_HASH_CHARS = 6000;
+export const MAX_POINTS = 200;
+/** Bangkok, generously: a point outside this box is a tampered link, not a plot. */
+const LNG = [100.3, 100.95] as const;
+const LAT = [13.45, 14.0] as const;
+
+const RULE_IDS = RULES.map((r) => r.id) as [string, ...string[]];
+const flag = z.optional(z.enum(['0', '1']));
+const LinkSchema = z.strictObject({
+  v: z.literal(VERSION),
+  p: z.array(z.tuple([z.number().check(z.gte(LNG[0]), z.lte(LNG[1])), z.number().check(z.gte(LAT[0]), z.lte(LAT[1]))]))
+    .check(z.minLength(3), z.maxLength(MAX_POINTS)),
+  f: z.optional(z.int().check(z.gte(0), z.lt(MAX_POINTS))),
+  w: z.optional(z.number().check(z.gte(0), z.lte(1000))),
+  t: z.enum(['condo', 'office']),
+  c: z.enum(['auto', 'low', 'high']),
+  s: z.optional(z.literal('1')),
+  pk: flag,
+  ff: z.optional(z.number().check(z.gt(0), z.lte(10))),
+  off: z.optional(z.array(z.enum(RULE_IDS)).check(z.maxLength(RULE_IDS.length))),
+  pb: z.optional(z.enum(['left-open', 'required'])),
+  op: flag,
+  fb: z.optional(z.number().check(z.gte(0), z.lte(100))),
+});
+
+export type LinkRead = { kind: 'none' } | { kind: 'ok'; input: AppInput } | { kind: 'bad' };
+
 const coord = (n: number) => String(Number(n.toFixed(7)));
 
 export function encodeHash(i: AppInput): string {
@@ -32,39 +59,51 @@ export function encodeHash(i: AppInput): string {
   return `#${q.toString().replaceAll('%2C', ',').replaceAll('%3B', ';')}`;
 }
 
-export function decodeHash(hash: string): AppInput | null {
+/** A plain decimal only: no exponents, hex, Infinity or blanks (Number('') is 0). */
+const DECIMAL = /^-?\d{1,12}(?:\.\d{1,12})?$/;
+const num = (s: string | undefined) => (s === undefined ? undefined : DECIMAL.test(s) ? Number(s) : Number.NaN);
+
+export function readLink(hash: string): LinkRead {
+  const raw = hash.replace(/^#/, '');
+  if (raw === '') return { kind: 'none' };
+  if (raw.length > MAX_HASH_CHARS) return { kind: 'bad' };
   try {
-    const q = new URLSearchParams(hash.replace(/^#/, ''));
-    if (q.get('v') !== VERSION) return null;
-    const ring: [number, number][] = [];
-    for (const pair of (q.get('p') ?? '').split(';')) {
-      const [a, b, ...rest] = pair.split(',');
-      const lng = num(a ?? null), lat = num(b ?? null);
-      if (lng === null || lat === null || rest.length) return null;
-      ring.push([lng, lat]);
+    if (/%(?![0-9a-f]{2})/i.test(raw)) return { kind: 'bad' };
+    const q = new URLSearchParams(raw);
+    const fields: Record<string, unknown> = {};
+    for (const key of new Set(q.keys())) {
+      const all = q.getAll(key);
+      if (all.length !== 1) return { kind: 'bad' }; // a repeated key is tampering
+      const v = all[0]!;
+      if (key === 'p') fields.p = v.split(';').map((pair) => pair.split(',').map((x) => num(x)));
+      else if (key === 'off') fields.off = v.split(',');
+      else if (key === 'f' || key === 'w' || key === 'ff' || key === 'fb') fields[key] = num(v);
+      else fields[key] = v;
     }
-    const f = num(q.get('f'));
-    const t = q.get('t');
-    const c = q.get('c');
-    const ff = num(q.get('ff'));
-    const fb = num(q.get('fb'));
+    const parsed = LinkSchema.safeParse(fields);
+    if (!parsed.success) return { kind: 'bad' };
+    const l = parsed.data;
+    if (l.f !== undefined && l.f >= l.p.length) return { kind: 'bad' };
     return {
-      ringLngLat: ring,
-      frontageEdge: f !== null && Number.isInteger(f) && f >= 0 ? f : null,
-      roadWidthM: num(q.get('w')),
-      type: t === 'office' ? 'office' : 'condo',
-      chosenClass: c === 'low' || c === 'high' ? c : 'auto',
-      withinStation500m: q.get('s') === '1',
-      options: {
-        parkingCountsInFar: q.has('pk') ? q.get('pk') === '1' : DEFAULT_OPTIONS.parkingCountsInFar,
-        floorToFloorM: ff !== null && ff > 0 ? ff : DEFAULT_OPTIONS.floorToFloorM,
-        disabledRules: (q.get('off') ?? '').split(',').filter((id) => RULE_IDS.has(id)),
-        permeableBase: q.get('pb') === 'required' ? 'required' : DEFAULT_OPTIONS.permeableBase,
-        openingsOnAllSides: q.has('op') ? q.get('op') === '1' : DEFAULT_OPTIONS.openingsOnAllSides,
-        farBonusPct: fb !== null && fb >= 0 ? fb : DEFAULT_OPTIONS.farBonusPct,
+      kind: 'ok',
+      input: {
+        ringLngLat: l.p.map(([lng, lat]) => [lng, lat]),
+        frontageEdge: l.f ?? null,
+        roadWidthM: l.w ?? null,
+        type: l.t,
+        chosenClass: l.c,
+        withinStation500m: l.s === '1',
+        options: {
+          parkingCountsInFar: l.pk === undefined ? DEFAULT_OPTIONS.parkingCountsInFar : l.pk === '1',
+          floorToFloorM: l.ff ?? DEFAULT_OPTIONS.floorToFloorM,
+          disabledRules: l.off ?? [],
+          permeableBase: l.pb ?? DEFAULT_OPTIONS.permeableBase,
+          openingsOnAllSides: l.op === undefined ? DEFAULT_OPTIONS.openingsOnAllSides : l.op === '1',
+          farBonusPct: l.fb ?? DEFAULT_OPTIONS.farBonusPct,
+        },
       },
     };
   } catch {
-    return null;
+    return { kind: 'bad' };
   }
 }

@@ -6,7 +6,7 @@ import type { AppInput } from '../compute';
 import { DEFAULT_OPTIONS } from '../engine/assumptions';
 import { PRESETS, type Preset } from '../site/presets';
 import { createAppStore, type AppState } from './store';
-import { decodeHash, encodeHash } from './url';
+import { encodeHash, readLink } from './url';
 
 export function presetInput(p: Preset, keep?: Pick<AppInput, 'type' | 'options' | 'withinStation500m'>): AppInput {
   return {
@@ -16,7 +16,8 @@ export function presetInput(p: Preset, keep?: Pick<AppInput, 'type' | 'options' 
   };
 }
 
-const fromLink = typeof location === 'undefined' ? null : decodeHash(location.hash);
+const link = typeof location === 'undefined' ? ({ kind: 'none' } as const) : readLink(location.hash);
+const fromLink = link.kind === 'ok' ? link.input : null;
 const first = PRESETS[0]!;
 
 export const app = createAppStore(fromLink ?? presetInput(first));
@@ -34,10 +35,12 @@ export interface UiState {
   modelledHeights: boolean;
   /** Bumped when the camera should frame the plot (an example picked, a link opened). */
   frameRequest: number;
+  /** The page was opened with a link that could not be read; the example plot is shown instead. */
+  linkNote: boolean;
 }
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
-  modelledHeights: false, frameRequest: 1,
+  modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad',
 }));
 
 export function pickPreset(p: Preset) {
@@ -60,6 +63,7 @@ export function syncLink(): () => void {
     const h = encodeHash(app.getState().input);
     if (h !== location.hash) history.replaceState(null, '', h);
   };
+  if (ui.getState().linkNote) write(); // an unreadable link is replaced, so a reload or a copy does not repeat it
   const unsub = app.subscribe((s, prev) => { if (s.input !== prev.input && timer === null) timer = setTimeout(write, 400); });
   return () => { unsub(); if (timer) clearTimeout(timer); };
 }
