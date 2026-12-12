@@ -97,10 +97,13 @@ Budget 8 ms locally, 32 ms in CI (`tests/budget.ts`).
 
 | Measure | Headed (real GPU, 120 Hz display) | Headless (software WebGL) |
 |---|---|---|
-| Road set to 16 m: click to new envelope in the 3D layer | 6.6 ms, 5.9 ms | 43.0 to 48.0 ms |
-| 2 s corner drag: frames drawn | 242, 246 (121, 123 fps) | 26 to 31 (13 to 16 fps) |
-| Frames in which the outline changed | 219, 178 | 11 to 14 |
-| Envelope updates in those 2 s | 219, 178 (one per changed frame) | 11 to 14 (one per changed frame) |
+| Road set to 16 m: click to new envelope in the 3D layer | 5.6 to 6.6 ms (3 runs) | 39.0 to 69.0 ms (3 runs after the fix below) |
+| 2 s corner drag: frames drawn | 242 to 246 (121 to 123 fps) | 21 to 32 (11 to 16 fps) |
+| Frames in which the outline changed | 219, 178, 185 | 9 to 14 |
+| Envelope updates in those 2 s | 219, 178, 185 (one per changed frame) | 9 to 14 (one per changed frame) |
 | Navigation entries after the drag | 1 | 1 |
 
 Result: **passes**. Every frame in which the outline changed brought a new envelope, with no reload, on the GPU and in software. Headless frame rate is the software renderer drawing 4,838 extruded buildings, not compute(); CI (SwiftShader) is the same, so its drag assertion is one update per changed frame, not a frame rate.
+
+Caught in CI: the first version of the latency check read -453.2 ms on the runner. It waited for any envelope update after a count taken before the click, and on the slow runner the example plot's own update landed in between, so the check passed without measuring anything. Fixed: it now waits for the first envelope stamped after the click with the road at 16 m, and asserts the latency is positive. Locally the earlier numbers were real (positive, and the same after the fix). CI's latency budget is 4x (400 ms), the same rule as compute(): software WebGL there runs at about 5 fps.
+

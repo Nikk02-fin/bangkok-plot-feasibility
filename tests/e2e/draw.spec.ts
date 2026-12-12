@@ -1,6 +1,7 @@
 // Plan M4 steps 4 to 6: draw or pick a plot, set the road, drag a corner; outside-block and crossed-outline
 // states. Pixel positions come from the map through window.__feasibility.screen(lngLat).
 import { expect, test, type Page } from '@playwright/test';
+import { latencyBudgetMs } from '../budget';
 import { LIVE_DOWN_MESSAGE, liveDown } from './live';
 
 test.skip(liveDown(), LIVE_DOWN_MESSAGE);
@@ -48,12 +49,16 @@ test('M4 Check: example plot, road set to 16 m, envelope within 100 ms; a 2 s co
     const w = window as unknown as { __clickAt: number };
     document.addEventListener('click', () => { w.__clickAt = performance.now(); }, { capture: true, once: true });
   });
-  const setsBefore = (await stats(page)).envelopeSets;
   await page.getByRole('button', { name: '16 m', exact: true }).click();
-  await page.waitForFunction((n) => window.__feasibility!.three.stats().envelopeSets > n, setsBefore);
-  const latency = await page.evaluate(() => window.__feasibility!.three.stats().lastEnvelopeAt - (window as unknown as { __clickAt: number }).__clickAt);
+  // The first envelope stamped after the click: an earlier update still in flight cannot satisfy the wait.
+  const latency = await (await page.waitForFunction(() => {
+    const at = (window as unknown as { __clickAt?: number }).__clickAt;
+    const s = window.__feasibility!.three.stats();
+    return at !== undefined && s.lastEnvelopeAt > at && window.__feasibility!.app.getState().input.roadWidthM === 16 ? s.lastEnvelopeAt - at : false;
+  })).jsonValue() as number;
   console.log(`M4 CHECK road 16 m: envelope set ${latency.toFixed(1)} ms after the click`);
-  expect(latency).toBeLessThan(100);
+  expect(latency).toBeGreaterThan(0);
+  expect(latency).toBeLessThan(latencyBudgetMs()); // 100 ms here, 400 ms in CI
   await expect(page.getByRole('spinbutton', { name: 'Road width (m)' })).toHaveValue('16');
   expect((await result(page)).problems).toEqual([]);
 
