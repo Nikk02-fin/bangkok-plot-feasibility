@@ -38,3 +38,11 @@ Check that it fits (3.2 m floors, my assumption): 6 floors = 19.2 m (under 20 m 
 2. **Road width means right-of-way** (เขตทาง), boundary to boundary (BMA ข้อ 5 (4)), and the centre line is taken at half of it.
 3. **Permeable area** is 50 % of the open space the zone clause requires, and that clause sets the open space as the greater of the zone ratio and the building-law minimum. Case 1 is the same under either reading (384). Case 2 would be 200 m² if only the 4 % part counted. Flagged as open.
 4. **Side and rear distance in Case 2** assumes openings on every side above 9 m (the problem says so). A blank wall could sit closer: 2 m of open space around a building over 15 m (BMA ข้อ 55).
+
+## Verifier result: not completed
+
+- Run: verifier (opus), started 2026-12-12 after commit `f0a234d`, given the problem file and `sources/pdf/` only.
+- Outcome: **no match and no mismatch.** The run was stopped part-way by a model safeguard (API error `reasoning_extraction`, request `req_011Chwa3gGKTHzr2sgC3j52Z`). It was reading the ordinance's parking chapter when it stopped. It wrote no files.
+- This is a tooling failure, not a finding about the numbers. The answers above are therefore **single-source and unverified**.
+- The failed run is not in `trace/buildtrace.jsonl`: the hook fires on SubagentStop, which a killed run never reaches.
+- Not retried in this session: the same safeguard covers this conversation, and this session is one of the two transcripts to be submitted.
