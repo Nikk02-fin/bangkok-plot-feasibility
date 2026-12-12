@@ -21,3 +21,6 @@ key.txt
 
 # raw downloads, rebuilt by scripts/fetch_osm.sh
 data/raw/
+
+# superpowers ledger (session scratch)
+.superpowers/

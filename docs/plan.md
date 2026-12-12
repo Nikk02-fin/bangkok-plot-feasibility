@@ -193,7 +193,7 @@ export function createThreeLayer(id: string): maplibregl.CustomLayerInterface & 
 
 - [ ] **Step 1:** `echo build-m2 > trace/phase`. `build_site_data.mjs`: read `data/raw/osm/osm_*.xml`, keep buildings, roads and water within the traced block plus 300 m, write `public/data/site.geojson`. Height: `height` tag, else `building:levels` x 3.2, else 9 m (`estimate`). Print counts by `height_source`.
 - [ ] **Step 2:** Basemap. Push step 1, then confirm Pages serves ranges: `curl -sI -H 'Range: bytes=0-99' <live URL>/data/site.geojson` returns `206`. Then `scripts/build_basemap.sh` (needs the `pmtiles` CLI: `brew install pmtiles`) runs `pmtiles extract` on the current Protomaps daily build for bbox `100.556,13.722,100.585,13.750` (see `docs/research/site-data.md` section 4). `basemap.ts` builds the style with `@protomaps/basemaps` (light flavour). Time box 45 minutes. If it is not rendering by then, or the range check fails, switch to the OpenFreeMap positron style and log the decision.
-- [ ] **Step 3:** `MapView.tsx`: map centred on 100.5724, 13.7363, pitch 60, site buildings as one `fill-extrusion` layer. `threeLayer.ts`: three.js scene sharing the map's GL context, model matrix from `MercatorCoordinate.fromLngLat(origin)`, one hard-coded translucent wedge for the worked-example plot (28 x 48 m base, 44 m at the front, 140 m at the back).
+- [ ] **Step 3:** `MapView.tsx`: map centred on 100.5724, 13.7363, pitch 60, site buildings as one `fill-extrusion` layer. `threeLayer.ts`: three.js scene sharing the map's GL context, model matrix from `MercatorCoordinate.fromLngLat(origin)`, one translucent wedge for the worked-example plot built from engine output, with no typed numbers: `classLimits()` for the 16 m case gives the setbacks (base = plot minus setbacks), `skyPlaneHeightM()` at the front and back building lines gives the two heights (expected 28 x 48 m, 44 m and 140 m, which the M1 fixtures pin). This is the first end-to-end slice: rule table to engine to 3D on the map.
 - [ ] **Step 4:** `orbit.spec.ts` (Playwright, headed Chromium, 1440 x 900): 10 s scripted orbit, then 5 s of calling `setEnvelope` every frame with a changed mesh. Collect `requestAnimationFrame` deltas in the page; write median fps and 95th percentile frame time.
 - [ ] **Step 5:** Record in `docs/perf.md`: laptop model, GPU, building count, median fps, p95 frame ms, for both phases.
 - [ ] **Step 6 (Review Focus 5):** e2e test: block `**/basemap.pmtiles` and `**/site.geojson` with `page.route`; the wedge still renders and a banner reads "Site context could not load".
@@ -259,7 +259,7 @@ it('L shape, 3 m all round', () => {
 
 ### Task M4: Site, zone, drawing, state (Sun 06:30 to 10:30, S3)
 
-**Files:** Create `src/site/zone.ts`, `src/site/site.ts`, `src/state/store.ts`, `src/state/url.ts`, `src/map/draw.ts`, `src/compute.ts`, `public/data/zone-y10-4.geojson`, `tests/site/zone.test.ts`, `tests/e2e/draw.spec.ts`.
+**Files:** Create `src/ui/tokens.css`, `src/ui/tokens.ts`, `src/site/zone.ts`, `src/site/site.ts`, `src/state/store.ts`, `src/state/url.ts`, `src/map/draw.ts`, `src/compute.ts`, `public/data/zone-y10-4.geojson`, `tests/site/zone.test.ts`, `tests/e2e/draw.spec.ts`.
 
 **Interfaces:** Consumes M1 and M3. Produces:
 
@@ -273,6 +273,7 @@ export interface Result { problems: (InputProblem | 'self-intersecting' | 'too-f
 export function compute(input: AppInput): Result;       // pure. `Design` and `NoBuilding` come from M5; until then `designs: []`, `noBuilding: null`
 ```
 
+- [ ] **Step 0 (30 min):** Design direction with the design-taste-frontend skill. Reference: `docs/research/silicon-bricks.md` section 3. Output: design tokens in code (`src/ui/tokens.css` and `src/ui/tokens.ts`: colour, type scale, spacing, radius, status-dot colours) used by every component from here on. M7 refines this direction; it does not restyle.
 - [ ] **Step 1:** `echo build-m4 > trace/phase`. Tests first, `zone.test.ts`: a ring around 100.5724, 13.7363 is `'all'`; one around Asok (100.5604, 13.7370) is `'none'`; one straddling Soi Sukhumvit 55 is `'part'`.
 - [ ] **Step 2:** Implement `zone.ts`, `compute.ts` (class `auto` picks the allowed class with the larger `maxGfaM2`), `store.ts` (Zustand; `result` derived once per animation frame), `url.ts` (input round-trips through the URL hash).
 - [ ] **Step 3:** `draw.ts`: click to add a vertex, double-click to close, drag a vertex to move it, click an edge to make it the frontage. Three preset plots inside the block (one rectangle on a main soi, one L shape on a narrow soi, one irregular corner plot).
@@ -322,7 +323,7 @@ Strategies: `slab` fills the widest legal plate on every floor until floor area 
 
 **Files:** Modify `src/ui/*`, `src/map/*`, `index.html`. Create `docs/screens/`.
 
-- [ ] **Step 1:** `echo build-m7 > trace/phase`. Load the frontend-design skill. Reference for the bar: `docs/research/silicon-bricks.md` section 3 (defensible, cited, status dots, plain panels). One layout: map and 3D left, panel right.
+- [ ] **Step 1:** `echo build-m7 > trace/phase`. Load the frontend-design skill and refine the M4 step 0 direction and tokens (no restyle). Reference for the bar: `docs/research/silicon-bricks.md` section 3 (defensible, cited, status dots, plain panels). One layout: map and 3D left, panel right.
 - [ ] **Step 2:** States: first load (a preset is already drawn), loading, outside block, crossed outline, no legal building. Labels: "approximate" on the zone, "estimate" on heights with the measured share, plan name and year. Attribution for OpenStreetMap and the basemap. Share link button. An "Assumptions" drawer listing `assumptions.ts`.
 - [ ] **Step 3 (Review Focus 5):** rerun the M2 blocked-network test against the finished UI.
 - [ ] **Step 4: Check.** Rerun `orbit.spec.ts` on the full app: still at or above 50 fps; update `docs/perf.md`. Save screenshots at 1440 x 900 and 1280 x 720 to `docs/screens/`. Commit: `client-ready pass`.
