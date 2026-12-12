@@ -43,15 +43,20 @@ Why ย.10:
 
 Why not พ.5: it is Silicon Bricks' own demo zone (Ratchadamri, hotel over retail), so it would let us compare with their numbers. But its three headline rules tie with national rules, so "each rule visibly changes it" is weakest there. The envelope rules (6 m setback, 2 : 1 plane) are city-wide, so we can still check our engine against their published 72 m street height (2 × (30 + 6)) on a what-if plot.
 
-## 3. Where ย.10 is, and what we do not have
+## 3. The demo block: ย.10-4, traced
 
-- The official zone map lives on Bangkok servers that only answer from Thai IP addresses (two hosts timed out from here; the lead repo and our researcher found the same).
-- To locate the zone I used `public/data/bkk-zoning-current.geojson` from github.com/Kanesuan/KNS.MAP: 498 polygons taken from the Bangkok City Planning ArcGIS service, zone code only, no sub-block ids, no licence on the repo. Point checks: Sukhumvit 31, 39 and 49, Phrom Phong, Thong Lo BTS, Ekkamai soi 5, Ari, Suan Phlu and Nana soi 4 fall in ย.10; Asok, Ratchadamri, Silom and Langsuan in พ.5; Thong Lo soi 10 and Sukhumvit 26 in ย.9.
-- Largest ย.10 block: about 285 ha centred near 13.7363 N, 100.5724 E (north of Sukhumvit Road, sois 31 to 49). Proposed demo area.
-- **Open decision for the build:** how we get official ย.10 polygons. Options: (a) a one-off snapshot through a Thai VPN, (b) the third-party extract with credit, (c) trace one block from the official district map.
+- **Gazetted boundary** (annex entry ย.๑๐-๔, annex p. 71): north, Khlong Saen Saep south bank. East, Soi Sukhumvit 49 west side, road ข ๔๑ west and south sides, Soi Sukhumvit 55 (Thong Lo) west side. South, Sukhumvit Road north side. West, the line 200 m from the Asok Montri Road right-of-way (east side), Srinakharinwirot University Prasarnmit and its demonstration school.
+- **Road ข ๔๑** is defined in the transport annex as Soi Sukhumvit 49/11, Soi 49 and Soi 49/4 (about 590 m, 260 m and 600 m).
+- **Trace:** `scripts/trace_y10_4.py` follows OpenStreetMap centre lines of exactly those features and writes `data/zones/y10-4-demo-block.geojson`: 166 vertices, **285.1 ha**.
+- **Checked against the gazetted map scan** (land use map, A0 sheet at 1:65,000, UTM grid): the block sits where the map labels ย.๑๐-๔, between พ.๕-๓ and ส.-๔๘ on the west and ย.๙-๑๔ on the east.
+- **Cross-check only:** overlap with the third-party extract of the official layer (github.com/Kanesuan/KNS.MAP) is 97.6 % (285.2 ha vs 285.5 ha). That extract is not used as an input and is not in the repo.
+- **Accuracy:** about 20 m on street and canal edges (centre lines, while the legal line is the near side), about 50 m on the west edge. The file and the screen both say "approximate".
+- Why not trace from the scan alone: one map pixel is 13 m and the Asok junction sits about 100 m off its true position on the scan. The annex text plus real street geometry is tighter.
+- The official zoning servers answer only from Thai IP addresses (two hosts timed out from here). Not used.
 
-## 4. Site data, measured
+## 4. Site data, measured (OpenStreetMap, 3.1 × 3.1 km around the block, 2026-12-12)
 
-- OpenStreetMap roads within 500 m of Thong Lo: 184 roads, 0 with a `width` tag, 15 with `lanes`. Road width must be a user input.
-- OpenStreetMap building heights: the count failed on three Overpass servers today (rate limits). Not measured for our site. The lead repo measured 33 % near Ratchadamri; treat as a lead.
+- Buildings: 7,903. With a `height` tag: 245. With `building:levels`: 772. With either: **778 (10 %)**. Nine in ten building heights will be estimates and must be labelled so.
+- Roads: 2,285. With a `width` tag: **3**. With `lanes`: 212. Road width must be a user input.
+- Live Overpass failed on three servers today (rate limits, at capacity). The raw OpenStreetMap API worked in four tiles. Site data should be a static file built ahead of time.
 - Full source survey: `site-data.md`.

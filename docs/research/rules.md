@@ -21,7 +21,8 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 | "On a road with W ≥ 12 m" test | Plot side ≥ 12 m on the road; road ≥ 12 m all the way to another public road; plot within 200 m of that right-of-way | Wording on the two road ends is unclear, see U7 | Plan ข้อ 36 (2) | Medium |
 | 500 m from a station | Measured from the platform boundary | | Plan ข้อ 37 | High |
 | FAR bonus | Up to +20 % in total, five measures | Off by default | Plan ข้อ 51 to 57 | High |
-| FAR definition | Floor area of all floors of all buildings ÷ plot area | What counts as floor area: see U1 | Plan ข้อ 4 | High |
+| FAR definition | Floor area of all floors of all buildings ÷ plot area | The plan has no floor area definition of its own: see the next row and U1 | Plan ข้อ 4 | High |
+| Floor area that counts | Every floor people can enter or use, basement to roof deck, **in-building parking and driveways included**. Lift and duct shafts count once | Roof deck excluded for high-rise and extra-large (MR 33). No text exempts parking | Bangkok announcement ป.281/2535 annex ง items 1.1, 2.1, 2.2.1; MR 33 ข้อ 1; BMA ข้อ 5 (62) | Medium |
 | OSR definition | Uncovered open space ÷ total floor area | | Plan ข้อ 4 | High |
 
 ## 2. Size and height classes
@@ -35,6 +36,7 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 | Road needed above 30,000 m² | W ≥ 18 m, plot side ≥ 12 m on it | Same continuity test at 18 m | MR 33 ข้อ 2 para 2 | High |
 | FAR cap for high-rise or extra-large | ≤ 10 : 1 | Never binds in ย.10 (8, or 9.6 with full bonus) | MR 33 ข้อ 5 | High |
 | Fire lane | 6 m carriageway, uncovered, all round the building | High-rise or extra-large. May sit inside the setback | MR 33 ข้อ 3 | High |
+| Road or frontage rule for a large building (over 2,000 m²) | **None of its own** | Every use of the term in the ordinance was read (definition, materials, setback under ข้อ 50, water, fire, parking, permit changes): none carries a road width or frontage test. The first road test is the 10 m rule above | BMA (full-text search for the term and all road wording); MR 55 (same) | Medium |
 
 ## 3. Setbacks, per edge
 
@@ -100,16 +102,17 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 
 | # | Unknown | What we do until it is answered |
 |---|---|---|
-| U1 | What counts as floor area for FAR: parking floors, basements, plant rooms. No primary text found | Count every floor. Plan ข้อ 54 para 2 exempts only extra public parking, which suggests ordinary parking counts. Shown as an assumption |
+| U1 | Whether parking floors count towards FAR. Evidence says yes: Bangkok's own area guidance lists in-building parking as part of total building area, and Plan ข้อ 54 para 2 exempts only extra public parking. But no text states it for the plan's FAR in so many words. At 160 spaces (about 4,800 m²) this moves sellable area by about 25 % | **Visible toggle, default: parking counts.** 20-minute search cap reached |
 | U2 | Permeable ground: 50 % of the OSR open space only, or of the larger required open space | Use the larger base (stricter). Differs only when the 30 % or 10 % rule governs |
-| U3 | Official ย.10 boundaries. Bangkok's zoning servers answer only from Thai IP addresses. A third-party extract was used to locate the zone, nothing more | Needs a snapshot taken through a Thai connection, or the official district map |
-| U4 | Legal right-of-way of each road. No open dataset; OSM had 0 of 184 roads with a width near Thong Lo | User enters W. Any prefill is labelled an estimate |
+| U3 | Official ย.10 polygons. Bangkok's zoning servers answer only from Thai IP addresses | **Closed for the demo block:** block ย.10-4 traced from the gazetted annex text and map (`data/zones/y10-4-demo-block.geojson`, 285 ha, labelled approximate). The other 12 ย.10 blocks are not traced |
+| U4 | Legal right-of-way of each road. No open dataset; OSM has a width on 3 of 2,285 roads around the demo block | User enters W. Any prefill is labelled an estimate |
 | U5 | Area overlays: Bangkok has over 36 "restricted building area" ordinances (for example Benjakitti Park 2547, Ratchadaphisek corridor 2530, Ekkamai expressway frontage 2540), plus aviation height limits. Not checked block by block | Stated as out of scope on screen |
 | U6 | Environmental impact report triggers. Lead only (residential 80 units or 4,000 m²), not verified by us | Not shown until verified |
 | U7 | Plan ข้อ 36: the exact test on both ends of the access road (12 m one end, 8 m the other) | Office rule uses W ≥ 12 m on the frontage only, flagged |
 | U8 | Parking for condo units under 60 m² | Floor-area rule (1 per 120 m²) still applies to any large building |
 | U9 | Planned road-widening lines. Plan ข้อ 36 last para treats a planned line as the road boundary | Not modelled |
 | U10 | Corner and two-road plots: no matching clause read in the Bangkok ordinance | Single frontage in the first version |
+| U11 | Base for the 1 space per 120 m² rule: total floor area, or floor area without the parking floors. ป.281/2535 annex ค has a separate "area for calculating parking" column, not read in detail | Total floor area (stricter) |
 
 ## 10. Leads credited
 
