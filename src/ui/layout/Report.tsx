@@ -38,9 +38,9 @@ function Memo() {
       <div className={drawing ? 'memo-answers answers-dimmed' : 'memo-answers'} aria-busy={drawing}>
         {line && (
           <>
-            <HowBig variant="memo" />
-            <HowTall variant="memo" />
-            <Looks variant="memo" />
+            <HowBig />
+            <HowTall />
+            <Looks />
           </>
         )}
       </div>
@@ -59,7 +59,7 @@ export function Report({ onSiteError }: { onSiteError(): void }) {
         <Toolbar />
         <BackToPlot />
         <Problems />
-        <div className="legend-corner"><HeightsLegend compact /></div>
+        <div className="legend-corner"><HeightsLegend /></div>
         <MapView tokens={MAP} onSiteError={onSiteError} />
       </div>
       <Memo />

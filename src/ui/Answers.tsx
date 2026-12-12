@@ -1,12 +1,10 @@
-// The brief's three questions, answered: how big, how tall, and what it might look like. Two presentations:
-// 'card' floats over the map (hero layout), 'memo' is a numbered section in the report.
+// The brief's three questions, answered: how big, how tall, and what it might look like, as numbered sections
+// of the memo.
 import { useMemo } from 'react';
 import { answers, SALE_DEFAULTS, type Answers as A, type Look } from '../designs/answers';
 import { rule } from '../engine/rules';
 import { app, useApp } from '../state/app';
 import { formatArea, formatM } from './format';
-
-type Variant = 'card' | 'memo';
 
 export function useAnswers(): A | null {
   const r = useApp((s) => s.result);
@@ -14,10 +12,10 @@ export function useAnswers(): A | null {
   return useMemo(() => answers(r, i), [r, i]);
 }
 
-function Section({ n, title, variant, children }: { n: number; title: string; variant: Variant; children: React.ReactNode }) {
+function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className={`answer answer-${variant}`} aria-labelledby={`answer-${n}-${variant}`}>
-      <h3 id={`answer-${n}-${variant}`} className="answer-q"><span className="answer-n">{n}</span>{title}</h3>
+    <section className="answer answer-memo" aria-labelledby={`answer-${n}`}>
+      <h3 id={`answer-${n}`} className="answer-q"><span className="answer-n">{n}</span>{title}</h3>
       {children}
     </section>
   );
@@ -32,7 +30,7 @@ function SaleControls({ big }: { big: A['big'] }) {
   return (
     <details className="assume">
       <summary className="assume-summary">
-        <span className="assume-title">Our assumptions, not law:</span> {big.sharePct} % sellable, {big.avgUnitM2} m² units{changed ? '' : ' (defaults)'}
+        <span className="assume-title">Our assumptions, not law:</span> {big.sharePct} % sellable, {big.avgUnitM2} m² units{changed ? '' : ' (conservative defaults)'}
       </summary>
       <fieldset className="assume-body">
       <legend className="sr-only">Sale assumptions</legend>
@@ -43,14 +41,17 @@ function SaleControls({ big }: { big: A['big'] }) {
         <input type="number" className="assume-input" min={10} max={1000} step={1} value={big.avgUnitM2} aria-label="Average unit size (m²)"
           onChange={(e) => { const n = num(e.target.value, 10, 1000); if (n !== null) set({ avgUnitM2: n }); }} /> m²</label>
       <span className="assume-default">
-        Defaults {big.defaultSharePct} % ({high ? 'high-rise range 50 to 60 %' : 'low-rise range 60 to 70 %'}) and {SALE_DEFAULTS.avgUnitM2} m², from Bangkok project studies
+        Sellable default {big.defaultSharePct} %, conservative: the low end of the sourced range ({high ? '50 to 60 % for a high-rise' : '60 to 70 % for a low-rise'}, Bangkok feasibility theses and a conference paper).
+      </span>
+      <span className="assume-default">
+        Unit default {SALE_DEFAULTS.avgUnitM2} m²: one-bedroom units here run 26.5 to 57 m² (broker listings, Sukhumvit, Thong Lo and Ekkamai, December 2026).
       </span>
       </fieldset>
     </details>
   );
 }
 
-export function HowBig({ variant }: { variant: Variant }) {
+export function HowBig() {
   const a = useAnswers();
   const r = useApp((s) => s.result);
   const type = useApp((s) => s.input.type);
@@ -61,8 +62,8 @@ export function HowBig({ variant }: { variant: Variant }) {
     ? `${rule('plan.far').value} : 1 floor area ratio x ${formatArea(r.plotAreaM2)} plot (${rule('plan.far').clause}).`
     : `Capped by ${r.rows.find((row) => row.id === c.gfaBinding)?.label ?? c.gfaBinding}.`;
   return (
-    <Section n={1} title="How big" variant={variant}>
-      <p className="answer-figure" data-testid={variant === 'memo' ? 'fig-floor-area' : undefined}>{formatArea(b.floorAreaM2)}<span className="answer-unit"> of floor area</span></p>
+    <Section n={1} title="How big">
+      <p className="answer-figure" data-testid="fig-floor-area">{formatArea(b.floorAreaM2)}<span className="answer-unit"> of floor area</span></p>
       <p className="answer-why">{why}</p>
       <dl className="answer-facts">
         <div><dt>{type === 'condo' ? 'Sellable' : 'Lettable'}</dt><dd>{formatArea(b.sellableM2)}</dd></div>
@@ -75,14 +76,14 @@ export function HowBig({ variant }: { variant: Variant }) {
   );
 }
 
-export function HowTall({ variant }: { variant: Variant }) {
+export function HowTall() {
   const a = useAnswers();
   const cap = useApp((s) => s.result.chosen?.heightCapM ?? null);
   if (!a) return null;
   const t = a.tall;
   return (
-    <Section n={2} title="How tall" variant={variant}>
-      <p className="answer-figure" data-testid={variant === 'memo' ? 'fig-height' : undefined}>{t.floors} floors<span className="answer-unit">, {formatM(t.heightM)}</span></p>
+    <Section n={2} title="How tall">
+      <p className="answer-figure" data-testid="fig-height">{t.floors} floors<span className="answer-unit">, {formatM(t.heightM)}</span></p>
       <p className="answer-note">
         {cap !== null
           ? `The teal shape is the space the law allows, kept under ${cap} m. Using the full floor area, the building reaches ${formatM(t.heightM)}.`
@@ -94,12 +95,12 @@ export function HowTall({ variant }: { variant: Variant }) {
 
 const same = (a: Look, b: Look) => a.floors === b.floors && a.heightM === b.heightM && a.floorAreaM2 === b.floorAreaM2;
 
-export function Looks({ variant }: { variant: Variant }) {
+export function Looks() {
   const a = useAnswers();
   if (!a) return null;
   const slab = a.look.find((d) => d.id === 'slab');
   return (
-    <Section n={3} title="What it might look like" variant={variant}>
+    <Section n={3} title="What it might look like">
       <ul className="looks">
         {a.look.map((d) => (
           <li key={d.id} className="look">

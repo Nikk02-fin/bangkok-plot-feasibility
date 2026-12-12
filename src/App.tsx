@@ -4,15 +4,12 @@ import { BLOCK_NAME } from './site/zone';
 import { syncLink, ui, useApp, useUi } from './state/app';
 import { CopyLink } from './ui/CopyLink';
 import { ErrorBoundary } from './ui/ErrorBoundary';
-import { Hero } from './ui/layout/Hero';
 import { Report } from './ui/layout/Report';
 import { zoneText } from './ui/messages';
 import './ui/tokens.css';
 import './app.css';
 
 const COMMIT = (import.meta.env.VITE_COMMIT as string | undefined) ?? 'local';
-/** Two layouts until the candidate picks one (docs/plan.md Task M4.3): ?layout=hero or the report (default). */
-const LAYOUT = typeof location !== 'undefined' && new URLSearchParams(location.search).get('layout') === 'hero' ? 'hero' : 'report';
 
 function ZoneBanner() {
   const inside = useApp((s) => s.result.zone.inside);
@@ -36,9 +33,8 @@ export function App() {
   const [siteFailed, setSiteFailed] = useState(false);
   useEffect(() => syncLink(), []);
   useEffect(() => { window.__wedge = workedExampleWedge; }, []); // perf hook (tests/perf/orbit.spec.ts)
-  const Layout = LAYOUT === 'hero' ? Hero : Report;
   return (
-    <div className={`app layout-${LAYOUT}`}>
+    <div className="app">
       <header className="bar">
         <h1 className="brand">Plot feasibility</h1>
         <span data-testid="zone-badge" className="chip">{BLOCK_NAME} (approximate)</span>
@@ -52,7 +48,7 @@ export function App() {
       <LinkNote />
       <ZoneBanner />
       <ErrorBoundary>
-        <Layout onSiteError={() => setSiteFailed(true)} />
+        <Report onSiteError={() => setSiteFailed(true)} />
       </ErrorBoundary>
     </div>
   );

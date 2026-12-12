@@ -71,10 +71,10 @@ const HEIGHT_DEFAULT: maplibregl.ExpressionSpecification = ['get', 'height_m'];
 const HEIGHT_MODELLED: maplibregl.ExpressionSpecification = ['coalesce', ['get', 'height_model'], ['get', 'height_m']];
 
 /** Where the plot sits when framed: headroom above it as a share of the map's height, room below it in pixels. */
-export interface Framing { headroom: number; bottomPx: number }
-const REPORT_FRAMING: Framing = { headroom: 0.5, bottomPx: 0 };
+const FRAMING = { headroom: 0.5, bottomPx: 0 };
 
-export function MapView({ tokens, onSiteError, controls = 'top-right', framing = REPORT_FRAMING }: { tokens: MapTokens; onSiteError(): void; controls?: 'top-right' | 'bottom-right'; framing?: Framing }) {
+export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteError(): void }) {
+  const framing = FRAMING;
   const el = useRef<HTMLDivElement>(null);
   const errRef = useRef(onSiteError);
   useEffect(() => { errRef.current = onSiteError; });
@@ -87,7 +87,7 @@ export function MapView({ tokens, onSiteError, controls = 'top-right', framing =
       container: el.current, style: basemapStyle(t), center: [100.5724, 13.7363], zoom: 16.5, pitch: 60, bearing: -28,
       maxPitch: 75, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), controls);
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     const three = createThreeLayer('envelope', {
       envelope: t.envelope, envelopeOpacity: t.envelopeOpacity, envelopeEdge: t.envelopeEdge, design: t.measured,
       lightAzimuth: t.light.azimuth, lightPolar: t.light.polar,

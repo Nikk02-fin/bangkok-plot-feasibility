@@ -6,7 +6,6 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
   --text-xs: 12px; --text-s: 12.5px; --text-m: 14px; --text-l: 16px; --text-xl: 20px; --text-2xl: 28px; --text-3xl: 36px;
   --leading: 1.45;
-  --panel-w: 440px;
 
   --bg: #f7f9fa; --surface: #ecf0f2; --panel: #ffffff; --ink: #1f3038; --muted: #5d6c73; --line: #dbe2e5;
   --accent: #0d7480; --accent-soft: #dcecee; --accent-ink: #ffffff;
