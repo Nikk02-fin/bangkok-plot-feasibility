@@ -345,7 +345,7 @@ Strategies: `slab` fills the widest legal plate on every floor until floor area 
 
 - [ ] **Step 1 (06:00 to 08:00):** `echo build-m9 > trace/phase`. Triage `docs/night-2.md`; fixes need a test; no new features. `README.md`: what it is, how to run, sources, known limits, the measured numbers. Tag `final`. No code changes after 08:00.
 - [ ] **Step 2 (08:00 to 11:00):** The candidate writes the Google Doc. Claude answers questions and supplies facts from `docs/decisions.md`, `docs/perf.md` and `trace/buildtrace.jsonl` on request; it does not draft the write-up.
-- [ ] **Step 3:** Transcripts: the candidate exports this planning session and the parent chat. Before either is published, scan the file for the access key and any 32-character token; publish it unedited only if clean.
+- [ ] **Step 3:** Transcripts: the candidate exports this planning session and claude. Before either is published, scan the file for the access key and any 32-character token; publish it unedited only if clean.
 - [ ] **Step 4 (11:00):** `scripts/check_links.sh <doc> <live> <repo> <resume>`: each returns 200 with no sign-in redirect, fetched with no cookies. The doc link is also opened in a private window by the candidate.
 - [ ] **Step 5 (11:30):** Call `time_left`. Collect every `submit_application` field from the candidate (nothing guessed). Read the fields back.
 - [ ] **Step 6 (12:00): Check.** Submit only on the candidate's explicit word. Save the receipt ID outside the repo; `check_submission` confirms it.

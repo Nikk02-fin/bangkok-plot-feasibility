@@ -60,7 +60,7 @@ Part 3 headings (verbatim): "What you understood." / "What you did, and why." / 
 | A8 | "actual buildings and roads" | Open map data for footprints and roads; missing heights estimated and labelled as estimated. | Real context beats a precise-looking guess; labelling keeps it honest. |
 | A9 | Rules only in Thai | Each rule shows its English value with the Thai source clause and link; machine translations marked. | Lets them check our reading, which is part of "Thinking". |
 | A10 | "Google Doc, Notion or similar" | **Overridden by me:** a Google Doc, typed by me, link-shared to anyone. Claude never edits it. | Brief names Google Doc; version history shows the write-up is mine (R23). |
-| A11 | Transcripts: "from the very first one" vs "starting with the one where you connected" | **Confirmed by me:** two transcripts, this session (start through research and planning) and the parent planning chat. Coding runs in new sessions. | Covers both readings; R18 excludes coding sessions. |
+| A11 | Transcripts: "from the very first one" vs "starting with the one where you connected" | **Confirmed by me:** two transcripts, this session (start through research and planning) and claude. Coding runs in new sessions. | Covers both readings; R18 excludes coding sessions. |
 | A12 | "raw, unedited" vs a private key | This session never printed the key; scan each transcript before publishing and publish it unedited only if clean. | Redacting would make it edited. |
 | A13 | "smoothly on a normal laptop" | Target 60 fps on integrated graphics; site context limited to a fixed radius, sized after a perf check. | Turns "smooth" into a number we can test. |
 
