@@ -200,3 +200,88 @@ Report these, not one total:
 - Numeric and classification fields: graded deterministically from a JSON answer `{value, unit, binding_rule, citation, assumptions, confidence}`. Citations are matched against a clause table of the five texts.
 - "Did it name the ambiguity": an LLM judge with a fixed rubric; a human re-grades 20% of those items and the judge-human agreement is reported.
 - Baselines: this repo's rules engine on every item it has a field for, a non-expert human given the texts and 30 minutes, and at least 2 models. R1 to R4 in Part 2 are four items the engine fails if it follows `rules.md` as written (src not read for this recheck).
+
+---
+
+## Part 4. The three open flags, rechecked
+
+12 Dec 2026, 16:46 to 17:00 UTC (cap was 30 minutes). Closes Part 1 flags 1, 2 and 3.
+
+| Question | Answer | Settled? |
+|---|---|---|
+| Q1. MR 55 vs the Bangkok ordinance inside Bangkok | The deciding rule is BCA มาตรา 9 วรรคหนึ่ง with มาตรา 10. Result: both apply; where they differ, the stricter binds; a more lenient ordinance clause stands only with มาตรา 10 (2) approval, which the ordinance does not record | **Partly.** Rule found. No court ruling, Council of State opinion or BMA statement applying it. DPT said in 2010 that none existed. One DPT letter said to answer it (2546) could not be fetched |
+| Q2. Parking floors in FAR | **They count.** In-building parking and driveways are part of total building area. Outdoor parking is not | **Yes, as far as primary texts go.** Two texts say so, none says otherwise. No text states it for the plan's FAR in one sentence |
+| Q3. Ordinance ข้อ 54: per storey or whole wall | Wording quoted below. Read alone, it is per storey. Combined with Q1, MR 55's whole-wall 3 m also applies, so 3 m binds on every storey of a building over 9 m | **Wording yes, official reading no.** Nobody with authority has ruled on it that I could find |
+
+### 4.1 Q1: which governs inside Bangkok
+
+**The rule that decides it** (BCA, ASA consolidated text):
+
+- มาตรา 9 วรรคหนึ่ง: "ในกรณีที่ได้มีการออกกฎกระทรวงกำหนดเรื่องใดตามมาตรา 8 แล้ว ให้ราชการส่วนท้องถิ่นถือปฏิบัติตามกฎกระทรวงนั้น เว้นแต่เป็นกรณีตามมาตรา 10"
+- มาตรา 10: "(1) เป็นการออกข้อบัญญัติท้องถิ่นกำหนดรายละเอียดในเรื่องนั้นเพิ่มเติมจากที่กำหนดไว้ในกฎกระทรวง โดยไม่ขัดหรือแย้งกับกฎกระทรวงดังกล่าว (2) เป็นการออกข้อบัญญัติท้องถิ่นกำหนดเรื่องนั้นขัดหรือแย้งกับกฎกระทรวงดังกล่าวเนื่องจากมีความจำเป็นหรือมีเหตุผลพิเศษเฉพาะท้องถิ่น การออกข้อบัญญัติท้องถิ่นตาม (2) ให้มีผลใช้บังคับได้เมื่อได้รับความเห็นชอบจากคณะกรรมการควบคุมอาคารและได้รับอนุมัติจากรัฐมนตรี"
+- มาตรา 12, the Act's only explicit conflict rule, ranks town-planning law above both: "กฎกระทรวงที่ออกตามมาตรา 8 หรือข้อบัญญัติท้องถิ่นที่ออกตามมาตรา 9 หรือมาตรา 10 ถ้าขัดหรือแย้งกับกฎหมายว่าด้วยการผังเมืองให้บังคับตามกฎหมายว่าด้วยการผังเมือง"
+
+**What the ordinance records about itself.** Preamble: "อาศัยอำนาจตามความในมาตรา 9 และมาตรา 10 ... กรุงเทพมหานครโดยความเห็นชอบของสภากรุงเทพมหานคร จึงตราข้อบัญญัติขึ้นไว้". Bangkok Council approval only. No Building Control Committee approval and no ministerial approval are recited, which a มาตรา 10 (2) ordinance needs for any clause that conflicts with a ministerial regulation.
+
+**Statements by an authority:**
+
+1. DPT webboard, reply signed "กกท." (I could not confirm which DPT unit that is), 7 May 2553, to a question setting ordinance ข้อ 54 against MR 55 ข้อ 50: "ในเขตพื้นที่ควบคุมอาคารกรุงเทพมหานคร มีการออกข้อบัญญัติกรุงเทพมหานคร พ.ศ.2544 และมีพระราชบัญญัติควบคุมอาคาร พ.ศ.2522 บังคับใช้ ในการยื่นขออนุญาตก่อสร้างอาคาร ... 2.ปัจจุบันยังไม่มีข้อวินิจฉัยว่าขัดต่อกันหรือไม่" (info.dpt.go.th webboard, thread 1277).
+2. Same thread: a reader points to DPT letter **ที่ มท 0710/0549, 4 Feb 2546**, in "รวบรวมข้อหารือเกี่ยวกับกฎหมายควบคุมอาคาร ปี 46-47", as answering it "ชัดเจนมาก". **Not read.** The file (info.dpt.go.th/app-service/wan/lawdpt/data/05/discuss46_47.pdf) timed out on direct download (90 s), Tavily could not fetch it, and Tavily's index holds no text for it.
+3. DPT webboard, reply signed "กกท.", 10 Mar 2559 (thread 8552), on height under the Bangkok ordinance, applies MR 55 inside Bangkok without comment: "ถ้าพิจารณาเรื่อง Set back ตามข้อ 44 กฎกระทรวงฉบับที่ 55 (พ.ศ.2543)ฯ ต้องนับรวมเป็นความสูงอาคารเพื่อการถอยร่นประกอบด้วย". So DPT treats MR 55 as live in Bangkok alongside the ordinance.
+4. Searches for a Supreme Administrative Court ruling or a Council of State opinion on this conflict found none.
+
+**Reading (medium confidence; letter 0549 could change it):**
+
+1. Plan 2556 sits above both (มาตรา 12).
+2. MR 55 and the Bangkok ordinance apply together. Where the ordinance is stricter or adds detail, it is valid under มาตรา 10 (1), and complying with both means the stricter figure binds.
+3. Where the ordinance is more lenient on the same point, that is a conflict, valid only under มาตรา 10 (2). The preamble records no such approval, so MR 55 governs on those points.
+
+So `rules.md` C3 ("apply both, take the stricter") is the legally consistent reading, not only the cautious one. That confirms Part 2's R3 (rooftop rooms count in the sky plane; the ordinance measures to "ส่วนของอาคารที่สูงที่สุด") and R4 (MR 55's 3 m whole wall). On R3, DPT's 2559 reply above is direct support: lift, pump and tank rooms are left out when deciding whether a building is high-rise, but counted for the sky plane. MR 68 (2563) later added a rooftop exclusion to MR 55 ข้อ 44, but its wording ("สิ่งที่สร้างขึ้นอย่างอื่นเป็นอาคาร ... ตั้งอยู่บนหลังคา") reads as signs, tanks and masts, not rooms that are part of the building. That last point is my reading.
+
+### 4.2 Q2: parking floors and FAR
+
+1. **BMA regulation 2558, read in full and silent on the question.** ระเบียบกรุงเทพมหานครว่าด้วยวิธีปฏิบัติให้เป็นไปตามกฎกระทรวงผังเมืองรวมกรุงเทพมหานคร (ฉบับที่ 2) พ.ศ. 2558, RG 132 ตอนพิเศษ 330 ง, 16 Dec 2558, read from Tavily's cached copy of the DPT PDF (4,966 characters). It is procedural only: the land-use notice form "แบบ ผมร. ๑", referral to the City Planning Department "ภายใน ๗ วัน", monthly reporting. It amends the 2549 base regulation, which I did not read. Nothing on floor area.
+2. **BMA announcement ป.281/2535 says parking counts.** ประกาศกรุงเทพมหานคร ที่ ป.281/2535, RG 109 ตอนที่ 161, 23 Dec 2535, annex ง (ASA copy, download.asa.or.th/03media/04law/cba/bm/ba35-281.pdf):
+   - 2.1: "พื้นที่ทั้งหมดของอาคาร ซึ่งหมายความถึงพื้นที่ทุกชั้นของอาคาร ตั้งแต่ชั้นใต้ดินถึงพื้นที่ชั้นดาดฟ้า ที่บุคคลอาจเข้าไปใช้สอยได้"
+   - 2.2.1, the first listed component: "พื้นที่ส่วนที่ใช้เฉพาะจอดรถยนต์ และทางวิ่งภายในอาคาร (สีดำ)"
+   - closing 2.2: "โดยเมื่อนำพื้นที่จาก ข้อ 2.2 รวมกันทั้งหมดแล้วจะต้องเท่ากับพื้นที่ที่แสดงในข้อ 2.1"
+   - 2.3 lists "พื้นที่ของลานจอดรถ ทางวิ่งที่อยู่ภายนอกอาคาร" separately, outside the total.
+   - 1.1 also confirms `rules.md`'s "shafts once": "พื้นที่ของช่องลิฟต์ ช่องท่อ ให้คิดเนื้อที่รวมกับพื้นล่างเพียงชั้นเดียว".
+3. **The plan's own exemption presupposes that parking counts.** Plan ข้อ 54 วรรคสอง: "พื้นที่จอดรถยนต์ที่เพิ่มขึ้นให้ได้รับการยกเว้นไม่ต้องนำมาพิจารณาอัตราส่วนพื้นที่อาคารรวมต่อพื้นที่ดินและอัตราส่วนของที่ว่างต่อพื้นที่อาคารรวม". It exempts only the extra public parking a bonus project adds, which would be pointless if parking never counted.
+4. **The building-law definition has no carve-out.** MR 33 ข้อ 1 "พื้นที่อาคาร" covers floors "ที่บุคคลเข้าอยู่หรือเข้าใช้สอยได้" and excludes only the roof deck and stairs above the roof.
+
+**Verdict:** in-building parking floors and driveways count toward FAR and toward the OSR base. `rules.md` U1's default is confirmed.
+
+Two caveats:
+- I found no repeal of ป.281/2535. The 2544 ordinance's ข้อ 3 overrides only announcements it covers or conflicts with, and it has no area-computation rule.
+- Its 2.1 runs "to the roof deck", while MR 33 excludes the roof deck. For high-rise and extra-large buildings the regulation's definition is the law and the announcement is guidance.
+
+### 4.3 Q3: ordinance ข้อ 54, per storey or whole wall
+
+**Wording.** Clean copy, as quoted in DPT thread 1277; it matches the LawPlayer and ASA texts:
+
+> ข้อ 54 อาคารด้านชิดที่ดินเอกชน ช่องเปิด ประตู หน้าต่าง ช่องระบายอากาศ หรือริมระเบียงสำหรับชั้น 2 ลงมาหรือสูงไม่เกิน 9 เมตร ต้องอยู่ห่างเขตที่ดินไม่น้อยกว่า 2 เมตร และสำหรับชั้น 3 ขึ้นไปหรือสูงเกิน 9 เมตร ต้องห่างไม่น้อยกว่า 3 เมตร
+
+Against MR 55 ข้อ 50:
+
+> (๑) อาคารที่มีความสูงไม่เกิน ๙ เมตร ผนังหรือระเบียงต้องอยู่ห่างเขตที่ดินไม่น้อยกว่า ๒ เมตร (๒) อาคารที่มีความสูงเกิน ๙ เมตร แต่ไม่ถึง ๒๓ เมตร ผนังหรือระเบียงต้องอยู่ห่างเขตที่ดินไม่น้อยกว่า ๓ เมตร
+
+**Textual reading:**
+
+1. In ข้อ 54 the regulated thing is the opening ("ช่องเปิด ... หรือริมระเบียง"), qualified "สำหรับชั้น 2 ลงมา" and "สำหรับชั้น 3 ขึ้นไป". That is per storey: on a 10-storey condo, openings on floors 1 and 2 at 2 m, floors 3 and up at 3 m.
+2. In MR 55 ข้อ 50 the regulated thing is the building ("อาคารที่มีความสูง ..."), so it is per whole building: over 9 m, every wall with openings at 3 m.
+3. The "หรือสูงไม่เกิน 9 เมตร / หรือสูงเกิน 9 เมตร" limbs in ข้อ 54 have no subject: the opening's height or the building's. With tall storeys the two tests disagree (floor 2 above 9 m). Where they overlap, 4.1 says the stricter binds: 3 m.
+
+**Official reading: none found.** The 2553 asker in thread 1277 put this exact question to DPT (his question 3: per portion of wall or whole wall). DPT's reply answered his questions 1 and 2 only.
+
+**Verdict:**
+- **Read alone, ข้อ 54 is per storey.**
+- Under 4.1, MR 55 ข้อ 50 also applies and is stricter for buildings over 9 m and under 23 m, so a tool should hold 3 m on every storey of such a building (Part 2, R4).
+- From 23 m, MR 33 ข้อ 4's 6 m overrides both.
+- Beyond the wording, this is unclear. Stopping here as instructed.
+
+### 4.4 What this changes
+
+1. Part 1 flag 2 is resolved: parking counts.
+2. Part 1 flags 1 and 3 are narrowed, not closed. The working answer for both is "both texts apply, the stricter binds", which keeps R3 and R4 in Part 2 standing.
+3. One request would likely close flag 1: DPT letter ที่ มท 0710/0549 (4 Feb 2546), in DPT's 2546 to 2547 ruling compilation. The file timed out from here.
