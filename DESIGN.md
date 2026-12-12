@@ -208,7 +208,9 @@ One family, set small and level. Hierarchy comes from weight 500 against 400 and
 
 ## Layout
 
-A fixed app frame, no page scroll. A 48 px header (brand, zone badge, place, copy link, build hash), banners stacked under it, then the map stage beside a 440 px white panel that scrolls on its own. Floating cards sit 16 px in from the map's edges: the plot toolbar top left (300 px wide), map controls top right, the heights legend bottom left, problems bottom centre, "Back to my plot" top centre. Spacing runs on a 4 px base (4, 8, 12, 16, 24, 32, 48); panel padding is 32 px top and 24 px sides; stat cards sit in a two-column grid with 8 px gaps. The camera frames the plot low in the view with half the height left above it, so a tall envelope stays in frame.
+A fixed app frame, no page scroll: the report layout (picked on 12 Dec; the hero option is kept only as `docs/screens/layout-1.png`). A 48 px header (brand as the page's h1, zone badge, place, copy link, build hash), banners stacked under it, then two columns: the map stage (60 %) and the feasibility memo (40 %, white paper, scrolls on its own). The memo reads top down: plot line, verdict (24 px, two lines reserved), plot facts between hairlines, building type and road on one row with the common widths below, then 1 How big, 2 How tall, 3 What it might look like, and the rules with their clauses last. At 1440 x 900 all three answers sit above the fold; the rules never do.
+
+Floating cards sit 16 px in from the map's edges: the plot toolbar top left (300 px), map controls top right, the neighbour-heights chip bottom left (40 px up, clear of the attribution), problems bottom centre, "Back to my plot" top centre. Spacing runs on a 4 px base (4, 8, 12, 16, 24, 32, 48); memo padding is 24 px top and 32 px sides; answer sections are separated by a hairline and 16 px. The camera frames the plot low in the view with half the height left above it, and backs off further for a tall envelope.
 
 ## Elevation & Depth
 
