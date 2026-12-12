@@ -36,3 +36,16 @@ export function workedExampleWedge(roadWidthM: number, origin: [number, number] 
   top.push([yBack, h(yBack)]);
   return prism(c.setbackNeighbourM, PLOT_W - c.setbackNeighbourM, top, origin);
 }
+
+/** Metres east and north of an origin to lng/lat (local flat-earth, fine at plot scale). */
+export function offsetLngLat(origin: [number, number], east: number, north: number): [number, number] {
+  const lat = origin[1];
+  return [origin[0] + east / (111320 * Math.cos((lat * Math.PI) / 180)), lat + north / 110574];
+}
+
+/** The worked-example plot outline in lng/lat, frontage edge first (south). */
+export function demoPlotLngLat(origin: [number, number] = DEMO_ORIGIN): [number, number][] {
+  return [[0, 0], [PLOT_W, 0], [PLOT_W, PLOT_D], [0, PLOT_D]].map(([e, n]) => offsetLngLat(origin, e!, n!));
+}
+
+export const DEMO_PLOT = { widthM: PLOT_W, depthM: PLOT_D };

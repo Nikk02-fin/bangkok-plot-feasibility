@@ -1,0 +1,42 @@
+/* Design tokens. One block per candidate direction; the picked one stays, the others go. */
+@import '@fontsource-variable/geist/index.css';
+@import '@fontsource/geist-mono/400.css';
+@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+
+:root {
+  /* shared scale */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --text-xs: 11px; --text-s: 12.5px; --text-m: 14px; --text-l: 16px; --text-xl: 20px; --text-2xl: 28px; --text-3xl: 36px;
+  --leading: 1.45;
+  --panel-w: 440px;
+  --ok: #1f8a5b; --warn: #b7791f; --bad: #c0392b;
+}
+
+/* A: Slate survey. Dealt palette cool-white-slate, type Geist. */
+:root, [data-direction='a'] {
+  --bg: #f7f9fa; --surface: #ecf0f2; --panel: #ffffff; --ink: #1f3038; --muted: #5d6c73; --line: #dbe2e5;
+  --accent: #0d7480; --accent-soft: #dcecee; --accent-ink: #ffffff;
+  --font-sans: 'Geist Variable', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --radius-s: 6px; --radius-m: 10px; --tracking-head: -0.02em; --kicker-tracking: 0.08em;
+}
+
+/* B: Cobalt model. Dealt palette cool-grey-cobalt, type Manrope. */
+[data-direction='b'] {
+  --bg: #eef0f3; --surface: #e2e5ea; --panel: #f9fafb; --ink: #0b0c0e; --muted: #555b66; --line: #d4d8de;
+  --accent: #1f2de6; --accent-soft: #e1e3fc; --accent-ink: #ffffff;
+  --font-sans: 'Manrope Variable', system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-s: 8px; --radius-m: 14px; --tracking-head: -0.025em; --kicker-tracking: 0.06em;
+}
+
+/* C: Paper and signal. Off-deal, after the Silicon Bricks concept screens. Type IBM Plex. */
+[data-direction='c'] {
+  --bg: #f6f2ea; --surface: #ece6da; --panel: #fbf8f2; --ink: #1c1a17; --muted: #6b6458; --line: #ddd5c6;
+  --accent: #e0531f; --accent-soft: #f8e0d3; --accent-ink: #ffffff;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --radius-s: 2px; --radius-m: 4px; --tracking-head: -0.01em; --kicker-tracking: 0.12em;
+}

@@ -11,9 +11,6 @@ export type ThreeLayer = maplibregl.CustomLayerInterface & {
   stats(): { envelopeTriangles: number; frames: number };
 };
 
-const ENVELOPE_FILL = 0x2f6fde;
-const ENVELOPE_EDGE = 0x1d4fa8;
-const DESIGN_FILL = 0xe2e5ea;
 
 function toGeometry(m: EnvelopeMesh, reuse?: THREE.BufferGeometry): THREE.BufferGeometry {
   const g = reuse ?? new THREE.BufferGeometry();
@@ -36,21 +33,25 @@ function toGeometry(m: EnvelopeMesh, reuse?: THREE.BufferGeometry): THREE.Buffer
   return g;
 }
 
-export function createThreeLayer(id: string): ThreeLayer {
+export interface ThreeColours { envelope: string; envelopeOpacity: number; envelopeEdge: string; design: string; lightAzimuth: number; lightPolar: number }
+
+export function createThreeLayer(id: string, c: ThreeColours): ThreeLayer {
   let map: maplibregl.Map | null = null;
   let renderer: THREE.WebGLRenderer | null = null;
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
   const group = new THREE.Group();
   scene.add(group);
-  scene.add(new THREE.AmbientLight(0xffffff, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-  sun.position.set(-0.4, -0.7, 1).normalize();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d4cc, 1.5));
+  // Same sun as the map's light: azimuth clockwise from north, polar angle from straight up.
+  const az = (c.lightAzimuth * Math.PI) / 180; const pol = (c.lightPolar * Math.PI) / 180;
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  sun.position.set(Math.sin(az) * Math.sin(pol), Math.cos(az) * Math.sin(pol), Math.cos(pol));
   scene.add(sun);
 
-  const envMat = new THREE.MeshLambertMaterial({ color: ENVELOPE_FILL, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
-  const edgeMat = new THREE.LineBasicMaterial({ color: ENVELOPE_EDGE });
-  const designMat = new THREE.MeshLambertMaterial({ color: DESIGN_FILL });
+  const envMat = new THREE.MeshLambertMaterial({ color: c.envelope, transparent: true, opacity: c.envelopeOpacity, depthWrite: false, side: THREE.DoubleSide });
+  const edgeMat = new THREE.LineBasicMaterial({ color: c.envelopeEdge });
+  const designMat = new THREE.MeshLambertMaterial({ color: c.design });
   let envelope: THREE.Mesh | null = null;
   let edges: THREE.LineSegments | null = null;
   let designGroup: THREE.Group | null = null;

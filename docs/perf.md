@@ -32,3 +32,7 @@ An earlier run on the same day (before the basemap fix below) measured 59.9 fps,
 ## Basemap on GitHub Pages
 
 Pages gzips responses to clients that accept gzip and applies HTTP ranges to the compressed bytes (`content-encoding: gzip`, `content-range: bytes 0-16383/1892970` for a 1,892,426-byte file, weak ETag). PMTiles range reads therefore failed on the live site while `curl` without `Accept-Encoding` showed a clean `206`. Fix: the app fetches the 1.9 MB extract once and serves ranges from memory (`src/map/basemap.ts`, `WholeFileSource`). Guarded by `tests/e2e/basemap.spec.ts`, run against the live URL.
+
+## Design directions, 2026-12-12 (not a valid measurement)
+
+After the design changes (two extrusion layers, map light, labels over the massing) the orbit spec measured 30.0 fps, p95 34.3 ms, at DPR 1 and 2, for directions A and C. Cause: the laptop was on battery (19 %) with macOS Low Power Mode on, which caps `requestAnimationFrame` at 30 fps for any page: a blank page measured 33.3 ms a frame in the same run. The design changes are therefore not measured yet. To do: rerun `PERF_DPR=2 npx playwright test tests/perf/orbit.spec.ts` on mains power with Low Power Mode off, and record it here before M3 ends.

@@ -1,6 +1,7 @@
 // Keyless basemap: a Protomaps PMTiles extract served from this site (scripts/build_basemap.sh).
-import { layers, namedFlavor } from '@protomaps/basemaps';
-import type { StyleSpecification } from 'maplibre-gl';
+import { layers, namedFlavor, type Flavor } from '@protomaps/basemaps';
+import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { MapTokens } from '../ui/tokens';
 import * as maplibregl from 'maplibre-gl';
 import { PMTiles, Protocol, type RangeResponse, type Source } from 'pmtiles';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -43,11 +44,37 @@ export function dataUrl(path: string): string {
   return new URL(`data/${path}`, document.baseURI).href;
 }
 
-export function basemapStyle(): StyleSpecification {
+/** Labels kept: road names, canals and area names. POIs, house numbers, shields and one-way arrows go. */
+const KEEP_SYMBOLS = new Set(['roads_labels_minor', 'roads_labels_major', 'water_waterway_label', 'places_subplace', 'places_locality']);
+/** One language: the English name where OSM has one, else the local name. */
+const ONE_NAME = ['coalesce', ['get', 'name:en'], ['get', 'name']];
+
+
+export function basemapStyle(t: MapTokens): StyleSpecification {
+  const flavor = { ...namedFlavor('light'), ...t.flavor } as Flavor;
+  const base = layers(BASEMAP_SOURCE, flavor, { lang: 'en' })
+    .filter((l) => !l.id.startsWith('buildings') && (l.type !== 'symbol' || KEEP_SYMBOLS.has(l.id)))
+    .map((l): LayerSpecification => {
+      if (l.type !== 'symbol') return l;
+      const roadsLabel = l.id.startsWith('roads_labels');
+      return {
+        ...l,
+        layout: {
+          ...l.layout,
+          'text-field': ONE_NAME as never,
+          ...(roadsLabel ? { 'text-transform': 'uppercase', 'text-letter-spacing': 0.08, 'text-size': 10.5 } : {}),
+          // Upright to the viewer, so names read over the 3D massing instead of lying on roofs.
+          'text-pitch-alignment': 'viewport',
+        },
+      } as LayerSpecification;
+    });
+  // Labels last, so they draw over the extrusions the app inserts before the first symbol layer.
+  const ordered = [...base.filter((l) => l.type !== 'symbol'), ...base.filter((l) => l.type === 'symbol')];
   return {
     version: 8,
     glyphs: `${ASSETS}/fonts/{fontstack}/{range}.pbf`,
     sprite: `${ASSETS}/sprites/v4/light`,
+    light: { anchor: 'map', color: t.light.color, intensity: t.light.intensity, position: [1.15, t.light.azimuth, t.light.polar] },
     sources: {
       [BASEMAP_SOURCE]: {
         type: 'vector',
@@ -55,7 +82,6 @@ export function basemapStyle(): StyleSpecification {
         attribution: '<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>',
       },
     },
-    // The basemap's own building layer is dropped: buildings come from site.geojson with labelled heights.
-    layers: layers(BASEMAP_SOURCE, namedFlavor('light'), { lang: 'en' }).filter((l) => !l.id.startsWith('buildings')),
+    layers: ordered,
   };
 }
