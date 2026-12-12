@@ -33,6 +33,21 @@ An earlier run on the same day (before the basemap fix below) measured 59.9 fps,
 
 Pages gzips responses to clients that accept gzip and applies HTTP ranges to the compressed bytes (`content-encoding: gzip`, `content-range: bytes 0-16383/1892970` for a 1,892,426-byte file, weak ETag). PMTiles range reads therefore failed on the live site while `curl` without `Accept-Encoding` showed a clean `206`. Fix: the app fetches the 1.9 MB extract once and serves ranges from memory (`src/map/basemap.ts`, `WholeFileSource`). Guarded by `tests/e2e/basemap.spec.ts`, run against the live URL.
 
-## Design directions, 2026-12-12 (not a valid measurement)
+## Design directions, first attempt, 2026-12-12 (not a valid measurement)
 
 After the design changes (two extrusion layers, map light, labels over the massing) the orbit spec measured 30.0 fps, p95 34.3 ms, at DPR 1 and 2, for directions A and C. Cause: the laptop was on battery (19 %) with macOS Low Power Mode on, which caps `requestAnimationFrame` at 30 fps for any page: a blank page measured 33.3 ms a frame in the same run. The design changes are therefore not measured yet. To do: rerun `PERF_DPR=2 npx playwright test tests/perf/orbit.spec.ts` on mains power with Low Power Mode off, and record it here before M3 ends.
+
+## Design A on mains power, 2026-12-12
+
+Same method, after the design changes (two extrusion layers with map light, labels over the massing, envelope over the labels, side panel). On mains power, Low Power Mode off; a blank page measured 16.7 ms a frame.
+
+| Build | Device pixel ratio | Phase | Frames | Median fps | p95 frame ms | Max frame ms |
+|---|---|---|---|---|---|---|
+| Local | 1 | Orbit, 10 s | 601 | 59.9 | 17.6 | 17.7 |
+| Local | 1 | Envelope every frame, 5 s | 300 | 59.9 | 17.6 | 17.7 |
+| Local | 2 (Retina) | Orbit, 10 s | 600 | 59.9 | 17.6 | 32.5 |
+| Local | 2 (Retina) | Envelope every frame, 5 s | 300 | 59.9 | 17.6 | 17.8 |
+| Live (`c48ceff`) | 2 (Retina) | Orbit, 10 s | 601 | 59.9 | 17.6 | 17.7 |
+| Live (`c48ceff`) | 2 (Retina) | Envelope every frame, 5 s | 300 | 59.9 | 17.6 | 17.8 |
+
+Result: passes; the design changes cost nothing measurable at the 60 Hz cap.
