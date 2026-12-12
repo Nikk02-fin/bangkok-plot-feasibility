@@ -17,6 +17,8 @@ Started. Your 48 hours are running.
 
 Submit with this same email, [email redacted], before the deadline. The full brief follows.
 
+> Redaction note (2026-12-12): the candidate's email address was removed from this line, and from every earlier commit of this file, before the repository was made public. Nothing else in the brief was changed.
+
 ---
 
 # Generalist Assignment
