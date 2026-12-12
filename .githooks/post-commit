@@ -1,0 +1,2 @@
+#!/bin/sh
+node "$(git rev-parse --show-toplevel)/.claude/hooks/trace.mjs" commit || true

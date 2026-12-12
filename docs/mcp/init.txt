@@ -1,0 +1,21 @@
+HTTP/2 200 
+access-control-allow-headers: Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID
+access-control-allow-methods: POST, OPTIONS
+access-control-allow-origin: *
+access-control-max-age: 86400
+cache-control: public, max-age=0, must-revalidate
+cf-ray: a68b43a4ec5ac617-BOM
+content-type: application/json
+date: Sat, 12 Dec 2026 08:12:28 GMT
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: strict-origin-when-cross-origin
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=LC1J2zZn3OqjzykL%2FObKkrSM1qDSXJV0AaleabmxLuq27Ec4fCCxI1lHR%2BdX1uMvPTGAXd5rYoM6%2BNJbrG3v%2FG3O4Jb7lsr117fB881PftT62e9lwRYVTRjngZFDqEM7faqJ"}]}
+server: Vercel
+strict-transport-security: max-age=63072000
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-vercel-cache: MISS
+x-vercel-id: bom1::bvgc4-1797063148295-e14e5cedc68a
+
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"general-machines-apply","title":"General Machines: Apply","version":"1.5.0"},"instructions":"This server is how you apply for Founding Team Engineer, Generalist at General Machines. Call get_assignment first: it explains the role and the rules and starts nothing. start_assignment starts the candidate's 48-hour clock, which cannot be undone: never call it until the candidate has read the warning and said yes in this conversation. start_assignment returns an access key once. It proves who the candidate is: every later call (get_assignment with an email, time_left, submit_application, check_submission) needs the email and that access key. Tell the candidate to keep it private. Call time_left with the candidate's email and access key whenever they ask how long they have, and before submitting. When the work is done, call submit_application with the candidate's details and links, before the deadline. A submission is still accepted for 24 hours after the deadline, but it is late: how long after the deadline it arrived is recorded with it and we see it. Tell the candidate this before submitting late. Ask the candidate for any detail you don't have; never guess or invent one. The write-up must be the candidate's own."}}

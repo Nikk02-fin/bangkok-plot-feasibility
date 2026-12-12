@@ -1,0 +1,20 @@
+# deps and builds
+node_modules/
+dist/
+build/
+.next/
+.vercel/
+.netlify/
+
+# secrets: the access key lives in ~/.config/gm-assignment/key.txt, never here
+.env
+.env.*
+!.env.example
+key.txt
+*.key
+
+# os / editor
+.DS_Store
+*.log
+.idea/
+.vscode/
