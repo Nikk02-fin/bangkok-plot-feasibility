@@ -18,6 +18,9 @@ export interface AppInput {
   withinStation500m: boolean;
   options: Options;
   chosenClass: 'auto' | SizeClass;
+  /** Sale assumptions (not law): sellable share of gross floor area and average unit size, each optional;
+   *  absent means the stated default (src/designs/answers.ts SALE_DEFAULTS). */
+  sale?: { efficiencyPct?: number; avgUnitM2?: number };
 }
 
 export type Problem = InputProblem | NormaliseError;

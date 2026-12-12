@@ -1,7 +1,7 @@
 // The whole input as a URL hash, so a plot can be shared as a link. Version 1:
 //   v=1  p=lng,lat;lng,lat;...  (7 decimals)  f=road edge  w=road width  t=condo|office  c=auto|low|high
 //   s=1 (within 500 m of a station)  and the options that differ from the defaults: pk, ff, off (rules
-//   switched off), pb, op, fb.
+//   switched off), pb, op, fb; and the sale assumptions the user set: ef (sellable % of gross), au (unit m2).
 // readLink parses with a schema and never throws. Anything it cannot read in full is 'bad': the app then
 // shows the example plot with a note. A link is never half-applied.
 import * as z from 'zod/mini';
@@ -34,6 +34,8 @@ const LinkSchema = z.strictObject({
   pb: z.optional(z.enum(['left-open', 'required'])),
   op: flag,
   fb: z.optional(z.number().check(z.gte(0), z.lte(100))),
+  ef: z.optional(z.number().check(z.gt(0), z.lte(100))),
+  au: z.optional(z.number().check(z.gte(10), z.lte(1000))),
 });
 
 export type LinkRead = { kind: 'none' } | { kind: 'ok'; input: AppInput } | { kind: 'bad' };
@@ -56,6 +58,8 @@ export function encodeHash(i: AppInput): string {
   if (o.permeableBase !== d.permeableBase) q.set('pb', o.permeableBase);
   if (o.openingsOnAllSides !== d.openingsOnAllSides) q.set('op', o.openingsOnAllSides ? '1' : '0');
   if (o.farBonusPct !== d.farBonusPct) q.set('fb', String(o.farBonusPct));
+  if (i.sale?.efficiencyPct !== undefined) q.set('ef', String(i.sale.efficiencyPct));
+  if (i.sale?.avgUnitM2 !== undefined) q.set('au', String(i.sale.avgUnitM2));
   return `#${q.toString().replaceAll('%2C', ',').replaceAll('%3B', ';')}`;
 }
 
@@ -77,7 +81,7 @@ export function readLink(hash: string): LinkRead {
       const v = all[0]!;
       if (key === 'p') fields.p = v.split(';').map((pair) => pair.split(',').map((x) => num(x)));
       else if (key === 'off') fields.off = v.split(',');
-      else if (key === 'f' || key === 'w' || key === 'ff' || key === 'fb') fields[key] = num(v);
+      else if (['f', 'w', 'ff', 'fb', 'ef', 'au'].includes(key)) fields[key] = num(v);
       else fields[key] = v;
     }
     const parsed = LinkSchema.safeParse(fields);
@@ -101,6 +105,9 @@ export function readLink(hash: string): LinkRead {
           openingsOnAllSides: l.op === undefined ? DEFAULT_OPTIONS.openingsOnAllSides : l.op === '1',
           farBonusPct: l.fb ?? DEFAULT_OPTIONS.farBonusPct,
         },
+        ...(l.ef !== undefined || l.au !== undefined
+          ? { sale: { ...(l.ef !== undefined ? { efficiencyPct: l.ef } : {}), ...(l.au !== undefined ? { avgUnitM2: l.au } : {}) } }
+          : {}),
       },
     };
   } catch {

@@ -39,10 +39,13 @@ export interface UiState {
   linkNote: boolean;
   /** The plot is off screen or the map is zoomed out past 15: offer "Back to my plot". */
   needBack: boolean;
+  /** Hero layout: the rules drawer. */
+  rulesOpen: boolean;
 }
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
   modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false,
+  rulesOpen: false,
 }));
 
 /** Fly the camera back to the plot, framed, pitch 60. */

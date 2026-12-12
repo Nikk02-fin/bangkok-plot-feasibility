@@ -59,21 +59,22 @@ typography:
     lineHeight: 1.45
   caption:
     fontFamily: "Geist Variable, system-ui, sans-serif"
-    fontSize: "11px"
+    fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.45
   kicker:
     fontFamily: "Geist Variable, system-ui, sans-serif"
-    fontSize: "11px"
+    fontSize: "12px"
     fontWeight: 600
     lineHeight: 1.45
     letterSpacing: "0.08em"
   mono:
     fontFamily: "Geist Mono, ui-monospace, monospace"
-    fontSize: "11px"
+    fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.45
 rounded:
+  inner: "4px"
   s: "6px"
   m: "10px"
   pill: "999px"
@@ -202,8 +203,8 @@ One family, set small and level. Hierarchy comes from weight 500 against 400 and
 - **Title** (500, 16px): the road width input value.
 - **Body** (400, 14px, 1.45): panel copy, problems, toolbar text.
 - **Small** (400, 12.5px): buttons, chips, table cells, labels.
-- **Caption** (400, 11px): notes under figures, clauses, legends, fine print.
-- **Kicker** (600, 11px, uppercase, 0.08em, teal): "PERMITTED ON THIS PLOT".
+- **Caption** (400, 12px): labels over figures, clauses, legend lines. Multi-line notes use Small (12.5px), never smaller.
+- **Kicker** (600, 12px, uppercase, 0.08em, teal): retired from screens (an eyebrow over a heading); kept for print only.
 
 ## Layout
 
@@ -223,7 +224,7 @@ Flat by default: the header, banners and panel are separated by hairlines, not s
 
 ## Shapes
 
-Gently rounded: 6 px on buttons, inputs and tags, 10 px on cards and panels' inner blocks, full pills for road chips and the zone badge. Confidence marks are 8 px circles: filled ink for "read in the primary text", a 2 px amber ring for "our reading". The plot pin is a teal teardrop with a 3 px white rim. Map handles: 6 px white circles with a 2 px teal ring, drawn above everything so a corner can always be grabbed.
+Gently rounded: 6 px on buttons, inputs and tags (4 px for a control nested inside a 6 px one, such as the condo and office switch), 10 px on cards and panels' inner blocks, full pills for road chips and the zone badge. Confidence marks are 8 px circles: filled ink for "read in the primary text", a 2 px amber ring for "our reading". The plot pin is a teal teardrop with a 3 px white rim. Map handles: 6 px white circles with a 2 px teal ring, drawn above everything so a corner can always be grabbed.
 
 ## Components
 
@@ -244,7 +245,7 @@ Plate Grey blocks (10 px radius, 12 x 16 px): Small label in Graphite, Stat figu
 Fixed layout, hairline rules, Small text: parameter with its confidence mark, the permitted value with a teal-wash "binding" tag where it binds, the Thai clause in Caption, underlined with a hairline.
 
 ### Map cards
-White, 10 px radius, hairline border, 12 px padding, ambient shadow: the plot toolbar (draw, examples, drawing instructions with Finish, Undo corner and Cancel), the heights legend (translucent white at 94 %), and problem cards with a 4 px left rule in Fail Red (error), Slate Teal (action) or Graphite (info).
+White, 10 px radius, hairline border, 12 px padding, ambient shadow: the plot toolbar (draw, examples, drawing instructions with Finish, Undo corner and Cancel) and the heights legend (translucent white at 94 %, collapsed to one line until opened). Problem cards carry a full border and a wash, never a side bar: errors on Link Error Wash (#fdecec) with its rule (#efc2be), actions on Teal Wash. Problems with the road show at the road field, not on the map.
 
 ### Signature: the allowed space
 The envelope in Slate Teal at 55 % opacity with Envelope Edge crease lines, drawn above the map labels; the plot outline in teal with a 12 % fill; the road edge 6 px in Envelope Edge; neighbours under the plot cleared.

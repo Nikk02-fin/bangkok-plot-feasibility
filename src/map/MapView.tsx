@@ -58,10 +58,23 @@ export function clearedBuildings(buildings: { i: number; ring: LngLat[]; box: Bo
   return out;
 }
 
+/** Envelopes taller than this get extra room when the camera frames the plot. */
+const TALL_M = 50;
+function envelopeTopM(mesh: EnvelopeMesh | null): number {
+  if (!mesh) return 0;
+  let top = 0;
+  for (let k = 2; k < mesh.positions.length; k += 3) top = Math.max(top, mesh.positions[k]!);
+  return top;
+}
+
 const HEIGHT_DEFAULT: maplibregl.ExpressionSpecification = ['get', 'height_m'];
 const HEIGHT_MODELLED: maplibregl.ExpressionSpecification = ['coalesce', ['get', 'height_model'], ['get', 'height_m']];
 
-export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteError(): void }) {
+/** Where the plot sits when framed: headroom above it as a share of the map's height, room below it in pixels. */
+export interface Framing { headroom: number; bottomPx: number }
+const REPORT_FRAMING: Framing = { headroom: 0.5, bottomPx: 0 };
+
+export function MapView({ tokens, onSiteError, controls = 'top-right', framing = REPORT_FRAMING }: { tokens: MapTokens; onSiteError(): void; controls?: 'top-right' | 'bottom-right'; framing?: Framing }) {
   const el = useRef<HTMLDivElement>(null);
   const errRef = useRef(onSiteError);
   useEffect(() => { errRef.current = onSiteError; });
@@ -74,7 +87,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       container: el.current, style: basemapStyle(t), center: [100.5724, 13.7363], zoom: 16.5, pitch: 60, bearing: -28,
       maxPitch: 75, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), controls);
     const three = createThreeLayer('envelope', {
       envelope: t.envelope, envelopeOpacity: t.envelopeOpacity, envelopeEdge: t.envelopeEdge, design: t.measured,
       lightAzimuth: t.light.azimuth, lightPolar: t.light.polar,
@@ -132,9 +145,18 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         const ring = app.getState().input.ringLngLat;
         if (ring.length < 2) return;
         const [a, b, c, d] = bbox(ring);
-        // The plot sits low in the view, leaving headroom for the allowed space above it (it can reach 100 m+).
+        // The plot sits low in the view, leaving headroom for the allowed space above it, and the camera backs
+        // off further for a tall envelope (a 130 m sky plane at the back would leave the frame otherwise).
         const { clientWidth: w, clientHeight: h } = map.getContainer();
-        map.fitBounds([[a, b], [c, d]], { padding: { top: Math.round(h * 0.5), bottom: Math.round(h * 0.14), left: Math.round(w * 0.3), right: Math.round(w * 0.18) }, pitch: 60, bearing: map.getBearing(), maxZoom: 17.6, duration });
+        const cam = map.cameraForBounds([[a, b], [c, d]], {
+          padding: { top: Math.round(h * framing.headroom), bottom: Math.round(h * 0.14) + framing.bottomPx, left: Math.round(w * 0.3), right: Math.round(w * 0.18) },
+          pitch: 60, bearing: map.getBearing(), maxZoom: 17.6,
+        });
+        if (!cam) return;
+        const top = envelopeTopM(app.getState().result.mesh);
+        const zoom = (cam.zoom ?? 16) - (top > TALL_M ? Math.log2(top / TALL_M) * 0.4 : 0);
+        const target = { center: cam.center, zoom, pitch: 60, bearing: map.getBearing() };
+        if (duration === 0) map.jumpTo(target); else map.flyTo({ ...target, duration, essential: true });
       };
       // Never lose the plot: a pin when zoomed out, and the back button whenever the plot is out of view.
       const pinEl = document.createElement('button');

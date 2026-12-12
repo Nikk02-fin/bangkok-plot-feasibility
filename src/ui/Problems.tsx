@@ -9,7 +9,8 @@ export function Problems() {
   const mode = useUi((s) => s.mode);
   if (mode === 'drawing' || problems.length === 0) return null;
   // The frontage prompt already shows in the toolbar while the user is picking the edge.
-  const shown = problems.filter((p) => !(mode === 'frontage' && p === 'no-frontage'));
+  // Road problems show at the road field; the frontage prompt shows in the toolbar while picking the edge.
+  const shown = problems.filter((p) => p !== 'no-road-width' && p !== 'bad-road-width' && !(mode === 'frontage' && p === 'no-frontage'));
   if (shown.length === 0) return null;
   return (
     <div className="problems">

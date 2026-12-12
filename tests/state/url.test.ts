@@ -16,6 +16,7 @@ describe('share link', () => {
     const changed: AppInput = {
       ...input, frontageEdge: 2, roadWidthM: 9.5, type: 'office', withinStation500m: true, chosenClass: 'low',
       options: { ...DEFAULT_OPTIONS, parkingCountsInFar: false, floorToFloorM: 3.5, disabledRules: ['mr33.setback6', 'plan.osr'], permeableBase: 'required', openingsOnAllSides: false, farBonusPct: 5 },
+      sale: { efficiencyPct: 78, avgUnitM2: 42.5 },
     };
     expect(ok(encodeHash(input))).toEqual(input);
     expect(ok(encodeHash(changed))).toEqual(changed);

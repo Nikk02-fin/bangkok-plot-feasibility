@@ -8,18 +8,19 @@ import { plateAt } from '../geo/plates';
 import { areaM2 } from '../geo/project';
 
 export interface Reach { floors: number; heightM: number; gfaM2: number; limitedBy: 'floor-area' | 'height' }
+// coverCapM2: an upper limit on each floor plate (a tower takes a fraction of the plot, a slab takes all it can).
 
 /** Clipper areas carry about 1e-4 m2 of rounding; this keeps a 1,344 m2 plate from flooring to 1,343. */
 const AREA_TOLERANCE_M2 = 1e-3;
 const MAX_FLOORS = 400;
 
-export function slabReach(r: Result, input: AppInput): Reach | null {
+export function slabReach(r: Result, input: AppInput, coverCapM2 = Infinity): Reach | null {
   const env = r.envelope;
   const c = r.chosen;
   if (!env || !c || r.lastValid) return null;
   const engine = { plotAreaM2: r.plotAreaM2, roadWidthM: input.roadWidthM, frontageM: r.frontageM, type: input.type, withinStation500m: input.withinStation500m, options: input.options };
   const f2f = input.options.floorToFloorM;
-  const maxCover = r.plotAreaM2 - openSpaceMin(engine, c.maxGfaM2).m2;
+  const maxCover = Math.min(coverCapM2, r.plotAreaM2 - openSpaceMin(engine, c.maxGfaM2).m2);
   let sum = 0;
   let k = 0;
   while (sum < c.maxGfaM2 && k < MAX_FLOORS) {

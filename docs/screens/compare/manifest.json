@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "project": "Bangkok plot feasibility",
+  "brief": "One plot (car park off Thong Lo, road 16 m): how big, how tall, and what it might look like, with the allowed space in 3D on the real city.",
+  "round": "layout-01",
+  "nativeViewport": "1440x900",
+  "candidates": [
+    {
+      "id": "hero",
+      "name": "Layout 1, hero",
+      "concept": "The allowed space is the screen; the three answers float on it and the rules wait in a drawer.",
+      "typography": "Geist Variable: verdict 16/500, answer figures 20/500 tabular, labels 11 to 12.5",
+      "palette": ["#0d7480", "#ffffff", "#1f3038", "#eef1f2", "#a15c00"],
+      "traits": ["3D full bleed", "slim input strip top left", "three floating answer cards", "rules drawer, closed"],
+      "kind": "image",
+      "source": "../layout-1.png"
+    },
+    {
+      "id": "report",
+      "name": "Layout 2, report",
+      "concept": "A feasibility memo beside the model: verdict first, three numbered answers, rules last.",
+      "typography": "Geist Variable: verdict 28/500, answer figures 28/500 tabular, body 14",
+      "palette": ["#0d7480", "#ffffff", "#1f3038", "#eef1f2", "#a15c00"],
+      "traits": ["3D 60 %, memo 40 %", "verdict sentence first", "numbered answers", "rules table last"],
+      "kind": "image",
+      "source": "../layout-2.png"
+    }
+  ]
+}

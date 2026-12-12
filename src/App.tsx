@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react';
-import { MapView } from './map/MapView';
 import { workedExampleWedge } from './map/wedge';
 import { BLOCK_NAME } from './site/zone';
 import { syncLink, ui, useApp, useUi } from './state/app';
-import { BackToPlot } from './ui/BackToPlot';
 import { CopyLink } from './ui/CopyLink';
 import { ErrorBoundary } from './ui/ErrorBoundary';
-import { HeightsLegend } from './ui/HeightsLegend';
+import { Hero } from './ui/layout/Hero';
+import { Report } from './ui/layout/Report';
 import { zoneText } from './ui/messages';
-import { Panel } from './ui/Panel';
-import { Problems } from './ui/Problems';
-import { Toolbar } from './ui/Toolbar';
-import { MAP } from './ui/tokens';
 import './ui/tokens.css';
 import './app.css';
 
 const COMMIT = (import.meta.env.VITE_COMMIT as string | undefined) ?? 'local';
+/** Two layouts until the candidate picks one (docs/plan.md Task M4.3): ?layout=hero or the report (default). */
+const LAYOUT = typeof location !== 'undefined' && new URLSearchParams(location.search).get('layout') === 'hero' ? 'hero' : 'report';
 
 function ZoneBanner() {
   const inside = useApp((s) => s.result.zone.inside);
@@ -39,12 +36,13 @@ export function App() {
   const [siteFailed, setSiteFailed] = useState(false);
   useEffect(() => syncLink(), []);
   useEffect(() => { window.__wedge = workedExampleWedge; }, []); // perf hook (tests/perf/orbit.spec.ts)
+  const Layout = LAYOUT === 'hero' ? Hero : Report;
   return (
-    <div className="app">
+    <div className={`app layout-${LAYOUT}`}>
       <header className="bar">
-        <span className="brand">Plot feasibility</span>
+        <h1 className="brand">Plot feasibility</h1>
         <span data-testid="zone-badge" className="chip">{BLOCK_NAME} (approximate)</span>
-        <span className="bar-plot">Bangkok, zone ย.10</span>
+        <span className="bar-plot">Bangkok</span>
         <span className="bar-end">
           <CopyLink />
           <span data-testid="commit" className="commit">Build {COMMIT.slice(0, 7)}</span>
@@ -54,16 +52,7 @@ export function App() {
       <LinkNote />
       <ZoneBanner />
       <ErrorBoundary>
-        <div className="body">
-          <div className="stage">
-            <MapView tokens={MAP} onSiteError={() => setSiteFailed(true)} />
-            <Toolbar />
-            <BackToPlot />
-            <Problems />
-            <HeightsLegend />
-          </div>
-          <Panel />
-        </div>
+        <Layout onSiteError={() => setSiteFailed(true)} />
       </ErrorBoundary>
     </div>
   );
