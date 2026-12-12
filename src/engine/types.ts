@@ -24,6 +24,8 @@ export interface EngineInput {
   /** Planned right-of-way of the frontage road (Plan ข้อ 44), null when none. Never used for road-width tests. */
   plannedWidthM?: number | null;
   frontageM: number | null;
+  /** At least one edge is marked as facing a public waterway (MR 55 ข้อ 42). */
+  hasWaterEdge?: boolean;
   type: BuildingType;
   withinStation500m: boolean;
   options: Options;

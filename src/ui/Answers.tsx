@@ -1,7 +1,7 @@
 // The brief's three questions, answered: how big, how tall, and what it might look like, as numbered sections
 // of the memo.
 import { useMemo } from 'react';
-import { answers, SALE_DEFAULTS, type Answers as A, type Look } from '../designs/answers';
+import { answers, SALE_DEFAULTS, type Answers as A } from '../designs/answers';
 import { rule } from '../engine/rules';
 import { app, useApp } from '../state/app';
 import { formatArea, formatM } from './format';
@@ -89,29 +89,6 @@ export function HowTall() {
           ? `The teal shape is the space the law allows, kept under ${cap} m. Using the full floor area, the building reaches ${formatM(t.heightM)}.`
           : `The teal shape is the space the law allows, up to ${formatM(t.backM)} at the back. Using the full floor area, the building reaches ${formatM(t.heightM)}${t.stepsBack ? `; above ${formatM(t.frontM)} its floors step back from the street` : ''}.`}
       </p>
-    </Section>
-  );
-}
-
-const same = (a: Look, b: Look) => a.floors === b.floors && a.heightM === b.heightM && a.floorAreaM2 === b.floorAreaM2;
-
-export function Looks() {
-  const a = useAnswers();
-  if (!a) return null;
-  const slab = a.look.find((d) => d.id === 'slab');
-  return (
-    <Section n={3} title="What it might look like">
-      <ul className="looks">
-        {a.look.map((d) => (
-          <li key={d.id} className="look">
-            <span className="look-name">{d.name}</span>
-            {d.id !== 'slab' && slab && same(d, slab)
-              ? <span className="look-fig">same as Slab here</span>
-              : <span className="look-fig">{d.floors} floors, {formatM(d.heightM)}</span>}
-            <span className="look-sub">{formatArea(d.footprintM2)} floors{d.floorAreaM2 !== a.big.floorAreaM2 ? `, ${formatArea(d.floorAreaM2)} in all` : ''}</span>
-          </li>
-        ))}
-      </ul>
     </Section>
   );
 }

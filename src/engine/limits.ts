@@ -58,6 +58,12 @@ function setbackWidth(i: EngineInput): number | null {
   return isOn(i, 'plan.roadline') && stripDepthM(i.roadWidthM, i.plannedWidthM) > 0 ? i.plannedWidthM! : i.roadWidthM;
 }
 
+/** MR 55 ข้อ 42: the distance an edge facing a public waterway keeps from the water, 0 when switched off. */
+export function waterSetbackM(i: Pick<EngineInput, 'options'>, wide: boolean): number {
+  if (i.options.disabledRules.includes('mr55.water')) return 0;
+  return wide ? param('mr55.water', 'wideSetbackM') : rule('mr55.water').value;
+}
+
 /** BMA ข้อ 50 para 2: road-edge setback from the road boundary, by right-of-way. */
 function bmaRoadSetback(i: EngineInput): Setback {
   const ws = setbackWidth(i);
@@ -219,6 +225,7 @@ function appliesTo(i: EngineInput, id: RuleId): boolean {
     case 'bma.road10pct': return w !== null && w >= param('bma.road10pct', 'minRoadM') && w <= param('bma.road10pct', 'maxRoadM');
     case 'bma.road2m': return w !== null && w > param('bma.road10pct', 'maxRoadM');
     case 'bma.openings3': return i.options.openingsOnAllSides;
+    case 'mr55.water': return i.hasWaterEdge === true;
     case 'bma.park15road6': return w === null || w < rule('bma.park15road6').value;
     case 'plan.roadstrip': case 'plan.roadline': return stripDepthM(i.roadWidthM, i.plannedWidthM) > 0;
     case 'bma.blank55': return !i.options.openingsOnAllSides;

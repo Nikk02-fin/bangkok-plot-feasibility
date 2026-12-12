@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { compute, type AppInput } from '../../src/compute';
 import { DEFAULT_OPTIONS } from '../../src/engine/assumptions';
 import { areaM2 } from '../../src/geo/project';
-import { budgetMs } from '../budget';
-import { PLOT12 } from '../geo/plots';
 
 const ORIGIN: [number, number] = [100.5724, 13.7363];
 const KX = 111320 * Math.cos((ORIGIN[1] * Math.PI) / 180);
@@ -38,7 +36,7 @@ describe('compute', () => {
     expect(r.mesh!.origin).toEqual(RECT[0]);
     expect(r.rows.length).toBeGreaterThan(10);
     expect(r.lastValid).toBe(false);
-    expect(r.designs).toEqual([]);
+    expect(r.designs.map((d) => d.id)).toEqual(['tower', 'podium-tower', 'low-rise']);
     expect(r.noBuilding).toBeNull();
   });
 
@@ -113,14 +111,5 @@ describe('compute', () => {
     expect(areaM2(r.envelope!.footprint)).toBeCloseTo(1344, 1);
   });
 
-  it(`12-vertex plot: median under ${budgetMs()} ms`, () => {
-    const input: AppInput = { ...base, ringLngLat: ll(PLOT12), frontageEdge: 0 };
-    for (let k = 0; k < 20; k++) compute(input);
-    const ms: number[] = [];
-    for (let k = 0; k < 100; k++) { const t0 = performance.now(); compute(input); ms.push(performance.now() - t0); }
-    ms.sort((x, y) => x - y);
-    process.stderr.write(`\nPERF compute(), 12-vertex plot: median ${ms[50]!.toFixed(2)} ms, p95 ${ms[95]!.toFixed(2)} ms\n`);
-    expect(compute(input).problems).toEqual([]);
-    expect(ms[50]).toBeLessThan(budgetMs());
-  });
+
 });

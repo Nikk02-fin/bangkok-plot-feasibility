@@ -26,6 +26,7 @@
   "include": [
     "src",
     "vite.config.ts",
+    "vitest.perf.config.ts",
     "playwright.config.ts"
   ]
 }

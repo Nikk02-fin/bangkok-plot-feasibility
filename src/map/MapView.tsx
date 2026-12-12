@@ -9,6 +9,7 @@ import type { MapTokens } from '../ui/tokens';
 import { BASEMAP_SOURCE, basemapStyle, dataUrl, registerPmtiles } from './basemap';
 import { attachDraw } from './draw';
 import { needsBack, PIN_BELOW_ZOOM, pinAt } from './finder';
+import { designMesh } from '../geo/mesh';
 import type { EnvelopeMesh } from './mesh-types';
 import { createThreeLayer, type ThreeLayer } from './threeLayer';
 
@@ -181,17 +182,29 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       };
       map.on('move', updateFinder);
 
+      // The picked design, drawn inside the allowed space.
+      let designShown: unknown = undefined;
+      const showDesign = () => {
+        const { result } = app.getState();
+        const { mode, designId } = ui.getState();
+        const d = mode === 'drawing' || result.lastValid ? null : result.designs.find((x) => x.id === designId) ?? result.designs[0] ?? null;
+        if (d === designShown) return;
+        designShown = d;
+        three.setDesign(d && result.origin ? [designMesh(d.floors, result.origin)] : null);
+      };
       const onResult = (s: AppState, prev: AppState) => {
-        if (s.result !== prev.result) { showEnvelope(); clearUnderPlot(); }
+        if (s.result !== prev.result) { showEnvelope(); clearUnderPlot(); showDesign(); }
         if (s.input.ringLngLat !== prev.input.ringLngLat) updateFinder();
       };
       const onUi = (s: UiState, prev: UiState) => {
-        if (s.mode !== prev.mode) { showEnvelope(); clearUnderPlot(); updateFinder(); }
+        if (s.mode !== prev.mode) { showEnvelope(); clearUnderPlot(); updateFinder(); showDesign(); }
+        if (s.designId !== prev.designId) showDesign();
         if (s.frameRequest !== prev.frameRequest) frame(1200);
         if (s.modelledHeights !== prev.modelledHeights) map.setPaintProperty('site-estimated', 'fill-extrusion-height', s.modelledHeights ? HEIGHT_MODELLED : HEIGHT_DEFAULT);
       };
       cleanups.push(app.subscribe(onResult), ui.subscribe(onUi));
       showEnvelope();
+      showDesign();
       frame(0);
       updateFinder();
 

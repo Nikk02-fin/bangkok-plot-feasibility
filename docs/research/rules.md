@@ -37,6 +37,7 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 | FAR cap for high-rise or extra-large | ≤ 10 : 1 | Never binds in ย.10 (8, or 9.6 with full bonus) | MR 33 ข้อ 5 | High |
 | Fire lane | 6 m carriageway, uncovered, all round the building | High-rise or extra-large. May sit inside the setback | MR 33 ข้อ 3 | High |
 | Road or frontage rule for a large building (over 2,000 m²) | **None of its own** | Every use of the term in the ordinance was read (definition, materials, setback under ข้อ 50, water, fire, parking, permit changes): none carries a road width or frontage test. The first road test is the 10 m rule above | BMA (full-text search for the term and all road wording); MR 55 (same) | Medium |
+| Clear strip to a high-rise | The road frontage of at least 12 m continues at least 12 m wide all the way to the building, kept clear for fire trucks | High-rise and extra-large. The tool proves it for convex plots only; for any other shape it is shown as "to confirm" | MR 33 ข้อ 2 para 3 | High |
 
 ## 3. Setbacks, per edge
 
@@ -49,6 +50,7 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 | Neighbour edge, high-rise or extra-large | ≥ 6 m | Above and below ground | MR 33 ข้อ 4 | High |
 | Neighbour edge, other buildings, wall with openings or balcony | ≥ 3 m on every wall with openings once the building is over 9 m; ≥ 2 m for a building up to 9 m | Whole building: MR 55 ข้อ 50 (2) is stricter than BMA ข้อ 54's per-storey band (2 m on floor 2 and below), and both apply, the stricter binding (C3; `followup-recheck.md` parts 2 R4 and 4) | BMA ข้อ 54; MR 55 ข้อ 50 | High |
 | Neighbour edge, other buildings, blank wall | Open space all round ≥ 1 m (height ≤ 15 m) or ≥ 2 m (over 15 m) | MR 55 allows 0.5 m: conflict C2 | BMA ข้อ 55 | High |
+| Edge facing a waterway | ≥ 3 m from the water's edge when it is under 10 m wide; ≥ 6 m when 10 m or wider (12 m for lakes and the sea, not modelled) | Edges the user marks; the stricter of this and the edge's own setback. Planting strips on listed ล.2 roads (Plan ข้อ 40 (1)) are not modelled: known limits | MR 55 ข้อ 42 | High |
 | Planned road strip | No building inside the planned right-of-way; strip depth = (planned − existing width) ÷ 2, half each side of the existing centre line (stricter reading: the plan does not say how the line is set out) | Plot on a planned road wider than today's road (in ย.10-4: ข 38 Soi 39, ข 41 Soi 49/11, 49, 49/4, both 16 m) | Plan ข้อ 45 | Medium |
 | Road edge on a widened road | The road setback counts from the planned right-of-way line; road-width tests (10 m, 18 m, office 12 m) still use the existing width; the sky plane is measured to the far existing line | Planned roads of type ก and ข that widen an existing road | Plan ข้อ 36 last paragraph | High |
 | Front open space | 12 m wide, for buildings over 3 storeys that do not stand on a public way | "On a public way" = road-side face longer than 1/8 of the building perimeter and within 20 m of the way | BMA ข้อ 52 (6), ข้อ 53 | Medium |
@@ -62,6 +64,7 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 | Very wide road | Use the widest road | Within 100 m of a road ≥ 80 m, with access ≥ 12 m to it | BMA ข้อ 49 para 2 | High |
 | Two roads or a corner | The wider road sets the plane, within 60 m limits | Clause found in MR 55 only: see U10 | MR 55 ข้อ 45, ข้อ 46 | Medium |
 | Rooftop structures | Not counted in height | Added 2020 | MR 55 ข้อ 44 para 3 | Medium |
+| Rooftop structures | Counted in the height for the sky plane: height runs to the highest part of the building. The 23 m high-rise test is measured to the roof-deck floor | Stair, lift, pump and tank rooms. Stricter reading under C3: MR 55 ข้อ 44 para 3 (added by MR 68) excludes some rooftop structures, the Bangkok ordinance does not; DPT's 2559 webboard reply counts them for the sky plane (`followup-recheck.md` part 4) | BMA ข้อ 5 (7) | Medium |
 
 ## 5. Open space
 

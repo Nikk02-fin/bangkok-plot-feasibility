@@ -10,6 +10,11 @@ export const HIGH_RISE_M = rule('bma.highrise').value;
 export const EXTRA_LARGE_M2 = rule('bma.xl').value;
 /** Floor areas are whole square metres, so "under 10,000 m2" is 9,999. */
 export const UNDER_EXTRA_LARGE_M2 = EXTRA_LARGE_M2 - 1;
+/** Height allowed for rooftop structures (stair, lift, pump and tank rooms) above the roof deck. Our assumption,
+ *  editable, shown on screen; they count under the sky plane (BMA ข้อ 5 (7), recheck R3). */
+export const ROOFTOP_M = 3.0;
+/** Smallest rooftop core that has to fit under the sky plane on the top floor's plate. */
+export const ROOF_CORE_M2 = 20;
 /** Road widths outside (0, MAX_ROAD_M] are treated as input errors. */
 export const MAX_ROAD_M = 120;
 

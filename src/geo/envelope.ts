@@ -5,7 +5,11 @@ import type { ClassLimits, SizeClass } from '../engine/types';
 import { insetPerEdge } from './inset';
 import type { MultiPoly, Pt, Ring } from './project';
 
-export interface PlotGeom { ring: Ring; frontageEdge: number; roadWidthM: number }
+export interface PlotGeom {
+  ring: Ring; frontageEdge: number; roadWidthM: number;
+  /** Per edge of `ring`, a minimum distance that overrides a smaller class setback (a waterway, MR 55 ข้อ 42). */
+  edgeMinM?: number[];
+}
 
 export interface Envelope {
   sizeClass: SizeClass;
@@ -55,6 +59,6 @@ export function envelopeFromDistances(plot: PlotGeom, distM: number[], sizeClass
 
 /** plot.ring must be normalised; frontageEdge indexes that ring. */
 export function buildEnvelope(plot: PlotGeom, limits: ClassLimits): Envelope {
-  const distM = plot.ring.map((_, i) => (i === plot.frontageEdge ? limits.setbackRoadM : limits.setbackNeighbourM));
+  const distM = plot.ring.map((_, i) => Math.max(i === plot.frontageEdge ? limits.setbackRoadM : limits.setbackNeighbourM, plot.edgeMinM?.[i] ?? 0));
   return envelopeFromDistances(plot, distM, limits.sizeClass, limits.heightCapM);
 }

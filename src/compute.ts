@@ -1,8 +1,9 @@
 // compute(input): the only entry the UI calls. Pure: no DOM, no state, never throws, never returns NaN.
 // Outline (lng/lat) -> local metres -> normalised ring -> engine limits -> envelope for the chosen class -> mesh.
 // Designs arrive in M5 (designs: [], noBuilding: null until then).
-import type { Design, NoBuilding } from './designs/types';
-import { autoClass, classLimits, inputProblems, ruleRows, stripDepthM, validRoad } from './engine/limits';
+import { generateDesigns } from './designs/generate';
+import type { AlsoConsidered, Design, NoBuilding } from './designs/types';
+import { autoClass, classLimits, inputProblems, ruleRows, stripDepthM, validRoad, waterSetbackM } from './engine/limits';
 import type { BuildingType, ClassLimits, EngineInput, InputProblem, Options, RuleRow, SizeClass } from './engine/types';
 import { buildEnvelope, type Envelope, type PlotGeom } from './geo/envelope';
 import { envelopeMesh, type EnvelopeMesh } from './geo/mesh';
@@ -19,8 +20,12 @@ export interface AppInput {
   withinStation500m: boolean;
   options: Options;
   chosenClass: 'auto' | SizeClass;
+  /** Edges (in ringLngLat's order) marked as facing a public waterway: wide is 10 m or wider (MR 55 ข้อ 42). */
+  waterEdges?: { edge: number; wide: boolean }[];
   /** Planned right-of-way of the frontage road (Plan ข้อ 44), metres; absent or null when there is none. */
   plannedWidthM?: number | null;
+  /** Rooftop structures above the roof deck, metres (assumption; default ROOFTOP_M). */
+  rooftopM?: number;
   /** Sale assumptions (not law): sellable share of gross floor area and average unit size, each optional;
    *  absent means the stated default (src/designs/answers.ts SALE_DEFAULTS). */
   sale?: { efficiencyPct?: number; avgUnitM2?: number };
@@ -44,6 +49,8 @@ export interface Result {
   rows: RuleRow[];
   envelope: Envelope | null;
   designs: Design[];
+  /** Options the generator tried that lost, each with the reason. */
+  alsoConsidered: AlsoConsidered[];
   noBuilding: NoBuilding | null;
   /** True when the envelope on screen is carried over from the last valid outline (set by the store, never here). */
   lastValid: boolean;
@@ -91,12 +98,15 @@ export function compute(input: AppInput): Result {
     frontageM = Math.hypot(b[0] - a[0], b[1] - a[1]);
   }
 
+  // Water edges, mapped onto the normalised ring like the frontage; the road edge is never one.
+  const water = ring ? (input.waterEdges ?? []).map((w) => ({ edge: mapFrontage(local, w.edge, ring), wide: w.wide })).filter((w) => w.edge !== null && w.edge !== frontageEdge) : [];
+  const edgeMinM = ring && water.length ? ring.map((_, k) => Math.max(0, ...water.filter((w) => w.edge === k).map((w) => waterSetbackM(input, w.wide)))) : undefined;
   const plannedWidthM = input.plannedWidthM ?? null;
   const strip = input.options.disabledRules.includes('plan.roadstrip') ? 0 : stripDepthM(input.roadWidthM, plannedWidthM);
   const stripAreaM2 = ring && frontageEdge !== null && strip > 0 ? roundArea(areaWithin(ring, frontageEdge, strip)) : 0;
   const ratioPlotAreaM2 = input.options.stripInPlotArea ? plotAreaM2 : roundArea(plotAreaM2 - stripAreaM2);
   const engine: EngineInput = {
-    plotAreaM2: ratioPlotAreaM2, roadWidthM: input.roadWidthM, plannedWidthM, frontageM,
+    plotAreaM2: ratioPlotAreaM2, roadWidthM: input.roadWidthM, plannedWidthM, frontageM, hasWaterEdge: water.length > 0,
     type: input.type, withinStation500m: input.withinStation500m, options: input.options,
   };
   const limits = classLimits(engine);
@@ -108,12 +118,18 @@ export function compute(input: AppInput): Result {
   const chosen = input.chosenClass === 'auto' ? autoClass(limits) : input.chosenClass === 'low' ? limits[0] : limits[1];
   const ready = ring !== null && frontageEdge !== null && validRoad(input.roadWidthM) && chosen.allowed;
   const plot: PlotGeom | null = ring && frontageEdge !== null && validRoad(input.roadWidthM)
-    ? { ring, frontageEdge, roadWidthM: input.roadWidthM } : null;
+    ? { ring, frontageEdge, roadWidthM: input.roadWidthM, ...(edgeMinM ? { edgeMinM } : {}) } : null;
   const envelope = ready && plot ? buildEnvelope(plot, chosen) : null;
   const mesh = envelope ? envelopeMesh(envelope, origin) : null;
+  // Both classes' allowed spaces for the designs (the chosen one is reused).
+  const envOf = (c: ClassLimits) => (plot && c.allowed ? (c === chosen && envelope ? envelope : buildEnvelope(plot, c)) : null);
+  const set = plot && ready
+    ? generateDesigns({ input, plot, ratioPlotAreaM2, limits, envelopes: [envOf(limits[0]), envOf(limits[1])], engine, rows })
+    : { designs: [], alsoConsidered: [], noBuilding: null };
 
   return {
-    problems, plotAreaM2, ratioPlotAreaM2, stripAreaM2, plannedWidthM, zone, limits, rows, envelope, designs: [], noBuilding: null, lastValid: false,
+    problems, plotAreaM2, ratioPlotAreaM2, stripAreaM2, plannedWidthM, zone, limits, rows, envelope,
+    designs: set.designs, alsoConsidered: set.alsoConsidered, noBuilding: set.noBuilding, lastValid: false,
     chosen, frontageM, plot, origin: ring ? origin : null, mesh,
   };
 }

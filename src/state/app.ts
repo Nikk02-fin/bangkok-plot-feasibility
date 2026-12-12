@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import type { AppInput } from '../compute';
 import { DEFAULT_OPTIONS } from '../engine/assumptions';
+import type { DesignId } from '../designs/types';
 import { PRESETS, type Preset } from '../site/presets';
 import { createAppStore, type AppState } from './store';
 import { encodeHash, readLink } from './url';
@@ -39,10 +40,12 @@ export interface UiState {
   linkNote: boolean;
   /** The plot is off screen or the map is zoomed out past 15: offer "Back to my plot". */
   needBack: boolean;
+  /** The design drawn in 3D and detailed in the memo; null: the first that fits. */
+  designId: DesignId | null;
 }
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
-  modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false,
+  modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false, designId: null,
 
 }));
 

@@ -36,6 +36,7 @@ export default defineConfig({
   plugins: [react(), csp()],
   test: {
     include: ['tests/**/*.test.ts'],
+    exclude: ['tests/**/*perf.test.ts', 'node_modules/**'],
     environment: 'node',
   },
 });

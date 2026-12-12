@@ -43,15 +43,6 @@ describe('answers', () => {
     expect(b.units).toBeNull();
     expect(b.parkingSpaces).toBe(320);
   });
-  it('what it looks like: three options, low-rise stays under 23 m and 9,999 m2, the tower goes higher than the slab', () => {
-    const look = of(base).look;
-    expect(look.map((d) => d.id)).toEqual(['tower', 'slab', 'low-rise']);
-    const [tower, slab, low] = look;
-    expect(low!.heightM).toBeLessThan(23);
-    expect(low!.floorAreaM2).toBeLessThanOrEqual(9999);
-    expect(tower!.floors).toBeGreaterThan(slab!.floors);
-    expect(tower!.footprintM2).toBeLessThanOrEqual(Math.ceil(2400 * 0.35));
-  });
   it('no envelope, no answers', () => {
     const i = { ...base, roadWidthM: null };
     expect(answers(compute(i), i)).toBeNull();

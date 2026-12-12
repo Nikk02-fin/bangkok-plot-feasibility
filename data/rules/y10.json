@@ -112,6 +112,17 @@
       "confidence": "high"
     },
     {
+      "id": "mr33.strip12",
+      "label": "Clear strip from the road to a high-rise",
+      "value": 12,
+      "unit": "m",
+      "display": "Plot at least 12 m wide from the road frontage all the way to the building, kept clear for fire trucks",
+      "condition": "High-rise and extra-large. Proved here for convex plots with a frontage of 12 m or more; any other shape is to confirm",
+      "clause": "MR 33 ข้อ 2 para 3",
+      "source": "mr33 p. 2",
+      "confidence": "high"
+    },
+    {
       "id": "mr33.setback6",
       "label": "High-rise setback",
       "value": 6,
@@ -201,6 +212,21 @@
       "confidence": "high"
     },
     {
+      "id": "mr55.water",
+      "label": "Setback from a waterway",
+      "value": 3,
+      "unit": "m",
+      "params": {
+        "wideM": 10,
+        "wideSetbackM": 6
+      },
+      "display": "≥ 3 m from water under 10 m wide; ≥ 6 m from water 10 m or wider",
+      "condition": "Edges marked as facing a public canal, river or ditch; the stricter of this and the edge's own setback",
+      "clause": "MR 55 ข้อ 42",
+      "source": "mr55 p. 9",
+      "confidence": "high"
+    },
+    {
       "id": "bma.skyplane",
       "label": "Sky plane",
       "value": 2,
@@ -210,6 +236,17 @@
       "clause": "BMA ข้อ 49 para 1",
       "source": "bma p. 14",
       "confidence": "high"
+    },
+    {
+      "id": "bma.rooftop",
+      "label": "Rooftop structures in the height",
+      "value": 0,
+      "unit": "m",
+      "display": "Height runs to the highest part: rooftop rooms stay under the sky plane",
+      "condition": "Stair, lift, pump and tank rooms on the roof. The 23 m high-rise test is measured to the roof-deck floor",
+      "clause": "BMA ข้อ 5 (7)",
+      "source": "bma p. 1",
+      "confidence": "medium"
     },
     {
       "id": "bma.open30",

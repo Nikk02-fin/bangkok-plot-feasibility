@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "lint": "oxlint --deny-warnings",
-    "test": "vitest run",
+    "test": "vitest run && vitest run -c vitest.perf.config.ts",
     "e2e": "playwright test tests/e2e",
     "perf": "playwright test tests/perf",
     "audit": "npm audit --audit-level=moderate",

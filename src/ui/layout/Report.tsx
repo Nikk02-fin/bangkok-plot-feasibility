@@ -3,7 +3,8 @@
 import { MapView } from '../../map/MapView';
 import { PRESETS } from '../../site/presets';
 import { useApp, useUi } from '../../state/app';
-import { HowBig, HowTall, Looks } from '../Answers';
+import { HowBig, HowTall } from '../Answers';
+import { Designs } from '../Designs';
 import { BackToPlot } from '../BackToPlot';
 import { HeightsLegend } from '../HeightsLegend';
 import { RoadInput } from '../Inputs';
@@ -40,7 +41,7 @@ function Memo() {
           <>
             <HowBig />
             <HowTall />
-            <Looks />
+            <Designs />
           </>
         )}
       </div>

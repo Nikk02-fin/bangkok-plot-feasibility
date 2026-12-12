@@ -116,3 +116,43 @@ export function envelopeMesh(env: Envelope, origin: [number, number]): EnvelopeM
   }
   return { positions: new Float32Array(pos), indices: new Uint32Array(idx), origin };
 }
+
+/** Gap under each floor's top, so stacked floors read as floors. */
+const SLAB_GAP_M = 0.2;
+
+/**
+ * One mesh for a design's floors above ground: per floor a closed prism over its plate, from its bottom to just
+ * under its top. Basements (level below 1) are not drawn. Metres from origin, like envelopeMesh.
+ */
+export function designMesh(floors: { level: number; bottomM: number; topM: number; plate: Ring[][] }[], origin: [number, number]): EnvelopeMesh {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  for (const f of floors) {
+    if (f.level < 1) continue;
+    const z0 = f.bottomM, z1 = Math.max(z0, f.topM - SLAB_GAP_M);
+    for (const poly of f.plate) {
+      const flat: number[] = [];
+      const holes: number[] = [];
+      const pts: Pt[] = [];
+      poly.forEach((ring, k) => { if (k > 0) holes.push(pts.length); for (const p of ring) { flat.push(p[0], p[1]); pts.push(p); } });
+      const base = pos.length / 3;
+      for (const [x, y] of pts) pos.push(x, y, z0);
+      for (const [x, y] of pts) pos.push(x, y, z1);
+      const n = pts.length;
+      const tri = earcut(flat, holes, 2);
+      for (let t = 0; t < tri.length; t += 3) {
+        const a = tri[t]!, b = tri[t + 1]!, c = tri[t + 2]!;
+        idx.push(base + a, base + c, base + b, base + n + a, base + n + b, base + n + c);
+      }
+      let start = 0;
+      poly.forEach((ring) => {
+        for (let k = 0; k < ring.length; k++) {
+          const p = base + start + k, q = base + start + ((k + 1) % ring.length);
+          idx.push(p, q, q + n, p, q + n, p + n);
+        }
+        start += ring.length;
+      });
+    }
+  }
+  return { positions: new Float32Array(pos), indices: new Uint32Array(idx), origin };
+}
