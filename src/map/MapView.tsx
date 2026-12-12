@@ -1,90 +1,104 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import * as maplibregl from 'maplibre-gl';
-import type { Feature, FeatureCollection } from 'geojson';
+import type { Feature, FeatureCollection, Polygon } from 'geojson';
 import { useEffect, useRef } from 'react';
+import { BLOCK_RING } from '../site/zone';
+import { app, ui, type UiState } from '../state/app';
+import type { AppState } from '../state/store';
 import type { MapTokens } from '../ui/tokens';
 import { BASEMAP_SOURCE, basemapStyle, dataUrl, registerPmtiles } from './basemap';
+import { attachDraw } from './draw';
 import type { EnvelopeMesh } from './mesh-types';
 import { createThreeLayer, type ThreeLayer } from './threeLayer';
 
 const SITE_SOURCE = 'site';
-const PLOT_SOURCE = 'plot';
+const BLOCK_SOURCE = 'zone-block';
 
 export interface MapHandle { map: maplibregl.Map; three: ThreeLayer }
 
 declare global {
   interface Window {
-    __feasibility?: MapHandle & { ready: boolean };
-    /** Perf and e2e hook: the M2 wedge for a road width. */
+    /** Test and perf hooks: the map, the 3D layer, the app store, and lng/lat to page pixels. */
+    __feasibility?: MapHandle & {
+      ready: boolean;
+      app: { getState(): AppState };
+      screen(p: [number, number]): [number, number];
+    };
+    /** Perf hook: the M2 wedge for a road width. */
     __wedge?: (roadWidthM: number) => EnvelopeMesh;
-    /** The opening camera, for screenshots. */
-    __camera?: Camera;
   }
 }
 
-export interface Camera { center: [number, number]; zoom: number; pitch: number; bearing: number }
-
-interface Props {
-  tokens: MapTokens;
-  envelope: EnvelopeMesh | null;
-  /** Plot outline, lng/lat, open ring. Existing buildings that touch it are cleared from the context. */
-  plot: [number, number][];
-  camera: Camera;
-  onSiteError(): void;
-}
-
-type Ring = [number, number][];
-function bbox(r: Ring) {
+type LngLat = [number, number];
+type Box = readonly [number, number, number, number];
+function bbox(r: LngLat[]): Box {
   let a = Infinity; let b = Infinity; let c = -Infinity; let d = -Infinity;
   for (const [x, y] of r) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
-  return [a, b, c, d] as const;
+  return [a, b, c, d];
 }
-function overlaps(f: Feature, box: readonly [number, number, number, number]) {
-  if (f.geometry.type !== 'Polygon') return false;
-  const [a, b, c, d] = bbox(f.geometry.coordinates[0] as Ring);
-  return a < box[2] && c > box[0] && b < box[3] && d > box[1];
+function inside([x, y]: LngLat, poly: LngLat[]): boolean {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]!; const [xj, yj] = poly[j]!;
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
 }
 
-export function MapView({ tokens, envelope, plot, camera, onSiteError }: Props) {
+/** Existing buildings the plot would replace: any corner inside the plot, or the plot's first corner inside them. */
+export function clearedBuildings(buildings: { i: number; ring: LngLat[]; box: Box }[], plot: LngLat[]): number[] {
+  if (plot.length < 3) return [];
+  const pb = bbox(plot);
+  const out: number[] = [];
+  for (const b of buildings) {
+    if (b.box[0] > pb[2] || b.box[2] < pb[0] || b.box[1] > pb[3] || b.box[3] < pb[1]) continue;
+    if (b.ring.some((p) => inside(p, plot)) || inside(plot[0]!, b.ring)) out.push(b.i);
+  }
+  return out;
+}
+
+const HEIGHT_DEFAULT: maplibregl.ExpressionSpecification = ['get', 'height_m'];
+const HEIGHT_MODELLED: maplibregl.ExpressionSpecification = ['coalesce', ['get', 'height_model'], ['get', 'height_m']];
+
+export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteError(): void }) {
   const el = useRef<HTMLDivElement>(null);
-  const handle = useRef<MapHandle | null>(null);
-  const envRef = useRef(envelope);
   const errRef = useRef(onSiteError);
-  useEffect(() => { envRef.current = envelope; errRef.current = onSiteError; });
+  useEffect(() => { errRef.current = onSiteError; });
 
   useEffect(() => {
     if (!el.current) return;
     registerPmtiles();
     const t = tokens;
     const map = new maplibregl.Map({
-      container: el.current, style: basemapStyle(t), ...camera,
+      container: el.current, style: basemapStyle(t), center: [100.5724, 13.7363], zoom: 16.5, pitch: 60, bearing: -28,
       maxPitch: 75, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     const three = createThreeLayer('envelope', {
       envelope: t.envelope, envelopeOpacity: t.envelopeOpacity, envelopeEdge: t.envelopeEdge, design: t.measured,
       lightAzimuth: t.light.azimuth, lightPolar: t.light.polar,
     });
-    handle.current = { map, three };
     let failed = false;
     const fail = () => { if (!failed) { failed = true; errRef.current(); } };
+    const cleanups: (() => void)[] = [];
 
     map.on('error', (e) => {
       const src = (e as unknown as { sourceId?: string }).sourceId;
       if (src === BASEMAP_SOURCE || src === SITE_SOURCE) fail();
     });
+
     map.on('load', () => {
       const firstLabel = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-      const ring = [...plot, plot[0]!];
-      map.addSource(PLOT_SOURCE, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } } });
-      map.addLayer({ id: 'plot-fill', type: 'fill', source: PLOT_SOURCE, paint: { 'fill-color': t.plotLine, 'fill-opacity': t.plotFillOpacity } }, firstLabel);
-      map.addLayer({ id: 'plot-line', type: 'line', source: PLOT_SOURCE, paint: { 'line-color': t.plotLine, 'line-width': 2 } }, firstLabel);
-      map.addSource(SITE_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: '© OpenStreetMap contributors' });
+      // The traced block, so a user can see where the rules apply.
+      map.addSource(BLOCK_SOURCE, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [...BLOCK_RING, BLOCK_RING[0]!] } } });
+      map.addLayer({ id: 'zone-block', type: 'line', source: BLOCK_SOURCE, paint: { 'line-color': t.plotLine, 'line-width': 1.5, 'line-opacity': 0.55, 'line-dasharray': [3, 2] } }, firstLabel);
+
+      map.addSource(SITE_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: '© OpenStreetMap contributors · heights: OSM, 3D-GloBFP (CC BY 4.0)' });
       const building = ['==', ['get', 'kind'], 'building'];
       map.addLayer({
         id: 'site-estimated', type: 'fill-extrusion', source: SITE_SOURCE,
         filter: ['all', building, ['==', ['get', 'height_source'], 'estimate']] as never,
-        paint: { 'fill-extrusion-color': t.estimated, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': t.estimatedOpacity, 'fill-extrusion-vertical-gradient': true },
+        paint: { 'fill-extrusion-color': t.estimated, 'fill-extrusion-height': HEIGHT_DEFAULT, 'fill-extrusion-opacity': t.estimatedOpacity, 'fill-extrusion-vertical-gradient': true },
       }, firstLabel);
       map.addLayer({
         id: 'site-measured', type: 'fill-extrusion', source: SITE_SOURCE,
@@ -92,23 +106,71 @@ export function MapView({ tokens, envelope, plot, camera, onSiteError }: Props) 
         paint: { 'fill-extrusion-color': t.measured, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': t.measuredOpacity, 'fill-extrusion-vertical-gradient': true },
       }, firstLabel);
       map.addLayer(three); // the subject draws over the labels; context massing stays under them
-      three.setEnvelope(envRef.current);
-      const box = bbox(plot);
+      cleanups.push(attachDraw(map, t, firstLabel));
+
+      // Envelope: a new mesh per result. Hidden while a new outline is being drawn.
+      let shown: EnvelopeMesh | null | undefined;
+      const showEnvelope = () => {
+        const mesh = ui.getState().mode === 'drawing' ? null : app.getState().result.mesh;
+        if (mesh !== shown) { shown = mesh; three.setEnvelope(mesh); }
+      };
+
+      // Context buildings under the plot are cleared: the plot is redeveloped.
+      let buildings: { i: number; ring: LngLat[]; box: Box }[] = [];
+      let cleared = '';
+      const clearUnderPlot = () => {
+        const ids = ui.getState().mode === 'drawing' ? [] : clearedBuildings(buildings, app.getState().input.ringLngLat);
+        const key = ids.join(',');
+        if (key === cleared) return;
+        cleared = key;
+        const keep = ['!', ['in', ['get', 'i'], ['literal', ids]]];
+        map.setFilter('site-estimated', ['all', building, ['==', ['get', 'height_source'], 'estimate'], keep] as never);
+        map.setFilter('site-measured', ['all', building, ['!=', ['get', 'height_source'], 'estimate'], keep] as never);
+      };
+      const frame = (duration: number) => {
+        const ring = app.getState().input.ringLngLat;
+        if (ring.length < 2) return;
+        const [a, b, c, d] = bbox(ring);
+        // The plot sits low in the view, leaving headroom for the allowed space above it (it can reach 100 m+).
+        const { clientWidth: w, clientHeight: h } = map.getContainer();
+        map.fitBounds([[a, b], [c, d]], { padding: { top: Math.round(h * 0.5), bottom: Math.round(h * 0.14), left: Math.round(w * 0.3), right: Math.round(w * 0.18) }, pitch: 60, bearing: map.getBearing(), maxZoom: 17.6, duration });
+      };
+      const onResult = (s: AppState, prev: AppState) => {
+        if (s.result !== prev.result) { showEnvelope(); clearUnderPlot(); }
+      };
+      const onUi = (s: UiState, prev: UiState) => {
+        if (s.mode !== prev.mode) { showEnvelope(); clearUnderPlot(); }
+        if (s.frameRequest !== prev.frameRequest) frame(800);
+        if (s.modelledHeights !== prev.modelledHeights) map.setPaintProperty('site-estimated', 'fill-extrusion-height', s.modelledHeights ? HEIGHT_MODELLED : HEIGHT_DEFAULT);
+      };
+      cleanups.push(app.subscribe(onResult), ui.subscribe(onUi));
+      showEnvelope();
+      frame(0);
+
       fetch(dataUrl('site.geojson'))
         .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<FeatureCollection>; })
         .then((g) => {
-          g.features = g.features.filter((f: Feature) => !(f.properties?.kind === 'building' && overlaps(f, box)));
+          g.features.forEach((f: Feature, i) => { f.properties = { ...f.properties, i }; });
+          buildings = g.features.filter((f) => f.properties?.kind === 'building' && f.geometry.type === 'Polygon').map((f) => {
+            const ring = (f.geometry as Polygon).coordinates[0] as LngLat[];
+            return { i: f.properties!.i as number, ring, box: bbox(ring) };
+          });
+          cleared = 'reset';
+          clearUnderPlot();
           (map.getSource(SITE_SOURCE) as maplibregl.GeoJSONSource).setData(g);
         })
         .catch(fail);
-      window.__feasibility = { map, three, ready: true };
+
+      window.__feasibility = {
+        map, three, ready: true, app: { getState: app.getState },
+        screen: (p) => { const q = map.project(p); const r = map.getCanvas().getBoundingClientRect(); return [r.left + q.x, r.top + q.y]; },
+      };
     });
-    return () => { map.remove(); handle.current = null; };
-    // The map is built once; later inputs reach it through the effects below.
+    return () => { cleanups.forEach((c) => c()); map.remove(); };
+    // The map is built once; later state reaches it through the store subscriptions above.
     // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);
 
-  useEffect(() => { handle.current?.three.setEnvelope(envelope); }, [envelope]);
-
   return <div ref={el} className="map" data-testid="map" />;
 }
+

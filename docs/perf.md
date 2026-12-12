@@ -79,3 +79,28 @@ Same test and plot as above (`tests/geo/perf.test.ts`), now on `clipper2-ts` 3.0
 | Large plot (same shape x 4, about 43,000 m², edges over 95 m, 164 plates) | 1.92 ms | 2.32 ms | 2.81 ms |
 
 Result: **passes**, 0.69 ms against the 8 ms budget (before: 118 ms on polyclip-ts). The large plot is reported, not gated: segments over 95 m make Clipper2 use exact BigInt products, and it still runs in under 3 ms. The 2,000-plot property test went from 54.5 s to 1.5 s.
+
+## M4: compute() and live drawing, 2026-12-12
+
+Apple M5, local production build (`vite preview`), Chromium from Playwright 1.66. The repo is private and Pages is down (see `docs/decisions.md`), so every number here is from the local build.
+
+**compute()**, `tests/compute/compute.test.ts`, Node 26.14.0, the 12-vertex plot on a 16 m road: zone check, normalise, frontage mapping, both class limits, rule rows, the chosen envelope and its mesh. 100 runs after 20 warm-up runs.
+
+| Run | Median | p95 |
+|---|---|---|
+| This file alone | 0.63 ms | 1.03 ms |
+| Inside the full suite (files run in parallel, CPU shared) | 1.49 ms | 7.21 ms |
+
+Budget 8 ms locally, 32 ms in CI (`tests/budget.ts`).
+
+**M4 Check**, `tests/e2e/draw.spec.ts`, 1440 x 900, the "Car park off Thong Lo" example:
+
+| Measure | Headed (real GPU, 120 Hz display) | Headless (software WebGL) |
+|---|---|---|
+| Road set to 16 m: click to new envelope in the 3D layer | 6.6 ms, 5.9 ms | 43.0 to 48.0 ms |
+| 2 s corner drag: frames drawn | 242, 246 (121, 123 fps) | 26 to 31 (13 to 16 fps) |
+| Frames in which the outline changed | 219, 178 | 11 to 14 |
+| Envelope updates in those 2 s | 219, 178 (one per changed frame) | 11 to 14 (one per changed frame) |
+| Navigation entries after the drag | 1 | 1 |
+
+Result: **passes**. Every frame in which the outline changed brought a new envelope, with no reload, on the GPU and in software. Headless frame rate is the software renderer drawing 4,838 extruded buildings, not compute(); CI (SwiftShader) is the same, so its drag assertion is one update per changed frame, not a frame rate.

@@ -7,8 +7,8 @@ import type { EnvelopeMesh } from './mesh-types';
 export type ThreeLayer = maplibregl.CustomLayerInterface & {
   setEnvelope(m: EnvelopeMesh | null): void;
   setDesign(floors: EnvelopeMesh[] | null): void;
-  /** For tests: triangles in the envelope and frames drawn so far. */
-  stats(): { envelopeTriangles: number; frames: number };
+  /** For tests: triangles in the envelope, frames drawn, envelope updates and when the last one arrived. */
+  stats(): { envelopeTriangles: number; frames: number; envelopeSets: number; lastEnvelopeAt: number };
 };
 
 
@@ -57,6 +57,8 @@ export function createThreeLayer(id: string, c: ThreeColours): ThreeLayer {
   let designGroup: THREE.Group | null = null;
   let origin: [number, number] | null = null;
   let frames = 0;
+  let envelopeSets = 0;
+  let lastEnvelopeAt = 0;
 
   const model = new THREE.Matrix4();
   function updateModel(o: [number, number]) {
@@ -88,10 +90,12 @@ export function createThreeLayer(id: string, c: ThreeColours): ThreeLayer {
       frames++;
     },
     stats() {
-      return { envelopeTriangles: envelope ? (envelope.geometry.getIndex()?.count ?? 0) / 3 : 0, frames };
+      return { envelopeTriangles: envelope ? (envelope.geometry.getIndex()?.count ?? 0) / 3 : 0, frames, envelopeSets, lastEnvelopeAt };
     },
     setEnvelope(m) {
-      if (!m) {
+      envelopeSets++;
+      lastEnvelopeAt = performance.now();
+      if (!m || m.indices.length === 0) {
         if (envelope) { group.remove(envelope); envelope.geometry.dispose(); envelope = null; }
         if (edges) { group.remove(edges); edges.geometry.dispose(); edges = null; }
       } else {

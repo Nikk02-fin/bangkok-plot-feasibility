@@ -1,6 +1,9 @@
 // Content Security Policy: a meta tag in the built page, no inline scripts, and the full map (MapLibre's
 // worker, the PMTiles basemap, glyphs, sprites, the three.js layer, site data) loads with zero violations.
 import { expect, test } from '@playwright/test';
+import { LIVE_DOWN_MESSAGE, liveDown } from './live';
+
+test.skip(liveDown(), LIVE_DOWN_MESSAGE);
 
 test('built page carries the CSP meta tag and no inline script', async ({ request }) => {
   const html = await (await request.get('./')).text();

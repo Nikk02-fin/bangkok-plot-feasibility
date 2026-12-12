@@ -1,7 +1,10 @@
 // M2 perf spike: 10 s scripted orbit, then 5 s of setEnvelope every frame with a changed mesh.
 // Headed Chromium at 1440 x 900 so the real GPU is used. PERF_DPR=2 for Retina. Writes test-results/perf-orbit-dpr<N>.json.
 import { expect, test } from '@playwright/test';
+import { LIVE_DOWN_MESSAGE, liveDown } from '../e2e/live';
 import { mkdirSync, writeFileSync } from 'node:fs';
+
+test.skip(liveDown(), LIVE_DOWN_MESSAGE);
 
 const DPR = Number(process.env.PERF_DPR ?? 1);
 test.use({ headless: false, viewport: { width: 1440, height: 900 }, deviceScaleFactor: DPR });

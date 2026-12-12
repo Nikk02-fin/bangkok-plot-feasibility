@@ -10,6 +10,7 @@ const serve = `npx vite preview --port ${PORT} --strictPort --bypass-lock`;
 export default defineConfig({
   testDir: 'tests',
   testMatch: ['e2e/**/*.spec.ts', 'perf/**/*.spec.ts'],
+  globalSetup: './tests/e2e/global-setup.ts',
   forbidOnly: CI,
   retries: CI ? 1 : 0,
   reporter: CI ? [['list'], ['html', { open: 'never' }]] : [['list']],

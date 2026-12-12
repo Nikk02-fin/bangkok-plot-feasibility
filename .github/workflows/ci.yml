@@ -1,5 +1,7 @@
 # Quality gates, then deploy to GitHub Pages. Every gate blocks the deploy.
 # Actions are pinned by commit SHA (tag in the comment). Each job gets only the permissions it needs.
+# While the repo is private (Sat 12 Dec ~19:20 to Sun 13 Dec ~23:30 IST, docs/decisions.md) the free plan serves
+# no Pages site, so the Pages upload and the deploy skip; every gate still runs and must pass.
 name: ci
 
 on:
@@ -56,7 +58,7 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
@@ -88,7 +90,7 @@ jobs:
         run: npm ci --ignore-scripts && npm audit signatures
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private
     needs: [build, security]
     runs-on: ubuntu-24.04
     timeout-minutes: 10

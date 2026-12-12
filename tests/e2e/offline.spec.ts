@@ -1,5 +1,8 @@
 // Review Focus 5: basemap and site file fail to load; the allowed space still renders, with a banner.
 import { expect, test } from '@playwright/test';
+import { LIVE_DOWN_MESSAGE, liveDown } from './live';
+
+test.skip(liveDown(), LIVE_DOWN_MESSAGE);
 
 test('site context blocked: wedge renders on plain ground with a banner', async ({ page }) => {
   await page.route('**/basemap.pmtiles', (r) => r.abort());

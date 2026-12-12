@@ -1,6 +1,9 @@
-// Site context loads: basemap tiles and site buildings render, no banner. Run against Pages with
+// Site context loads: basemap tiles and site buildings render, no banner. Locally against the build; against Pages with
 // BASE_URL=https://nikk02-fin.github.io/bangkok-plot-feasibility/ npx playwright test tests/e2e/basemap.spec.ts
 import { expect, test } from '@playwright/test';
+import { LIVE_DOWN_MESSAGE, liveDown } from './live';
+
+test.skip(liveDown(), LIVE_DOWN_MESSAGE);
 
 test('basemap and site buildings load without a banner', async ({ page }) => {
   await page.goto('./');
