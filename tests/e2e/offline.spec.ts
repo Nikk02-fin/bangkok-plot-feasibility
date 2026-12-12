@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 test('site context blocked: wedge renders on plain ground with a banner', async ({ page }) => {
   await page.route('**/basemap.pmtiles', (r) => r.abort());
   await page.route('**/site.geojson', (r) => r.abort());
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('alert')).toContainText('Site context could not load');
   await page.waitForFunction(() => window.__feasibility?.ready === true);
   await page.waitForFunction(() => {

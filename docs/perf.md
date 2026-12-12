@@ -12,13 +12,23 @@ Scene: Protomaps light basemap (PMTiles extract, 1.9 MB, served from the site), 
 
 Method: `tests/perf/orbit.spec.ts`. Phase 1: 10 s scripted orbit (36 degrees a second, pitch oscillating). Phase 2: 5 s calling `setEnvelope` every frame with a new mesh, each rebuilt from the engine (`classLimits`, `skyPlaneHeightM`) for a road width stepping from 10 m to 30 m. Frame times are `requestAnimationFrame` deltas in the page.
 
-| Device pixel ratio | Phase | Frames | Median fps | p95 frame ms | Max frame ms |
-|---|---|---|---|---|---|
-| 1 | Orbit, 10 s | 600 | 59.9 | 18.6 | 18.8 |
-| 1 | Envelope every frame, 5 s | 300 | 59.9 | 18.6 | 18.7 |
-| 2 (Retina) | Orbit, 10 s | 600 | 59.9 | 18.5 | 18.7 |
-| 2 (Retina) | Envelope every frame, 5 s | 300 | 59.9 | 18.6 | 18.7 |
+| Build | Device pixel ratio | Phase | Frames | Median fps | p95 frame ms | Max frame ms |
+|---|---|---|---|---|---|---|
+| Local (`vite preview`) | 1 | Orbit, 10 s | 600 | 59.9 | 17.4 | 33.4 |
+| Local | 1 | Envelope every frame, 5 s | 300 | 59.9 | 17.6 | 17.7 |
+| Local | 2 (Retina) | Orbit, 10 s | 600 | 59.9 | 17.3 | 33.1 |
+| Local | 2 (Retina) | Envelope every frame, 5 s | 300 | 59.9 | 17.6 | 17.7 |
+| Live (GitHub Pages, `afda447`) | 2 (Retina) | Orbit, 10 s | 600 | 59.9 | 17.5 | 32.5 |
+| Live | 2 (Retina) | Envelope every frame, 5 s | 300 | 59.9 | 17.6 | 17.7 |
+
+The single 33 ms frame in each orbit run is one dropped frame while basemap tiles decode; p95 is unaffected.
 
 Result: passes at both pixel ratios. Frame rate is capped by the 60 Hz display, so headroom above 60 fps is not measured. No context cut and no fallback to stepped `fill-extrusion` floors needed.
 
-Rerun: `PERF_DPR=2 npx playwright test tests/perf/orbit.spec.ts` (needs a display; not run in CI).
+Rerun: `PERF_DPR=2 npx playwright test tests/perf/orbit.spec.ts` (needs a display; not run in CI). Against the live site: add `BASE_URL=https://nikk02-fin.github.io/bangkok-plot-feasibility/`.
+
+An earlier run on the same day (before the basemap fix below) measured 59.9 fps, p95 18.5 to 18.6 ms; the basemap was failing on Pages at that time, so those numbers are superseded.
+
+## Basemap on GitHub Pages
+
+Pages gzips responses to clients that accept gzip and applies HTTP ranges to the compressed bytes (`content-encoding: gzip`, `content-range: bytes 0-16383/1892970` for a 1,892,426-byte file, weak ETag). PMTiles range reads therefore failed on the live site while `curl` without `Accept-Encoding` showed a clean `206`. Fix: the app fetches the 1.9 MB extract once and serves ranges from memory (`src/map/basemap.ts`, `WholeFileSource`). Guarded by `tests/e2e/basemap.spec.ts`, run against the live URL.

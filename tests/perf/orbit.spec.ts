@@ -10,9 +10,13 @@ test.setTimeout(90_000);
 interface Phase { frames: number; medianFps: number; p95Ms: number; maxMs: number }
 
 test('orbit and live envelope updates', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForFunction(() => window.__feasibility?.ready === true);
-  await page.waitForFunction(() => new Promise<boolean>((res) => window.__feasibility!.map.once('idle', () => res(true))), null, { timeout: 30_000 });
+  await page.waitForFunction(() => {
+    const { map } = window.__feasibility!;
+    return map.querySourceFeatures('protomaps', { sourceLayer: 'roads' }).length > 0 && map.querySourceFeatures('site').length > 0;
+  }, null, { timeout: 30_000 });
+  await page.waitForTimeout(1000);
 
   const result = await page.evaluate(async () => {
     const { map, three } = window.__feasibility!;
