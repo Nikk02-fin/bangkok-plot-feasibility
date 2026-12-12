@@ -20,7 +20,7 @@ export const MAX_ROAD_M = 120;
 
 export const DEFAULT_OPTIONS: Options = {
   parkingCountsInFar: true,
-  farBonusPct: 0,
+  retentionM3: 0,
   openingsOnAllSides: true,
   floorToFloorM: FLOOR_TO_FLOOR_M.condo,
   disabledRules: [],

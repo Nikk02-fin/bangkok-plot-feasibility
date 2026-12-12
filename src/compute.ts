@@ -2,6 +2,7 @@
 // Outline (lng/lat) -> local metres -> normalised ring -> engine limits -> envelope for the chosen class -> mesh.
 // Designs arrive in M5 (designs: [], noBuilding: null until then).
 import { generateDesigns } from './designs/generate';
+import type { Sale } from './designs/sale';
 import type { AlsoConsidered, Design, NoBuilding } from './designs/types';
 import { autoClass, classLimits, inputProblems, ruleRows, stripDepthM, validRoad, waterSetbackM } from './engine/limits';
 import type { BuildingType, ClassLimits, EngineInput, InputProblem, Options, RuleRow, SizeClass } from './engine/types';
@@ -26,9 +27,11 @@ export interface AppInput {
   plannedWidthM?: number | null;
   /** Rooftop structures above the roof deck, metres (assumption; default ROOFTOP_M). */
   rooftopM?: number;
-  /** Sale assumptions (not law): sellable share of gross floor area and average unit size, each optional;
-   *  absent means the stated default (src/designs/answers.ts SALE_DEFAULTS). */
-  sale?: { efficiencyPct?: number; avgUnitM2?: number };
+  /** Sale assumptions (not law): sellable share of gross floor area for a high-rise and for a low-rise, and the
+   *  average unit size, each optional; absent means the stated default (src/designs/sale.ts SALE_DEFAULTS). */
+  sale?: Sale;
+  /** Land price in baht per square wah (4 m²), for the land cost per sellable m²; absent or null: no line. */
+  landPriceBahtPerSqWah?: number | null;
 }
 
 export type Problem = InputProblem | NormaliseError;
@@ -58,6 +61,8 @@ export interface Result {
   lastValid: boolean;
   /** The class the envelope is drawn for: the user's pick, or for 'auto' the allowed class with more floor area. */
   chosen: ClassLimits | null;
+  /** The engine's input for this result (the ratio plot area, the frontage length, the options). */
+  engine: EngineInput;
   frontageM: number | null;
   /** Normalised plot in local metres, with the frontage mapped onto it. Null when the outline is broken. */
   plot: PlotGeom | null;
@@ -118,7 +123,7 @@ export function compute(input: AppInput): Result {
   const stripAreaM2 = wholeM2(areaM2(stripPoly));
   const ratioPlotAreaM2 = input.options.stripInPlotArea ? plotAreaM2 : Math.max(0, plotAreaM2 - stripAreaM2);
   const engine: EngineInput = {
-    plotAreaM2: ratioPlotAreaM2, roadWidthM: input.roadWidthM, plannedWidthM, frontageM, hasWaterEdge: water.length > 0,
+    plotAreaM2: ratioPlotAreaM2, titleAreaM2: plotAreaM2, roadWidthM: input.roadWidthM, plannedWidthM, frontageM, hasWaterEdge: water.length > 0,
     type: input.type, withinStation500m: input.withinStation500m, options: input.options,
   };
   const limits = classLimits(engine);
@@ -147,6 +152,6 @@ export function compute(input: AppInput): Result {
     problems, plotAreaM2, ratioPlotAreaM2, stripAreaM2, plannedWidthM, zone,
     stripLngLat: stripPoly.map((poly) => toLngLat(poly[0]!, origin)), limits, rows, envelope,
     designs: set.designs, alsoConsidered: set.alsoConsidered, noBuilding: set.noBuilding, lastValid: false,
-    chosen, frontageM, plot, origin: ring ? origin : null, mesh, meshes: [meshOf(envelopes[0]), meshOf(envelopes[1])], envelopes,
+    chosen, engine, frontageM, plot, origin: ring ? origin : null, mesh, meshes: [meshOf(envelopes[0]), meshOf(envelopes[1])], envelopes,
   };
 }

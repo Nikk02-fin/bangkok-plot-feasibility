@@ -1,9 +1,9 @@
 // The whole input as a URL hash, so a plot can be shared as a link. Version 1:
 //   v=1  p=lng,lat;lng,lat;...  (7 decimals)  f=road edge  w=road width  t=condo|office  c=auto|low|high
 //   s=1 (within 500 m of a station)  and the options that differ from the defaults: pk, ff, off (rules
-//   switched off), pb, op, fb, sp (strip in plot area); pw (planned road width); wt (water edges: 2w,3n);
-//   and the sale assumptions the
-//   user set: ef (sellable % of gross), au (unit m2).
+//   switched off), pb, op, rt (rainwater retention m³), sp (strip in plot area); pw (planned road width);
+//   wt (water edges: 2w,3n); rf (rooftop m); the sale assumptions the user set: eh and el (sellable % of gross,
+//   high-rise and low-rise), au (unit m2); lp (land price, baht per sq wah).
 // readLink parses with a schema and never throws. Anything it cannot read in full is 'bad': the app then
 // shows the example plot with a note. A link is never half-applied.
 import * as z from 'zod/mini';
@@ -35,8 +35,10 @@ const LinkSchema = z.strictObject({
   off: z.optional(z.array(z.enum(RULE_IDS)).check(z.maxLength(RULE_IDS.length))),
   pb: z.optional(z.enum(['left-open', 'required'])),
   op: flag,
-  fb: z.optional(z.number().check(z.gte(0), z.lte(100))),
-  ef: z.optional(z.number().check(z.gt(0), z.lte(100))),
+  rt: z.optional(z.number().check(z.gte(0), z.lte(1_000_000))),
+  eh: z.optional(z.number().check(z.gt(0), z.lte(100))),
+  el: z.optional(z.number().check(z.gt(0), z.lte(100))),
+  lp: z.optional(z.number().check(z.gt(0), z.lte(1_000_000_000))),
   pw: z.optional(z.number().check(z.gt(0), z.lte(1000))),
   wt: z.optional(z.array(z.tuple([z.int().check(z.gte(0), z.lt(MAX_POINTS)), z.enum(['w', 'n'])])).check(z.maxLength(MAX_POINTS))),
   sp: flag,
@@ -63,13 +65,15 @@ export function encodeHash(i: AppInput): string {
   if (o.disabledRules.length) q.set('off', o.disabledRules.join(','));
   if (o.permeableBase !== d.permeableBase) q.set('pb', o.permeableBase);
   if (o.openingsOnAllSides !== d.openingsOnAllSides) q.set('op', o.openingsOnAllSides ? '1' : '0');
-  if (o.farBonusPct !== d.farBonusPct) q.set('fb', String(o.farBonusPct));
+  if (o.retentionM3 !== d.retentionM3) q.set('rt', String(o.retentionM3));
   if (o.stripInPlotArea !== d.stripInPlotArea) q.set('sp', o.stripInPlotArea ? '1' : '0');
   if (i.plannedWidthM !== undefined && i.plannedWidthM !== null) q.set('pw', String(i.plannedWidthM));
   if (i.rooftopM !== undefined) q.set('rf', String(i.rooftopM));
   if (i.waterEdges?.length) q.set('wt', i.waterEdges.map((w) => `${w.edge}${w.wide ? 'w' : 'n'}`).join(','));
-  if (i.sale?.efficiencyPct !== undefined) q.set('ef', String(i.sale.efficiencyPct));
+  if (i.sale?.highRisePct !== undefined) q.set('eh', String(i.sale.highRisePct));
+  if (i.sale?.lowRisePct !== undefined) q.set('el', String(i.sale.lowRisePct));
   if (i.sale?.avgUnitM2 !== undefined) q.set('au', String(i.sale.avgUnitM2));
+  if (i.landPriceBahtPerSqWah !== undefined && i.landPriceBahtPerSqWah !== null) q.set('lp', String(i.landPriceBahtPerSqWah));
   return `#${q.toString().replaceAll('%2C', ',').replaceAll('%3B', ';')}`;
 }
 
@@ -92,7 +96,7 @@ export function readLink(hash: string): LinkRead {
       if (key === 'p') fields.p = v.split(';').map((pair) => pair.split(',').map((x) => num(x)));
       else if (key === 'off') fields.off = v.split(',');
       else if (key === 'wt') fields.wt = v.split(',').map((e) => { const m = /^(\d{1,3})([wn])$/.exec(e); return m ? [Number(m[1]), m[2]] : [Number.NaN, e]; });
-      else if (['f', 'w', 'ff', 'fb', 'ef', 'au', 'pw', 'rf'].includes(key)) fields[key] = num(v);
+      else if (['f', 'w', 'ff', 'rt', 'eh', 'el', 'au', 'lp', 'pw', 'rf'].includes(key)) fields[key] = num(v);
       else fields[key] = v;
     }
     const parsed = LinkSchema.safeParse(fields);
@@ -114,15 +118,16 @@ export function readLink(hash: string): LinkRead {
           disabledRules: l.off ?? [],
           permeableBase: l.pb ?? DEFAULT_OPTIONS.permeableBase,
           openingsOnAllSides: l.op === undefined ? DEFAULT_OPTIONS.openingsOnAllSides : l.op === '1',
-          farBonusPct: l.fb ?? DEFAULT_OPTIONS.farBonusPct,
+          retentionM3: l.rt ?? DEFAULT_OPTIONS.retentionM3,
           stripInPlotArea: l.sp === undefined ? DEFAULT_OPTIONS.stripInPlotArea : l.sp === '1',
         },
         ...(l.pw !== undefined ? { plannedWidthM: l.pw } : {}),
         ...(l.rf !== undefined ? { rooftopM: l.rf } : {}),
         ...(l.wt !== undefined ? { waterEdges: l.wt.map(([edge, k]) => ({ edge, wide: k === 'w' })) } : {}),
-        ...(l.ef !== undefined || l.au !== undefined
-          ? { sale: { ...(l.ef !== undefined ? { efficiencyPct: l.ef } : {}), ...(l.au !== undefined ? { avgUnitM2: l.au } : {}) } }
+        ...(l.eh !== undefined || l.el !== undefined || l.au !== undefined
+          ? { sale: { ...(l.eh !== undefined ? { highRisePct: l.eh } : {}), ...(l.el !== undefined ? { lowRisePct: l.el } : {}), ...(l.au !== undefined ? { avgUnitM2: l.au } : {}) } }
           : {}),
+        ...(l.lp !== undefined ? { landPriceBahtPerSqWah: l.lp } : {}),
       },
     };
   } catch {

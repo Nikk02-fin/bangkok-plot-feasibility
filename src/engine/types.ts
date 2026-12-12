@@ -6,7 +6,8 @@ export type RuleId = string;
 
 export interface Options {
   parkingCountsInFar: boolean;
-  farBonusPct: number;
+  /** Rainwater retention on the plot, m³ (Plan ข้อ 55); 0 earns no bonus. */
+  retentionM3: number;
   openingsOnAllSides: boolean;
   floorToFloorM: number;
   disabledRules: RuleId[];
@@ -20,6 +21,8 @@ export interface Options {
 
 export interface EngineInput {
   plotAreaM2: number;
+  /** Title area, the planned road strip included, when it differs from plotAreaM2 (the retention bonus share). */
+  titleAreaM2?: number;
   roadWidthM: number | null;
   /** Planned right-of-way of the frontage road (Plan ข้อ 44), null when none. Never used for road-width tests. */
   plannedWidthM?: number | null;

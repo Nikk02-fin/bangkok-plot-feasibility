@@ -1,6 +1,7 @@
 // Pure rule engine for zone ย.10. Every threshold is read from data/rules/y10.json.
 // Where rules overlap the strictest applies (docs/research/rules.md C1 to C4).
 import { MAX_ROAD_M, PARKING_M2_PER_SPACE, UNDER_EXTRA_LARGE_M2 } from './assumptions';
+import { bonusM2, retentionBonus } from './bonus';
 import { param, rule, RULES } from './rules';
 import type { ClassLimits, EngineInput, InputProblem, RuleId, RuleRow } from './types';
 
@@ -87,9 +88,16 @@ function stricter(a: Setback, b: Setback): Setback {
   return b.m >= a.m && b.rule ? b : a;
 }
 
-function farCapM2(i: EngineInput): number {
-  const bonus = Number.isFinite(i.options.farBonusPct) ? Math.min(Math.max(i.options.farBonusPct, 0), 20) : 0;
-  return floorWhole(safeArea(i.plotAreaM2) * rule('plan.far').value * (1 + bonus / 100));
+/** FAR allowance, plus the retention bonus (Plan ข้อ 55) under the cap on all bonuses (ข้อ 57). */
+export function farCapM2(i: EngineInput): number {
+  const base = floorWhole(safeArea(i.plotAreaM2) * rule('plan.far').value);
+  return base + bonusM2(base, farBonus(i).pct);
+}
+
+/** The bonus share this input earns, 0 when the bonus rule is off. */
+export function farBonus(i: EngineInput): { pct: number; capped: boolean } {
+  if (!isOn(i, 'plan.bonus.retention')) return { pct: 0, capped: false };
+  return retentionBonus(i.options.retentionM3, i.titleAreaM2 ?? i.plotAreaM2, isOn(i, 'plan.bonus.cap') ? rule('plan.bonus.cap').value : Number.POSITIVE_INFINITY);
 }
 
 function pickCap(caps: { id: RuleId; m2: number }[]): { id: RuleId; m2: number } {
@@ -228,6 +236,7 @@ function appliesTo(i: EngineInput, id: RuleId): boolean {
     case 'mr55.water': return i.hasWaterEdge === true;
     case 'bma.park15road6': return w === null || w < rule('bma.park15road6').value;
     case 'plan.roadstrip': case 'plan.roadline': return stripDepthM(i.roadWidthM, i.plannedWidthM) > 0;
+    case 'plan.bonus.retention': case 'plan.bonus.cap': return i.options.retentionM3 > 0;
     case 'bma.blank55': return !i.options.openingsOnAllSides;
     default: return true;
   }

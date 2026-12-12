@@ -5,10 +5,10 @@ import type { AppInput, Result } from '../compute';
 import { rule } from '../engine/rules';
 import { parkingFor } from './parking';
 import { heightRange } from './reach';
-import { SALE_DEFAULTS } from './sale';
+import { landCostPerSellableM2, saleFor } from './sale';
 import type { Design } from './types';
 
-export { SALE_DEFAULTS } from './sale';
+export { SALE_DEFAULTS, SALE_SOURCES } from './sale';
 
 export interface Answers {
   lead: Design;
@@ -22,6 +22,8 @@ export interface Answers {
     capM2: number; capRule: string;
     parkingSpaces: number; parkingAreaM2: number; parkingInFloorArea: boolean;
     sellableM2: number; units: number | null; sharePct: number; avgUnitM2: number; defaultSharePct: number;
+    /** Land cost per sellable m², baht; null with no land price. */
+    landCostPerSellableM2: number | null;
   };
   tall: { floors: number; heightM: number; frontM: number; backM: number; capM: number | null };
 }
@@ -46,7 +48,7 @@ function answersOf(r: Result, i: AppInput): Answers | null {
   const range = env ? heightRange({ ...r, envelope: env }) : null;
   const eng = { plotAreaM2: r.ratioPlotAreaM2, roadWidthM: i.roadWidthM, plannedWidthM: r.plannedWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
   const sale = parkingFor(eng, lead.gfaM2, lead.sizeClass, i.sale);
-  const defaultSharePct = lead.sizeClass === 'high' ? SALE_DEFAULTS.highRiseSharePct : SALE_DEFAULTS.lowRiseSharePct;
+  const { sharePct, avgUnitM2, defaultSharePct } = saleFor(lead.sizeClass, i.sale);
   const far = rule('plan.far').value;
   return {
     lead,
@@ -55,8 +57,8 @@ function answersOf(r: Result, i: AppInput): Answers | null {
       floorAreaM2: lead.gfaM2, far, ratioPlotAreaM2: r.ratioPlotAreaM2, farM2: far * r.ratioPlotAreaM2,
       capM2: limits.maxGfaM2, capRule: limits.gfaBinding,
       parkingSpaces: lead.parking.spaces, parkingAreaM2: lead.parking.areaM2, parkingInFloorArea: i.options.parkingCountsInFar,
-      sellableM2: sale.sellableM2, units: sale.units, sharePct: i.sale?.efficiencyPct ?? defaultSharePct,
-      avgUnitM2: i.sale?.avgUnitM2 ?? SALE_DEFAULTS.avgUnitM2, defaultSharePct,
+      sellableM2: sale.sellableM2, units: sale.units, sharePct, avgUnitM2, defaultSharePct,
+      landCostPerSellableM2: landCostPerSellableM2(i.landPriceBahtPerSqWah, r.plotAreaM2, sale.sellableM2),
     },
     tall: { floors: storeys(lead), heightM: lead.heightM, frontM: range?.frontM ?? 0, backM: range?.backM ?? 0, capM: limits.heightCapM },
   };

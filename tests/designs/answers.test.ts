@@ -14,12 +14,12 @@ const of = (i: AppInput) => answers(compute(i), i)!;
 describe('answers', () => {
   it('defaults from docs/research/followup-research.md section 4, stated, not hidden', () => {
     // Sellable share of gross floor area (in-building parking included): low end of each working range.
-    expect(SALE_DEFAULTS).toEqual({ highRiseSharePct: 50, lowRiseSharePct: 60, avgUnitM2: 35 });
+    expect(SALE_DEFAULTS).toEqual({ highRisePct: 50, lowRisePct: 60, avgUnitM2: 35 });
   });
   it('worked example at 16 m: the tower leads (19,200 m², first of the two that reach it); how big', () => {
     expect(of(base).lead.id).toBe('tower');
     expect(of(base).big).toEqual({ floorAreaM2: 19200, far: 8, ratioPlotAreaM2: 2400, farM2: 19200, capM2: 19200, capRule: 'plan.far',
-      parkingSpaces: 160, parkingAreaM2: 4800, parkingInFloorArea: true, sellableM2: 9600, units: 274, sharePct: 50, avgUnitM2: 35, defaultSharePct: 50 });
+      parkingSpaces: 160, parkingAreaM2: 4800, parkingInFloorArea: true, sellableM2: 9600, units: 274, sharePct: 50, avgUnitM2: 35, defaultSharePct: 50, landCostPerSellableM2: null });
   });
   it('worked example at 16 m: how tall is the tower (14,400 m² of homes on an 840 m² back plate: 18 floors, 57.6 m)', () => {
     expect(of(base).tall).toMatchObject({ floors: 18, heightM: 57.6, frontM: 44, capM: null });
@@ -33,11 +33,11 @@ describe('answers', () => {
     expect(a.lowRise).toBeNull();
   });
   it('the assumptions move the answer: 80 % and 50 m2 units give 15,360 m2 and 307 units', () => {
-    expect(of({ ...base, sale: { efficiencyPct: 80, avgUnitM2: 50 } }).big).toMatchObject({ sellableM2: 15360, units: 307, sharePct: 80, defaultSharePct: 50 });
+    expect(of({ ...base, sale: { highRisePct: 80, avgUnitM2: 50 } }).big).toMatchObject({ sellableM2: 15360, units: 307, sharePct: 80, defaultSharePct: 50 });
   });
   it('units of 60 m2 or more need a space each; the large-building rule still sets the floor', () => {
-    expect(of({ ...base, sale: { efficiencyPct: 50, avgUnitM2: 60 } }).big).toMatchObject({ units: 160, parkingSpaces: 160, sellableM2: 9600 });
-    expect(of({ ...base, sale: { efficiencyPct: 50, avgUnitM2: 80 } }).big).toMatchObject({ units: 120, parkingSpaces: 160, sellableM2: 9600 });
+    expect(of({ ...base, sale: { highRisePct: 50, avgUnitM2: 60 } }).big).toMatchObject({ units: 160, parkingSpaces: 160, sellableM2: 9600 });
+    expect(of({ ...base, sale: { highRisePct: 50, avgUnitM2: 80 } }).big).toMatchObject({ units: 120, parkingSpaces: 160, sellableM2: 9600 });
   });
   it('parking outside the floor area adds to the gross the share is taken of', () => {
     const off = { ...base, options: { ...DEFAULT_OPTIONS, parkingCountsInFar: false } };

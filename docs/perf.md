@@ -131,3 +131,10 @@ Open for M7's perf rerun: the click-to-envelope time grew tenfold with the desig
 | Orbit, headed GPU, with the pad on screen (it re-renders on camera moves) | 1,198 frames, median 120.5 fps, p95 8.8 ms, max 17.6 ms |
 | Live envelope updates during the orbit | 600 frames, median 120.5 fps, 601 drawn |
 | Hold to repeat, headless software WebGL | the 400 ms first repeat fired at 554 ms and the 150 ms repeats about 200 ms apart (main thread busy drawing): `nav.spec.ts` waits for the steps, not a fixed time |
+
+## M6: why this number, bonus, sale, land, 2026-12-13
+
+| Measure | Value |
+|---|---|
+| compute(), 12-vertex plot, alone | 4.54 ms median, p95 5.78 ms (unchanged: derivations are built only while a popover is open, memoised per result) |
+| compute() plus the answers, three examples | 1.10 to 1.91 ms median |

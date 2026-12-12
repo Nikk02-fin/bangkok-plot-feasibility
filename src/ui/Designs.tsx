@@ -7,6 +7,8 @@ import { ROOFTOP_M } from '../engine/assumptions';
 import { rule } from '../engine/rules';
 import { app, ui, useApp, useUi } from '../state/app';
 import { formatArea, formatM } from './format';
+import { Fig } from './Why';
+import { areaM2 } from '../geo/project';
 import { StatusMark } from './Status';
 
 const KIND = { pass: 'pass', fail: 'fail', confirm: 'caution' } as const;
@@ -81,6 +83,8 @@ export function Designs() {
   const pickedId = useUi((s) => s.designId);
   const d = r.designs.find((x) => x.id === pickedId) ?? r.designs[0] ?? null;
   const checks = useMemo(() => (d ? checkDesign(d, r, i) : []), [d, r, i]);
+  const env = d ? r.envelopes[d.sizeClass === 'low' ? 0 : 1] : null;
+  const inside = useMemo(() => (env ? Math.round(areaM2(env.footprint)) : 0), [env]);
   const maxArea = Math.max(1, ...r.designs.flatMap((x) => x.floors.map((f) => f.areaM2)));
   const maxFloors = Math.max(1, ...r.designs.map(storeys));
   if (!d && !r.noBuilding) return null;
@@ -105,7 +109,7 @@ export function Designs() {
           <div className="design-detail" aria-live="polite">
             <p className="design-summary">
               {d.name}: {formatArea(d.gfaM2)} of floor area in {storeys(d)} floors to {formatM(d.heightM)}
-              {d.units !== null ? `, about ${d.units.toLocaleString('en-US')} units` : ''}; {d.parking.spaces} parking spaces {d.parking.placement === 'basement' ? 'below ground' : 'on the lower floors'}; {formatArea(d.coverageM2)} of ground covered.
+              {d.units !== null ? `, about ${d.units.toLocaleString('en-US')} units` : ''}; {d.parking.spaces} parking spaces {d.parking.placement === 'basement' ? 'below ground' : 'on the lower floors'}; {formatArea(d.coverageM2)} of ground covered, of <span data-testid="fig-footprint">{d.id === r.designs[0]?.id ? <Fig id="footprint">{formatArea(inside)}</Fig> : formatArea(inside)}</span> inside the building lines.
             </p>
             <Checklist items={checks} />
             <RooftopInput />

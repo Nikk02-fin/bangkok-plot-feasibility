@@ -33,6 +33,28 @@
       "confidence": "high"
     },
     {
+      "id": "plan.bonus.retention",
+      "label": "Rainwater retention bonus",
+      "value": 5,
+      "unit": "% per 1 m³ per 50 m² of plot",
+      "display": "+5 % floor area for 1 m³ of retention per 50 m² of plot, more in proportion",
+      "condition": "Any building that holds rain on its plot (pond, tank or part of the building). Share on the title area, straight line above 1 m³ per 50 m² (stricter reading of \"ตามสัดส่วน\": not confirmed)",
+      "clause": "Plan ข้อ 55",
+      "source": "plan p. 78",
+      "confidence": "high"
+    },
+    {
+      "id": "plan.bonus.cap",
+      "label": "Cap on all floor-area bonuses",
+      "value": 20,
+      "unit": "%",
+      "display": "All bonuses together ≤ +20 %",
+      "condition": "Bonuses under ข้อ 51 to ข้อ 56 together; FAR 8 becomes 9.6 at most",
+      "clause": "Plan ข้อ 57",
+      "source": "plan p. 79",
+      "confidence": "high"
+    },
+    {
       "id": "plan.permeable",
       "label": "Planted, permeable ground",
       "value": 0.5,

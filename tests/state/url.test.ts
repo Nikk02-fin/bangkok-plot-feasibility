@@ -15,8 +15,8 @@ describe('share link', () => {
   it('round-trips every field, rule toggles included', () => {
     const changed: AppInput = {
       ...input, frontageEdge: 2, roadWidthM: 9.5, type: 'office', withinStation500m: true, chosenClass: 'low',
-      options: { ...DEFAULT_OPTIONS, parkingCountsInFar: false, floorToFloorM: 3.5, disabledRules: ['mr33.setback6', 'plan.osr'], permeableBase: 'required', openingsOnAllSides: false, farBonusPct: 5 },
-      sale: { efficiencyPct: 78, avgUnitM2: 42.5 },
+      options: { ...DEFAULT_OPTIONS, parkingCountsInFar: false, floorToFloorM: 3.5, disabledRules: ['mr33.setback6', 'plan.osr'], permeableBase: 'required', openingsOnAllSides: false, retentionM3: 120 },
+      sale: { highRisePct: 58, lowRisePct: 66, avgUnitM2: 42.5 }, landPriceBahtPerSqWah: 2_600_000,
     };
     expect(ok(encodeHash(input))).toEqual(input);
     expect(ok(encodeHash(changed))).toEqual(changed);

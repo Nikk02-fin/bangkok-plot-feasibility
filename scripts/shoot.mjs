@@ -9,6 +9,8 @@ const base = process.argv[3] ?? 'http://localhost:4317/';
 const browser = await chromium.launch({ headless: false });
 const [w, h] = (process.env.SHOOT_SIZE ?? '1440x900').split('x').map(Number);
 const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+// SHOOT_SEEN=1: a returning visitor, so the first-visit navigation tip stays hidden.
+if (process.env.SHOOT_SEEN) await page.addInitScript(() => localStorage.setItem('pf.navHint.v1', '1'));
 await page.goto(base);
 await page.waitForFunction(() => {
   const f = window.__feasibility;

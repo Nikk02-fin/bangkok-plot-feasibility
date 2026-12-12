@@ -5,6 +5,7 @@ import { createStore } from 'zustand/vanilla';
 import type { AppInput } from '../compute';
 import { DEFAULT_OPTIONS } from '../engine/assumptions';
 import type { DesignId } from '../designs/types';
+import type { FigureId } from '../derive';
 import plannedRoads from '../../data/site/planned-roads.json';
 import { plannedRoadFor, type PlannedMatch, type PlannedRoad } from '../site/planned';
 import { PRESETS, type Preset } from '../site/presets';
@@ -48,12 +49,14 @@ export interface UiState {
   plannedSource: 'preset' | 'typed' | null;
   /** The planned road the road edge lies on, while the preset is in use. */
   plannedMatch: PlannedMatch | null;
+  /** The figure whose "why this number" popover is open. */
+  why: FigureId | null;
 }
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
   modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false, designId: null,
   plannedSource: fromLink?.plannedWidthM !== undefined && fromLink?.plannedWidthM !== null ? 'typed' : null, plannedMatch: null,
-
+  why: null,
 }));
 
 /** Fly the camera back to the plot, framed, pitch 60. */

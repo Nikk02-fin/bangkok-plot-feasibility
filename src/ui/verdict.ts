@@ -33,7 +33,8 @@ export function verdict(r: Result, i: AppInput): string | null {
   const a = answers(r, i);
   if (!a) return null;
   const n = a.tall.floors;
-  return `${article(n)} ${n}-storey ${WORD[i.type]} fits here, as a ${a.lead.name.toLowerCase()}. ${stopsIt(r, a)}`;
+  const line = `${article(n)} ${n}-storey ${WORD[i.type]} fits here, as a ${a.lead.name.toLowerCase()}. ${stopsIt(r, a)}`;
+  return i.options.parkingCountsInFar ? line : `What-if, parking not counted: ${line}`;
 }
 
 /** The low-rise alternative, when the verdict leads with a high-rise. */

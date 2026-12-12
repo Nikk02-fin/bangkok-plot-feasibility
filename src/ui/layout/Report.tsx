@@ -16,6 +16,7 @@ import { Toolbar } from '../Toolbar';
 import { MAP } from '../tokens';
 import { TypeSwitch } from '../TypeSwitch';
 import { verdict, verdictSecond } from '../verdict';
+import { WhyPopover } from '../Why';
 
 function Memo() {
   const r = useApp((s) => s.result);
@@ -49,6 +50,7 @@ function Memo() {
           </>
         )}
       </div>
+      <WhyPopover />
       <section className="memo-rules" aria-labelledby="memo-rules-h">
         <h2 id="memo-rules-h" className="answer-q">The rules behind these numbers</h2>
         {line ? <RulesTable /> : <p className="answer-note">The rules appear once the plot has a road edge and a road width.</p>}
