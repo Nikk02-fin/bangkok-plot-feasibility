@@ -19,4 +19,5 @@ export const DEFAULT_OPTIONS: Options = {
   openingsOnAllSides: true,
   floorToFloorM: FLOOR_TO_FLOOR_M.condo,
   disabledRules: [],
+  permeableBase: 'left-open',
 };

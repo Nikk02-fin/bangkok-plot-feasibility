@@ -9,6 +9,10 @@ hooks:
       hooks:
         - type: command
           command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs" tests
+    - matcher: "Read|Grep|Glob|Bash|NotebookRead"
+      hooks:
+        - type: command
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/read-guard.mjs" src data/rules
 ---
 
 You are an independent verifier. You did not write this code and you do not trust it.

@@ -139,6 +139,15 @@ export function openSpaceMin(i: EngineInput, gfaM2: number): { m2: number; bindi
   return { m2, binding, permeableM2 };
 }
 
+/** Plan ข้อ 17 para 3 (2): planted, permeable ground. Half of the ground left open by default (stricter);
+ *  half of the required open space when options.permeableBase is 'required'. */
+export function permeableMin(i: EngineInput, openLeftM2: number, gfaM2: number): { m2: number; base: 'left-open' | 'required' } {
+  const base = i.options.permeableBase;
+  if (!isOn(i, 'plan.permeable')) return { m2: 0, base };
+  const open = base === 'required' ? openSpaceMin(i, gfaM2).m2 : safeArea(openLeftM2);
+  return { m2: ceilWhole(open * rule('plan.permeable').value), base };
+}
+
 export function parkingMin(i: EngineInput, gfaM2: number, units60: number): { spaces: number; binding: RuleId } {
   const gfa = safeArea(gfaM2);
   const units = Number.isFinite(units60) && units60 > 0 ? Math.floor(units60) : 0;

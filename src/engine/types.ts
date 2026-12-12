@@ -10,6 +10,9 @@ export interface Options {
   openingsOnAllSides: boolean;
   floorToFloorM: number;
   disabledRules: RuleId[];
+  /** Plan ข้อ 17 para 3 (2) "50 % of the open space". left-open: of the ground the design leaves open (default,
+   *  stricter). required: of the required open space only (lenient reading, labelled toggle). */
+  permeableBase: 'left-open' | 'required';
 }
 
 export interface EngineInput {

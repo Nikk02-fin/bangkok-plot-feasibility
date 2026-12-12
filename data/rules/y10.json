@@ -37,8 +37,8 @@
       "label": "Planted, permeable ground",
       "value": 0.5,
       "unit": "share of open space",
-      "display": "≥ 50 % of the required open space",
-      "condition": "Base taken as the larger required open space (U2, stricter)",
+      "display": "Half of whatever ground you leave open",
+      "condition": "≥ 50 % of the open space. Base: the ground the design actually leaves open (stricter). Lenient reading, the required open space only, is a labelled toggle",
       "clause": "Plan ข้อ 17 para 3 (2)",
       "source": "plan p. 37",
       "confidence": "medium"
