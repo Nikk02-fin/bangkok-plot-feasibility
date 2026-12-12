@@ -120,13 +120,31 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         filter: ['all', building, ['!=', ['get', 'height_source'], 'estimate']] as never,
         paint: { 'fill-extrusion-color': t.measured, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': t.measuredOpacity, 'fill-extrusion-vertical-gradient': true },
       }, firstLabel);
+      // The planned road strip: closed to building (Plan ข้อ 45).
+      map.addSource('plan-strip', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({ id: 'plan-strip-fill', type: 'fill', source: 'plan-strip', paint: { 'fill-color': '#a15c00', 'fill-opacity': 0.22 } }, firstLabel);
+      map.addLayer({ id: 'plan-strip-line', type: 'line', source: 'plan-strip', paint: { 'line-color': '#a15c00', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } }, firstLabel);
+      let stripShown: unknown = undefined;
+      const showStrip = () => {
+        const rings = ui.getState().mode === 'drawing' ? [] : app.getState().result.stripLngLat;
+        if (rings === stripShown) return;
+        stripShown = rings;
+        (map.getSource('plan-strip') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: rings.map((r) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[...r, r[0]!]] } })) });
+      };
+      cleanups.push(app.subscribe(showStrip));
+      showStrip();
       map.addLayer(three); // the subject draws over the labels; context massing stays under them
       cleanups.push(attachDraw(map, t, firstLabel));
 
       // Envelope: a new mesh per result. Hidden while a new outline is being drawn.
       let shown: EnvelopeMesh | null | undefined;
       const showEnvelope = () => {
-        const mesh = ui.getState().mode === 'drawing' ? null : app.getState().result.mesh;
+        const { result } = app.getState();
+        const { mode, designId } = ui.getState();
+        // The allowed space of the class of the design on screen (the verdict's class by default).
+        const picked = result.designs.find((x) => x.id === designId);
+        const classMesh = picked && !result.lastValid ? result.meshes[picked.sizeClass === 'low' ? 0 : 1] : null;
+        const mesh = mode === 'drawing' ? null : classMesh ?? result.mesh;
         if (mesh !== shown) { shown = mesh; three.setEnvelope(mesh); }
       };
 
@@ -198,7 +216,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       };
       const onUi = (s: UiState, prev: UiState) => {
         if (s.mode !== prev.mode) { showEnvelope(); clearUnderPlot(); updateFinder(); showDesign(); }
-        if (s.designId !== prev.designId) showDesign();
+        if (s.designId !== prev.designId) { showDesign(); showEnvelope(); }
         if (s.frameRequest !== prev.frameRequest) frame(1200);
         if (s.modelledHeights !== prev.modelledHeights) map.setPaintProperty('site-estimated', 'fill-extrusion-height', s.modelledHeights ? HEIGHT_MODELLED : HEIGHT_DEFAULT);
       };

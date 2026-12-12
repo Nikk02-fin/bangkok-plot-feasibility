@@ -205,8 +205,9 @@ export function finishDrawing() {
   const s = ui.getState();
   if (s.mode !== 'drawing' || s.draft.length < 3) return;
   const input = app.getState().input;
+  ui.setState({ plannedSource: null, plannedMatch: null, designId: null });
   // A road width the user set carries over to the new plot; an example's estimate does not.
-  app.getState().replaceInput({ ...input, ringLngLat: s.draft, frontageEdge: null, roadWidthM: s.roadEstimated ? null : input.roadWidthM, chosenClass: 'auto' });
+  app.getState().replaceInput({ ...input, ringLngLat: s.draft, frontageEdge: null, roadWidthM: s.roadEstimated ? null : input.roadWidthM, plannedWidthM: null, waterEdges: [], chosenClass: 'auto' });
   ui.setState({ mode: 'frontage', draft: [], presetId: null, roadEstimated: false });
 }
 

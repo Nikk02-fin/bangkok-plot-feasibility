@@ -107,3 +107,19 @@ Result: **passes**. Every frame in which the outline changed brought a new envel
 
 Caught in CI: the first version of the latency check read -453.2 ms on the runner. It waited for any envelope update after a count taken before the click, and on the slow runner the example plot's own update landed in between, so the check passed without measuring anything. Fixed: it now waits for the first envelope stamped after the click with the road at 16 m, and asserts the latency is positive. Locally the earlier numbers were real (positive, and the same after the fix). CI's latency budget is 4x (400 ms), the same rule as compute(): software WebGL there runs at about 5 fps.
 
+
+## M5: designs on every input, 2026-12-13
+
+compute() now also generates the designs (three on a high-rise road, two on a low-rise one, plus the options that lost) and both classes' envelopes. Timing tests run in their own pass, one file at a time (`vitest.perf.config.ts`).
+
+| Measure | Value |
+|---|---|
+| compute(), 12-vertex plot, alone | 4.57 to 4.62 ms median, p95 5.45 to 5.71 ms (was 0.63 ms before designs) |
+| compute() plus the answers, the three examples | 1.10 to 1.94 ms median |
+| Same 12-vertex plot inside the parallel suite (40 files at once) | over 8 ms: why the timing tests moved to their own pass |
+| Before the plate fix (each podium and slab floor re-cut by a binary search) | 15.3 ms median |
+| M4 Check headed (GPU): road to 16 m, click to new envelope | 62.0 ms (was 5.6 to 8.6 ms); under the 100 ms budget |
+| M4 Check headed: 2 s corner drag | 240 frames (118 fps), 169 of 169 changed frames updated |
+| Headless (software WebGL) | 71.7 ms click to envelope; 6 fps drag, 8 of 8 changed frames updated |
+
+Open for M7's perf rerun: the click-to-envelope time grew tenfold with the designs (generation, the picked design's checklist and floor table, and its mesh, all on the same frame).

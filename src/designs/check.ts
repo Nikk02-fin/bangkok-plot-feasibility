@@ -57,11 +57,12 @@ export function checkDesign(d: Design, r: Result, i: AppInput): CheckItem[] {
     const gap = skyPlaneHeightM(env.dAt(p), W) - f.topM;
     if (gap < worst) { worst = gap; worstLevel = f.level; }
   }
-  add('bma.skyplane', 'Sky plane from the road', 'Every floor under 2 x (distance from the road + road width)',
+  add('bma.skyplane', 'Sky plane from the road', 'every floor under 2 x (distance from the road + road width)',
     worst >= -1e-6 ? `clears it by ${m(worst)} at its tightest` : `floor ${worstLevel} is ${m(-worst)} over it`, ok(worst >= -1e-6));
   const top = above.at(-1);
-  add('bma.rooftop', 'Rooftop structures under the sky plane', `${m(d.rooftopM)} of rooftop rooms (our assumption) on the roof`,
-    top && rooftopFits(env, top.plate, top.topM, d.rooftopM) ? `fit, roof at ${m(d.heightM + d.rooftopM)}` : 'no room for them under the sky plane', ok(!!top && rooftopFits(env, top.plate, top.topM, d.rooftopM)));
+  const roofOk = !!top && rooftopFits(env, top.plate, top.topM, d.rooftopM);
+  add('bma.rooftop', 'Rooftop structures under the sky plane', `room for ${m(d.rooftopM)} of rooftop rooms (our assumption) under the sky plane`,
+    roofOk ? `they fit, the roof tops out at ${m(d.heightM + d.rooftopM)}` : 'no room for them under the sky plane', ok(roofOk));
   if (d.sizeClass === 'low') add('bma.highrise', 'Low-rise height', `under ${rule('bma.highrise').value} m to the roof deck`, m(d.heightM), ok(d.heightM < rule('bma.highrise').value));
 
   // Setbacks: every plate inside the allowed footprint (below ground too for a high-rise, MR 33 ข้อ 4).

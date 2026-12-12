@@ -7,7 +7,7 @@
 // independently of how it was made.
 import type { AppInput } from '../compute';
 import { PARKING_M2_PER_SPACE, ROOF_CORE_M2, ROOFTOP_M } from '../engine/assumptions';
-import { openSpaceMin } from '../engine/limits';
+import { openSpaceMin, permeableMin } from '../engine/limits';
 import type { ClassLimits, EngineInput, RuleId, RuleRow, SizeClass } from '../engine/types';
 import { dForHeight, type Envelope, type PlotGeom } from '../geo/envelope';
 import { clipFromFrontage } from '../geo/plates';
@@ -85,15 +85,15 @@ function stackUp(env: Envelope, s: StackSpec): Floor[] {
   return out;
 }
 
-/** Basement floors under the footprint, as many as `needM2` takes. */
-function basements(env: Envelope, needM2: number, f2f: number, exact: boolean): Floor[] {
-  const full = whole(areaM2(env.footprint));
+/** Basement floors under `fp` (the footprint, or its back part), as many as `needM2` takes. */
+function basements(env: Envelope, fp: MultiPoly, needM2: number, f2f: number, exact: boolean): Floor[] {
+  const full = whole(areaM2(fp));
   if (full <= 0) return [];
   const out: Floor[] = [];
   let need = needM2;
   for (let k = 1; need > 0 && k <= 20; k++) {
     const take = Math.min(full, need);
-    out.push({ index: 0, level: -k, bottomM: round3(-k * f2f), topM: round3(-(k - 1) * f2f), plate: take < full && exact ? cutFront(env, env.footprint, take) : env.footprint, areaM2: take, use: 'parking' });
+    out.push({ index: 0, level: -k, bottomM: round3(-k * f2f), topM: round3(-(k - 1) * f2f), plate: take < full && exact ? cutFront(env, fp, take) : fp, areaM2: take, use: 'parking' });
     need -= take;
   }
   return out;
@@ -115,6 +115,11 @@ function build(ctx: Ctx, env: Envelope, limits: ClassLimits, shape: Shape): Desi
   const under = (fp: MultiPoly) => (top: number) => (env.capM !== null && top >= env.capM ? [] : clipFromFrontage(env, fp, dForHeight(top, env.roadWidthM)));
   const fullPlate = under(capFp);
   const upperPlate = shape.platesFor === 'tower' ? under(towerFp) : fullPlate;
+  // Basements stay off enough ground for the planted, permeable share of the open space (Plan ข้อ 17 para 3
+  // (2)): the soil left is the plot less the larger of the building's cover and the basement.
+  const cover = areaM2(upperPlate(f2f));
+  const basementCap = Math.max(cover, ctx.ratioPlotAreaM2 - permeableMin(ctx.engine, ctx.ratioPlotAreaM2 - cover, cap).m2);
+  const basementFp = cached(ctx, `${shape.sizeClass}:${shape.platesFor}:basement:${basementCap}`, () => cutFront(env, env.footprint, basementCap));
   const rooftopM = i.rooftopM ?? ROOFTOP_M;
   const counts = i.options.parkingCountsInFar;
 
@@ -130,7 +135,7 @@ function build(ctx: Ctx, env: Envelope, limits: ClassLimits, shape: Shape): Desi
     let parking: Floor[];
     let above: Floor[];
     if (shape.placement === 'basement') {
-      parking = basements(env, parkingM2, f2f, exact);
+      parking = basements(env, basementFp, parkingM2, f2f, exact);
       above = stackUp(env, { fromLevel: 1, needM2: homesM2, f2f, use, plate: upperPlate, exact });
     } else {
       parking = stackUp(env, { fromLevel: 1, needM2: parkingM2, f2f, use: 'parking', plate: fullPlate, exact });

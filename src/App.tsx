@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { workedExampleWedge } from './map/wedge';
 import { BLOCK_NAME } from './site/zone';
-import { syncLink, ui, useApp, useUi } from './state/app';
+import { syncLink, syncPlannedPreset, ui, useApp, useUi } from './state/app';
 import { CopyLink } from './ui/CopyLink';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Report } from './ui/layout/Report';
@@ -32,6 +32,7 @@ function LinkNote() {
 export function App() {
   const [siteFailed, setSiteFailed] = useState(false);
   useEffect(() => syncLink(), []);
+  useEffect(() => syncPlannedPreset(), []);
   useEffect(() => { window.__wedge = workedExampleWedge; }, []); // perf hook (tests/perf/orbit.spec.ts)
   return (
     <div className="app">

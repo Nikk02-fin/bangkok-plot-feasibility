@@ -7,7 +7,7 @@ import { autoClass, classLimits, inputProblems, ruleRows, stripDepthM, validRoad
 import type { BuildingType, ClassLimits, EngineInput, InputProblem, Options, RuleRow, SizeClass } from './engine/types';
 import { buildEnvelope, type Envelope, type PlotGeom } from './geo/envelope';
 import { envelopeMesh, type EnvelopeMesh } from './geo/mesh';
-import { areaWithin } from './geo/strip';
+import { stripOf } from './geo/strip';
 import { areaM2, normalise, toLocal, type NormaliseError, type Pt, type Ring } from './geo/project';
 import { zoneCheck, type ZoneCheck } from './site/zone';
 
@@ -44,6 +44,8 @@ export interface Result {
   stripAreaM2: number;
   /** The planned width the result was computed with (null when none). */
   plannedWidthM: number | null;
+  /** The planned road strip as lng/lat rings (outer rings only), for the map. */
+  stripLngLat: [number, number][][];
   zone: ZoneCheck;
   limits: [ClassLimits, ClassLimits];
   rows: RuleRow[];
@@ -61,9 +63,16 @@ export interface Result {
   plot: PlotGeom | null;
   origin: [number, number] | null;
   mesh: EnvelopeMesh | null;
+  /** [low, high]: each class's allowed space as a mesh, so the 3D can show the class of the design on screen. */
+  meshes: [EnvelopeMesh | null, EnvelopeMesh | null];
 }
 
 const same = (a: Pt, b: Pt) => a[0] === b[0] && a[1] === b[1];
+/** Local metres back to lng/lat, the inverse of toLocal for its origin. */
+function toLngLat(ring: Ring, origin: [number, number]): [number, number][] {
+  const kx = 111320 * Math.cos((origin[1] * Math.PI) / 180);
+  return ring.map(([x, y]) => [origin[0] + x / kx, origin[1] + y / 110574]);
+}
 /**
  * Plot area to 0.01 m2. The lng/lat round trip leaves about 1e-8 m2 of floating error, and the engine floors
  * allowances to whole square metres, so 2,399.99999999 m2 would lose a square metre of floor area. No survey is
@@ -103,7 +112,8 @@ export function compute(input: AppInput): Result {
   const edgeMinM = ring && water.length ? ring.map((_, k) => Math.max(0, ...water.filter((w) => w.edge === k).map((w) => waterSetbackM(input, w.wide)))) : undefined;
   const plannedWidthM = input.plannedWidthM ?? null;
   const strip = input.options.disabledRules.includes('plan.roadstrip') ? 0 : stripDepthM(input.roadWidthM, plannedWidthM);
-  const stripAreaM2 = ring && frontageEdge !== null && strip > 0 ? roundArea(areaWithin(ring, frontageEdge, strip)) : 0;
+  const stripPoly = ring && frontageEdge !== null && strip > 0 ? stripOf(ring, frontageEdge, strip) : [];
+  const stripAreaM2 = roundArea(areaM2(stripPoly));
   const ratioPlotAreaM2 = input.options.stripInPlotArea ? plotAreaM2 : roundArea(plotAreaM2 - stripAreaM2);
   const engine: EngineInput = {
     plotAreaM2: ratioPlotAreaM2, roadWidthM: input.roadWidthM, plannedWidthM, frontageM, hasWaterEdge: water.length > 0,
@@ -123,13 +133,18 @@ export function compute(input: AppInput): Result {
   const mesh = envelope ? envelopeMesh(envelope, origin) : null;
   // Both classes' allowed spaces for the designs (the chosen one is reused).
   const envOf = (c: ClassLimits) => (plot && c.allowed ? (c === chosen && envelope ? envelope : buildEnvelope(plot, c)) : null);
+  const envelopes: [Envelope | null, Envelope | null] = plot && ready ? [envOf(limits[0]), envOf(limits[1])] : [null, null];
   const set = plot && ready
-    ? generateDesigns({ input, plot, ratioPlotAreaM2, limits, envelopes: [envOf(limits[0]), envOf(limits[1])], engine, rows })
+    ? generateDesigns({ input, plot, ratioPlotAreaM2, limits, envelopes, engine, rows })
     : { designs: [], alsoConsidered: [], noBuilding: null };
+  // The designs of the verdict's class come first, so the first one on screen sits inside the envelope shown.
+  set.designs.sort((a, b) => Number(b.sizeClass === chosen.sizeClass) - Number(a.sizeClass === chosen.sizeClass));
+  const meshOf = (e: Envelope | null) => (e === null ? null : e === envelope ? mesh : envelopeMesh(e, origin));
 
   return {
-    problems, plotAreaM2, ratioPlotAreaM2, stripAreaM2, plannedWidthM, zone, limits, rows, envelope,
+    problems, plotAreaM2, ratioPlotAreaM2, stripAreaM2, plannedWidthM, zone,
+    stripLngLat: stripPoly.map((poly) => toLngLat(poly[0]!, origin)), limits, rows, envelope,
     designs: set.designs, alsoConsidered: set.alsoConsidered, noBuilding: set.noBuilding, lastValid: false,
-    chosen, frontageM, plot, origin: ring ? origin : null, mesh,
+    chosen, frontageM, plot, origin: ring ? origin : null, mesh, meshes: [meshOf(envelopes[0]), meshOf(envelopes[1])],
   };
 }

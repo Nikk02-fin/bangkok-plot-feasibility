@@ -5,6 +5,8 @@ import { createStore } from 'zustand/vanilla';
 import type { AppInput } from '../compute';
 import { DEFAULT_OPTIONS } from '../engine/assumptions';
 import type { DesignId } from '../designs/types';
+import plannedRoads from '../../data/site/planned-roads.json';
+import { plannedRoadFor, type PlannedMatch, type PlannedRoad } from '../site/planned';
 import { PRESETS, type Preset } from '../site/presets';
 import { createAppStore, type AppState } from './store';
 import { encodeHash, readLink } from './url';
@@ -42,10 +44,15 @@ export interface UiState {
   needBack: boolean;
   /** The design drawn in 3D and detailed in the memo; null: the first that fits. */
   designId: DesignId | null;
+  /** Where the planned width came from: the preset for the road edge, the user (typed or cleared), or none. */
+  plannedSource: 'preset' | 'typed' | null;
+  /** The planned road the road edge lies on, while the preset is in use. */
+  plannedMatch: PlannedMatch | null;
 }
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
   modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false, designId: null,
+  plannedSource: fromLink?.plannedWidthM !== undefined && fromLink?.plannedWidthM !== null ? 'typed' : null, plannedMatch: null,
 
 }));
 
@@ -56,6 +63,7 @@ export function backToPlot() {
 
 export function pickPreset(p: Preset) {
   const i = app.getState().input;
+  ui.setState({ plannedSource: null, plannedMatch: null, designId: null });
   app.getState().replaceInput(presetInput(p, i));
   ui.setState((s) => ({ mode: 'idle', draft: [], roadEstimated: true, presetId: p.id, frameRequest: s.frameRequest + 1 }));
 }
@@ -77,4 +85,30 @@ export function syncLink(): () => void {
   if (ui.getState().linkNote) write(); // an unreadable link is replaced, so a reload or a copy does not repeat it
   const unsub = app.subscribe((s, prev) => { if (s.input !== prev.input && timer === null) timer = setTimeout(write, 400); });
   return () => { unsub(); if (timer) clearTimeout(timer); };
+}
+
+/**
+ * Planned-width preset (plan M5 step 5): when the road edge is set or changes and the user has not typed a
+ * value, a road edge on a planned road fills its planned width; moving off it clears the preset again.
+ */
+export function syncPlannedPreset(): () => void {
+  const apply = () => {
+    const { input } = app.getState();
+    const s = ui.getState();
+    if (s.plannedSource === 'typed') return;
+    const match = plannedRoadFor(input.ringLngLat, input.frontageEdge, plannedRoads.roads as PlannedRoad[]);
+    if (match && input.plannedWidthM !== match.plannedWidthM) app.getState().setInput({ plannedWidthM: match.plannedWidthM });
+    if (!match && s.plannedSource === 'preset') app.getState().setInput({ plannedWidthM: null });
+    if (match !== null || s.plannedSource !== null) ui.setState({ plannedSource: match ? 'preset' : null, plannedMatch: match });
+  };
+  apply();
+  return app.subscribe((st, prev) => {
+    if (st.input.frontageEdge !== prev.input.frontageEdge || st.input.ringLngLat !== prev.input.ringLngLat) apply();
+  });
+}
+
+/** The user typed or cleared the planned width: never overwritten by the preset after this. */
+export function setPlannedWidth(w: number | null) {
+  app.getState().setInput({ plannedWidthM: w });
+  ui.setState({ plannedSource: 'typed', plannedMatch: null });
 }

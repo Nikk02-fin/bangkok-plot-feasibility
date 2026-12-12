@@ -7,7 +7,8 @@ import { HowBig, HowTall } from '../Answers';
 import { Designs } from '../Designs';
 import { BackToPlot } from '../BackToPlot';
 import { HeightsLegend } from '../HeightsLegend';
-import { RoadInput } from '../Inputs';
+import { PlannedWidth, RoadInput } from '../Inputs';
+import { WaterEdges } from '../WaterEdges';
 import { PlotFacts, Verdict } from '../PlotFacts';
 import { Problems } from '../Problems';
 import { RulesTable } from '../RulesTable';
@@ -35,6 +36,8 @@ function Memo() {
       <PlotFacts testIds />
       <div className="memo-inputs">
         <RoadInput shortHint lead={<TypeSwitch />} />
+        <PlannedWidth />
+        <WaterEdges />
       </div>
       <div className={drawing ? 'memo-answers answers-dimmed' : 'memo-answers'} aria-busy={drawing}>
         {line && (

@@ -15,6 +15,9 @@ await page.waitForFunction(() => {
 await page.evaluate(() => document.fonts.ready);
 await page.waitForFunction(() => !window.__feasibility.map.isMoving());
 await page.waitForFunction(() => new Promise((res) => { const m = window.__feasibility.map; if (m.loaded() && m.areTilesLoaded()) res(true); else m.once('idle', () => res(true)); }), null, { timeout: 30000 });
+// Optional: SHOOT_SCROLL=<selector> scrolls the memo to it; SHOOT_OPEN=<selector> opens a <details>.
+if (process.env.SHOOT_OPEN) await page.evaluate((s) => { for (const d of document.querySelectorAll(s)) d.open = true; }, process.env.SHOOT_OPEN);
+if (process.env.SHOOT_SCROLL) await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'start' }), process.env.SHOOT_SCROLL);
 await page.waitForTimeout(1500);
 await page.screenshot({ path: out });
 console.log(out);

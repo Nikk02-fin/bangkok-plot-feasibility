@@ -79,8 +79,10 @@ export function HowBig() {
 export function HowTall() {
   const a = useAnswers();
   const cap = useApp((s) => s.result.chosen?.heightCapM ?? null);
+  const designs = useApp((s) => s.result.designs);
   if (!a) return null;
   const t = a.tall;
+  const tallest = designs.reduce<(typeof designs)[number] | null>((best, d) => (!best || d.heightM > best.heightM ? d : best), null);
   return (
     <Section n={2} title="How tall">
       <p className="answer-figure" data-testid="fig-height">{t.floors} floors<span className="answer-unit">, {formatM(t.heightM)}</span></p>
@@ -88,6 +90,7 @@ export function HowTall() {
         {cap !== null
           ? `The teal shape is the space the law allows, kept under ${cap} m. Using the full floor area, the building reaches ${formatM(t.heightM)}.`
           : `The teal shape is the space the law allows, up to ${formatM(t.backM)} at the back. Using the full floor area, the building reaches ${formatM(t.heightM)}${t.stepsBack ? `; above ${formatM(t.frontM)} its floors step back from the street` : ''}.`}
+        {tallest && tallest.heightM > t.heightM + 0.01 ? ` On smaller floors it goes higher: the ${tallest.name.toLowerCase()} below reaches ${tallest.floors.filter((f) => f.level > 0).length} floors, ${formatM(tallest.heightM)}.` : ''}
       </p>
     </Section>
   );

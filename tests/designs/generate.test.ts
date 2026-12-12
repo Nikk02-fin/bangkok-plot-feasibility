@@ -100,3 +100,16 @@ describe('every example plot gets designs or a reason', () => {
     }
   });
 });
+
+describe('no shown design fails its own checklist', () => {
+  it('every example plot, at its estimate and at 10, 16 and 30 m, both building types', async () => {
+    const { PRESETS } = await import('../../src/site/presets');
+    const fails: string[] = [];
+    for (const p of PRESETS) for (const w of [p.roadEstimateM, 10, 16, 30]) for (const type of ['condo', 'office'] as const) {
+      const i: AppInput = { ringLngLat: p.ring, frontageEdge: p.frontageEdge, roadWidthM: w, type, withinStation500m: false, options: DEFAULT_OPTIONS, chosenClass: 'auto' };
+      const r = compute(i);
+      for (const d of r.designs) for (const c of checkDesign(d, r, i)) if (c.status === 'fail') fails.push(`${p.id} ${w} m ${type} ${d.id}: ${c.rule} needs ${c.required}, has ${c.actual}`);
+    }
+    expect(fails).toEqual([]);
+  });
+});
