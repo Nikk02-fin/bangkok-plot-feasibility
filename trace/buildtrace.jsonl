@@ -14,3 +14,4 @@
 {"time":"2026-12-12T10:00:21.919Z","phase":"build-m1","event":"commit","agent":"git","model":null,"task":"rules engine passing verifier fixtures","outcome":"7a3513b 19 files changed, 1246 insertions(+), 9 deletions(-)"}
 {"time":"2026-12-12T10:05:43.969Z","phase":"build-m1","event":"commit","agent":"git","model":null,"task":"permeable: half of the ground left open; verifier read fence","outcome":"fea6c35 10 files changed, 89 insertions(+), 3 deletions(-)"}
 {"time":"2026-12-12T10:06:40.186Z","phase":"build-m2","event":"commit","agent":"git","model":null,"task":"site data: OSM buildings, roads, water within the block plus 300 m","outcome":"77fc1ca 4 files changed, 144 insertions(+), 1 deletion(-)"}
+{"time":"2026-12-12T10:13:50.714Z","phase":"build-m2","event":"commit","agent":"git","model":null,"task":"map, three layer, measured fps","outcome":"ea7710a 17 files changed, 442 insertions(+), 5 deletions(-)"}
