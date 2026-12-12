@@ -1,0 +1,283 @@
+[
+  {
+    "id": "rect-w16",
+    "kind": "rectangle",
+    "ring_m": [[0, 0], [40, 0], [40, 60], [0, 60]],
+    "frontage_edge": 0,
+    "road_width_m": 16,
+    "dist_m": [6, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 1344,
+      "plate_area_m2_at": { "10": 1344, "44": 1344, "44.8": 1332.8, "48": 1288, "100": 560, "140": 0, "150": 0 },
+      "height_at": [
+        { "p": [20, 6], "m": 44 },
+        { "p": [20, 54], "m": 140 },
+        { "p": [6, 30], "m": 92 }
+      ]
+    },
+    "clause": "Setbacks 6 m road and neighbour: MR 33 ข้อ 4 (rules.md s3). Sky plane h <= 2(d + W): BMA ข้อ 49 para 1, MR 55 ข้อ 44 (rules.md s4). W = 16 >= 10: high class, no cap (spec s4; MR 33 ข้อ 2 para 1).",
+    "working": "Frontage edge 0 runs (0,0)->(40,0), plot on its left (north), so d = y. Inset of a rectangle (all corners 90 deg, no arcs) = [6,34] x [6,54] = 28 x 48 = 1344. Plate keeps d >= t/2 - 16: t=10 -> -11, all 1344; t=44 -> 6, all 1344; t=44.8 -> 6.4, 28 x (54-6.4)=28 x 47.6 = 1332.8; t=48 -> 8, 28 x 46 = 1288; t=100 -> 34, 28 x 20 = 560; t=140 -> 54, a line, 0; t=150 -> 59 > 54, 0. Heights 2(d+16): y=6 -> 44, y=54 -> 140, y=30 -> 92."
+  },
+  {
+    "id": "rect-w8-low",
+    "kind": "rectangle, low class with cap",
+    "ring_m": [[0, 0], [40, 0], [40, 60], [0, 60]],
+    "frontage_edge": 0,
+    "road_width_m": 8,
+    "dist_m": [2, 3, 3, 3],
+    "expect": {
+      "inset_area_m2": 1870,
+      "plate_area_m2_at": { "3": 1870, "20": 1870, "22": 1836, "22.9": 1820.7, "23": 0, "30": 0 },
+      "height_at": [
+        { "p": [20, 2], "m": 20 },
+        { "p": [20, 2.5], "m": 21 },
+        { "p": [20, 3], "m": 22 },
+        { "p": [20, 3.5], "m": 23 },
+        { "p": [20, 30], "m": 23 }
+      ]
+    },
+    "clause": "Road edge 6 m from the centre line, W < 10: BMA ข้อ 50 para 2 (1), so 6 - 8/2 = 2 m from the boundary. Neighbour 3 m above 9 m: BMA ข้อ 54, MR 55 ข้อ 50. Cap under 23 m: MR 33 ข้อ 1, ข้อ 2 (rules.md s2, s4). Sky plane: BMA ข้อ 49 para 1.",
+    "working": "d = y. Inset = [3,37] x [2,57] = 34 x 55 = 1870. Cap 23 exclusive: t >= 23 -> 0. Else keep y >= t/2 - 8: t=3 -> -6.5 all; t=20 -> 2 all 1870; t=22 -> 3, 34 x 54 = 1836; t=22.9 -> 3.45, 34 x 53.55 = 1820.7. Heights min(2(y+8), 23): y=2 -> 20; 2.5 -> 21; 3 -> 22; 3.5 -> 23 (equal, crease line d = 23/2 - 8 = 3.5); y=30 -> min(76,23) = 23."
+  },
+  {
+    "id": "l-shape-r6",
+    "kind": "L shape, one reflex corner",
+    "ring_m": [[0, 0], [40, 0], [40, 20], [20, 20], [20, 50], [0, 50]],
+    "frontage_edge": 0,
+    "road_width_m": 12,
+    "dist_m": [6, 6, 6, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 471.7257,
+      "plate_area_m2_at": { "36": 471.7257, "40": 415.7257, "52": 247.7257, "56": 225.9206, "100": 48, "112": 0 },
+      "height_at": [
+        { "p": [10, 40], "m": 104 },
+        { "p": [30, 10], "m": 44 },
+        { "p": [15, 15], "m": 54 }
+      ]
+    },
+    "clause": "Setbacks 6 m: MR 33 ข้อ 4. Sky plane: BMA ข้อ 49 para 1. W = 12: high class, no cap. Distance to a segment, arc at the reflex corner: spec s2.2.",
+    "working": "Plot area 40x20 + 20x30 = 1400, CCW. Reflex corner (20,20) between edge 2 (y=20, x 20..40) and edge 3 (x=20, y 20..50). d = y. Pieces: A = [6,34] x [6,14] = 28x8 = 224 (y <= 20-6). B = [6,14] x [14,44] = 8x30 = 240 (x <= 20-6, y <= 50-6). C = square [14,20] x [14,20] minus the quarter disc r=6 round (20,20): for x<20,y<20 the nearest point of edges 2 and 3 is the corner, so only |p-(20,20)| >= 6 binds. C = 36 - 9 pi = 7.7257. Inset = 471.7257 (a mitred inset would give 464). Plates, keep y >= t/2 - 12: t=36 -> 6 all; t=40 -> 8, minus 28x2 = 56 -> 415.7257; t=52 -> 14, B + C = 247.7257; t=56 -> 16, B: 8x28 = 224, C above y=16: u=20-x in [0,6], v=20-y in [0,4], u^2+v^2 >= 36: 24 - int_0^4 sqrt(36-v^2) dv = 24 - (2 sqrt20 + 18 asin(2/3)) = 24 - 22.0794 = 1.9206 -> 225.9206; t=100 -> 38, 8x6 = 48; t=112 -> 44, 0. Heights 2(y+12): y=40 -> 104, y=10 -> 44, (15,15) is in C (dist to corner sqrt50 > 6), y=15 -> 54."
+  },
+  {
+    "id": "triangle-slanted-front",
+    "kind": "triangle, frontage on the hypotenuse, low class",
+    "ring_m": [[0, 0], [30, 0], [0, 40]],
+    "frontage_edge": 1,
+    "road_width_m": 8,
+    "dist_m": [3, 2, 3],
+    "expect": {
+      "inset_area_m2": 330.0417,
+      "plate_area_m2_at": { "10": 330.0417, "20": 330.0417, "22": 294, "22.9": 278.4609, "23": 0 },
+      "height_at": [
+        { "p": [25, 3], "m": 20.4 },
+        { "p": [3, 32], "m": 20.8 },
+        { "p": [24, 3], "m": 22 },
+        { "p": [3, 3], "m": 23 }
+      ]
+    },
+    "clause": "Road edge 2 m (6 m from the centre line of an 8 m road): BMA ข้อ 50 para 2 (1). Neighbour 3 m: BMA ข้อ 54. Cap under 23 m: MR 33 ข้อ 1, ข้อ 2. Sky plane from the frontage line: BMA ข้อ 49 para 1.",
+    "working": "Area 600, CCW. Frontage edge 1 runs (30,0)->(0,40); its line is 4x + 3y = 120, left side is towards the origin, d = (120 - 4x - 3y)/5. All angles <= 90 deg so every interior point projects inside each segment: inset = half-plane intersection. x >= 3, y >= 3, 4x + 3y <= 110. Vertices (3,3), (25.25,3), (3,32.6667): legs 22.25 and 29.6667, area 330.0417 (check: similar, k = (1200 - (30x3 + 50x2 + 40x3))/1200 = 0.74167, 600 k^2 = 330.0417). Plate keeps d >= t/2 - 8, i.e. 4x + 3y <= 120 - 5(t/2 - 8): t=10 -> d >= -3, all; t=20 -> d >= 2, all; t=22 -> d >= 3, 4x+3y <= 105: legs 21 and 28, 294; t=22.9 -> d >= 3.45, 4x+3y <= 102.75: legs 20.4375 and 27.25, 278.4609; t=23 -> cap, 0. Heights min(2(d+8),23): (25,3) d=11/5=2.2 -> 20.4; (3,32) d=12/5=2.4 -> 20.8; (24,3) d=3 -> 22; (3,3) d=19.8 -> 23."
+  },
+  {
+    "id": "notch-r4",
+    "kind": "concave notch in the back edge, two reflex corners",
+    "ring_m": [[0, 0], [40, 0], [40, 30], [25, 30], [25, 20], [15, 20], [15, 30], [0, 30]],
+    "frontage_edge": 0,
+    "road_width_m": 16,
+    "dist_m": [4, 4, 4, 4, 4, 4, 4, 4],
+    "expect": {
+      "inset_area_m2": 530.8673,
+      "plate_area_m2_at": { "40": 530.8673, "48": 402.8673, "64": 146.8673, "68": 112.6942, "84": 0 },
+      "height_at": [
+        { "p": [20, 10], "m": 52 },
+        { "p": [8, 24], "m": 80 },
+        { "p": [12, 17], "m": 66 }
+      ]
+    },
+    "clause": "Geometry of spec s2.2 (uniform 4 m test distance). Sky plane: BMA ข้อ 49 para 1. W = 16: high class, no cap.",
+    "working": "Plot 40x30 minus a 10x10 notch = 1100, CCW. Reflex corners (25,20) and (15,20). d = y. Band [4,36] x [4,16] = 32x12 = 384 (y <= 20-4 under the notch floor); left arm [4,11] x [16,26] = 70; right arm [29,36] x [16,26] = 70; two fillets, each square 4x4 minus quarter disc r=4: 16 - 4 pi = 3.4336. Total 524 + 6.8673 = 530.8673. Plates, keep y >= t/2 - 16: t=40 -> 4 all; t=48 -> 8, minus 32x4 = 128 -> 402.8673; t=64 -> 16, arms 140 + fillets 6.8673 = 146.8673; t=68 -> 18, arms 2 x 7x8 = 112, each fillet above y=18: 8 - int_0^2 sqrt(16-v^2) dv = 8 - (sqrt12 + 8 asin(1/2)) = 8 - 7.6529 = 0.3471, two = 0.6942 -> 112.6942; t=84 -> 26, 0. Heights 2(y+16): y=10 -> 52, y=24 -> 80, (12,17) is in a fillet (dist to (15,20) = sqrt18 > 4), y=17 -> 66."
+  },
+  {
+    "id": "rect-per-edge-front-2",
+    "kind": "per-edge distances that differ, frontage on edge 2",
+    "ring_m": [[0, 0], [30, 0], [30, 50], [0, 50]],
+    "frontage_edge": 2,
+    "road_width_m": 20,
+    "dist_m": [1, 2, 6, 4],
+    "expect": {
+      "inset_area_m2": 1032,
+      "plate_area_m2_at": { "40": 1032, "52": 1032, "60": 936, "130": 96, "138": 0 },
+      "height_at": [
+        { "p": [10, 44], "m": 52 },
+        { "p": [27, 20], "m": 100 },
+        { "p": [10, 1], "m": 138 }
+      ]
+    },
+    "clause": "Frontage 6 m: MR 33 ข้อ 4. Other distances are arbitrary per-edge test values (spec s2.2: one distance per edge). Sky plane from the frontage line: BMA ข้อ 49 para 1. W = 20: high class, no cap.",
+    "working": "Frontage edge 2 runs (30,50)->(0,50), heading west, plot on its left (south): d = 50 - y. Edge 0 (y=0) 1 m, edge 1 (x=30) 2 m, edge 2 (y=50) 6 m, edge 3 (x=0) 4 m. Inset = [4,28] x [1,44] = 24 x 43 = 1032. Plate keeps 50 - y >= t/2 - 20: t=40 -> d >= 0, all; t=52 -> d >= 6, all; t=60 -> d >= 10, y <= 40, 24 x 39 = 936; t=130 -> d >= 45, y <= 5, 24 x 4 = 96; t=138 -> y <= 1, 0. Heights 2(50 - y + 20): y=44 -> 52, y=20 -> 100, y=1 -> 138."
+  },
+  {
+    "id": "empty-thin",
+    "kind": "inset empty: long plot narrower than two setbacks",
+    "ring_m": [[0, 0], [100, 0], [100, 11], [0, 11]],
+    "frontage_edge": 0,
+    "road_width_m": 12,
+    "dist_m": [6, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 0,
+      "plate_area_m2_at": { "0": 0, "30": 0 },
+      "height_at": [
+        { "p": [50, 5.5], "m": 35 }
+      ]
+    },
+    "clause": "Setbacks 6 m: MR 33 ข้อ 4. Spec s2.2: the inset may be empty. heightAt is defined for any point (spec s2.3).",
+    "working": "Needs y >= 6 and y <= 11 - 6 = 5: empty, area 0, every plate 0. Plot area 1100 is large, so an area-only shortcut would not see it. heightAt(50,5.5) = 2(5.5 + 12) = 35 (defined everywhere even with an empty footprint)."
+  },
+  {
+    "id": "empty-touch",
+    "kind": "inset collapses to a single point",
+    "ring_m": [[0, 0], [12, 0], [12, 12], [0, 12]],
+    "frontage_edge": 0,
+    "road_width_m": 12,
+    "dist_m": [6, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 0,
+      "plate_area_m2_at": { "0": 0 },
+      "height_at": [
+        { "p": [6, 6], "m": 36 }
+      ]
+    },
+    "clause": "Setbacks 6 m: MR 33 ข้อ 4. Spec s2.2.",
+    "working": "x in [6,6], y in [6,6]: one point, area 0. heightAt(6,6) = 2(6+12) = 36."
+  },
+  {
+    "id": "l-shape-mixed",
+    "kind": "L shape, differing distances on the two edges of the reflex corner",
+    "ring_m": [[0, 0], [40, 0], [40, 20], [20, 20], [20, 50], [0, 50]],
+    "frontage_edge": 0,
+    "road_width_m": 12,
+    "dist_m": [6, 6, 2, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 511.2253,
+      "plate_area_m2_at": { "36": 511.2253, "40": 455.2253, "52": 287.2253, "60": 208.2261, "100": 48, "112": 0 },
+      "height_at": [
+        { "p": [10, 30], "m": 84 },
+        { "p": [30, 10], "m": 44 },
+        { "p": [26, 17], "m": 58 }
+      ]
+    },
+    "clause": "Spec s2.2: distance to edge i taken as a segment, so the end point (20,20) of edge 3 keeps 6 m all round it. Sky plane: BMA ข้อ 49 para 1. W = 12: no cap.",
+    "working": "Edge 2 (y=20, x 20..40) 2 m, edge 3 (x=20, y 20..50) 6 m. For any point with y<20 the nearest point of edge 3 is its end (20,20), so a disc r=6 round (20,20) is excluded, also for x>20 where only edge 2's 2 m strip would apply in a mitred offset. R1 = [6,14] x [6,44] = 8x38 = 304. R2 = x in (14,20), y in [6,20), outside the disc: 6x14 - 9 pi = 55.7257. R3 = [20,34] x [6,18] outside the disc: 14x12 - (9 pi - int_0^2 sqrt(36-v^2) dv) = 168 - (28.2743 - 11.7739) = 151.4996, where int_0^2 = sqrt32 + 18 asin(1/3) = 11.7739. Total 511.2253 (mitred inset would be 544). Plates, keep y >= t/2 - 12: t=36 -> 6 all; t=40 -> 8, minus 28x2 = 56 -> 455.2253; t=52 -> 14: R1 8x30 = 240, R2 36 - 9 pi = 7.7257, R3 14x4 - 16.5004 = 39.4996 -> 287.2253; t=60 -> 18: R1 8x26 = 208, R2 strip v in (0,2]: 12 - 11.7739 = 0.2261, R3 0 -> 208.2261; t=100 -> 38, 8x6 = 48; t=112 -> 44, 0. Heights 2(y+12): y=30 -> 84, y=10 -> 44, (26,17): dist to (20,20) = sqrt45 > 6 and y <= 18, in footprint, y=17 -> 58."
+  },
+  {
+    "id": "trapezoid-obtuse-arc",
+    "kind": "convex plot, obtuse corner, one non-zero distance: arc at a convex corner",
+    "ring_m": [[0, 0], [40, 0], [30, 20], [0, 20]],
+    "frontage_edge": 0,
+    "road_width_m": 10,
+    "dist_m": [0, 0, 5, 0],
+    "expect": {
+      "inset_area_m2": 544.2044,
+      "plate_area_m2_at": { "20": 544.2044, "40": 169.2044, "50": 0.4544, "60": 0 },
+      "height_at": [
+        { "p": [20, 10], "m": 40 },
+        { "p": [5, 2], "m": 24 },
+        { "p": [32, 15.2], "m": 50.4 }
+      ]
+    },
+    "clause": "Spec s2.2: distance to a segment includes its end points; dist 0 allowed (dist[i] >= 0). Sky plane: BMA ข้อ 49 para 1. W = 10: high class (10 or more), no cap.",
+    "working": "Area (40+30)/2 x 20 = 700, CCW. Only edge 2 (y=20, x 0..30) has a distance, 5 m. Excluded: strip [0,30] x [15,20] = 150, and for x>30 the disc r=5 round the end (30,20) inside the plot: the sector between straight down (270 deg) and edge 1's direction to (40,0) (atan2(-20,10) = 296.565 deg), angle atan(1/2) = 0.463648 rad, area 0.5 x 25 x 0.463648 = 5.7956. Inset = 700 - 150 - 5.7956 = 544.2044 (a half-plane offset would give 543.75). Plates, d = y, keep y >= t/2 - 10: t=20 -> 0 all; t=40 -> 10: plot above y=10 is int_10^20 (40 - y/2) dy = 325, minus 150 and 5.7956 -> 169.2044; t=50 -> 15: int_15^20 (40 - y/2) dy = 156.25, minus 150 and 5.7956 = 0.4544 (the sliver right of x=30 outside the disc; mitred gives 0); t=60 -> 20, 0. Heights 2(y+10): y=10 -> 40, y=2 -> 24, (32,15.2): x <= 40 - 7.6, dist to (30,20) = sqrt(4 + 23.04) = 5.2 >= 5, y=15.2 -> 50.4."
+  },
+  {
+    "id": "rect-rotated-345",
+    "kind": "rectangle rotated (cos 0.8, sin 0.6), oblique frontage line",
+    "ring_m": [[0, 0], [32, 24], [-4, 72], [-36, 48]],
+    "frontage_edge": 0,
+    "road_width_m": 16,
+    "dist_m": [6, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 1344,
+      "plate_area_m2_at": { "44": 1344, "44.8": 1332.8, "48": 1288, "100": 560, "140": 0 },
+      "height_at": [
+        { "p": [12.4, 16.8], "m": 44 },
+        { "p": [-16.4, 55.2], "m": 140 },
+        { "p": [-13.2, 27.6], "m": 92 }
+      ]
+    },
+    "clause": "As rect-w16 (MR 33 ข้อ 4, BMA ข้อ 49 para 1), rotated.",
+    "working": "rect-w16 rotated by (x,y) -> (0.8x - 0.6y, 0.6x + 0.8y). Areas unchanged. Frontage direction (0.8,0.6), left normal (-0.6,0.8), d = -0.6x + 0.8y. Local (20,6) -> (12.4,16.8), d = -7.44 + 13.44 = 6 -> 44. Local (20,54) -> (-16.4,55.2), d = 9.84 + 44.16 = 54 -> 140. Local (6,30) -> (-13.2,27.6), d = 7.92 + 22.08 = 30 -> 92."
+  },
+  {
+    "id": "rect-translated",
+    "kind": "rectangle far from the origin: d is from the frontage line, not from y = 0",
+    "ring_m": [[1000, 2000], [1040, 2000], [1040, 2060], [1000, 2060]],
+    "frontage_edge": 0,
+    "road_width_m": 16,
+    "dist_m": [6, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 1344,
+      "plate_area_m2_at": { "44.8": 1332.8, "48": 1288, "100": 560 },
+      "height_at": [
+        { "p": [1020, 2006], "m": 44 },
+        { "p": [1020, 2054], "m": 140 }
+      ]
+    },
+    "clause": "As rect-w16.",
+    "working": "rect-w16 shifted by (1000,2000). d = y - 2000. Same areas and heights as rect-w16."
+  },
+  {
+    "id": "rect-collinear-split-front",
+    "kind": "rectangle with a collinear vertex splitting the road edge; frontage is the second half",
+    "ring_m": [[0, 0], [20, 0], [40, 0], [40, 60], [0, 60]],
+    "frontage_edge": 1,
+    "road_width_m": 16,
+    "dist_m": [6, 6, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 1344,
+      "plate_area_m2_at": { "44.8": 1332.8, "48": 1288, "100": 560 },
+      "height_at": [
+        { "p": [6, 6], "m": 44 },
+        { "p": [30, 54], "m": 140 }
+      ]
+    },
+    "clause": "As rect-w16. Spec s1: the frontage line is the frontage edge extended without end, so d at x = 6 (beyond edge 1's span 20..40) is still y.",
+    "working": "Edges 0 and 1 both lie on y = 0, each 6 m: same inset as rect-w16, [6,34] x [6,54] = 1344. d = y everywhere, including (6,6) which is not above edge 1 itself: 2(6+16) = 44."
+  },
+  {
+    "id": "rect-w10-boundary",
+    "kind": "road exactly 10 m: high class, no cap",
+    "ring_m": [[0, 0], [40, 0], [40, 60], [0, 60]],
+    "frontage_edge": 0,
+    "road_width_m": 10,
+    "dist_m": [6, 6, 6, 6],
+    "expect": {
+      "inset_area_m2": 1344,
+      "plate_area_m2_at": { "23": 1344, "40": 1232, "128": 0 },
+      "height_at": [
+        { "p": [20, 40], "m": 100 },
+        { "p": [20, 6], "m": 32 }
+      ]
+    },
+    "clause": "W >= 10: high-rise allowed, MR 33 ข้อ 2 para 1; spec s4 '10 or more is the high class with no cap'. Sky plane: BMA ข้อ 49 para 1.",
+    "working": "d = y. Inset 1344. Keep y >= t/2 - 10: t=23 -> 1.5 all (no cap, so 23 is not cut); t=40 -> 10, 28 x 44 = 1232; t=128 -> 54, 0. Heights 2(y+10): y=40 -> 100 (above 23: proves no cap), y=6 -> 32."
+  },
+  {
+    "id": "rect-w9.99-boundary",
+    "kind": "road just under 10 m: low class, cap 23",
+    "ring_m": [[0, 0], [40, 0], [40, 60], [0, 60]],
+    "frontage_edge": 0,
+    "road_width_m": 9.99,
+    "dist_m": [1.005, 3, 3, 3],
+    "expect": {
+      "inset_area_m2": 1903.83,
+      "plate_area_m2_at": { "22": 1903.66, "22.99": 1886.83, "23": 0 },
+      "height_at": [
+        { "p": [20, 40], "m": 23 },
+        { "p": [20, 1.005], "m": 21.99 },
+        { "p": [20, 1.5], "m": 22.98 }
+      ]
+    },
+    "clause": "W < 10: cap under 23 m, MR 33 ข้อ 1, ข้อ 2. Road edge 6 m from the centre line: 6 - 9.99/2 = 1.005 m, BMA ข้อ 50 para 2 (1). Neighbour 3 m: BMA ข้อ 54.",
+    "working": "d = y. Inset [3,37] x [1.005,57] = 34 x 55.995 = 1903.83. Keep y >= t/2 - 9.99: t=22 -> 1.01, 34 x 55.99 = 1903.66; t=22.99 -> 1.505, 34 x 55.495 = 1886.83; t=23 -> cap, 0. Heights min(2(y + 9.99), 23): y=40 -> 23; y=1.005 -> 21.99; y=1.5 -> 22.98."
+  }
+]

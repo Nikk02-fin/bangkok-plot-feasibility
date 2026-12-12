@@ -51,3 +51,31 @@ Same method, after the design changes (two extrusion layers with map light, labe
 | Live (`c48ceff`) | 2 (Retina) | Envelope every frame, 5 s | 300 | 59.9 | 17.6 | 17.8 |
 
 Result: passes; the design changes cost nothing measurable at the 60 Hz cap.
+
+## M3 geometry share of compute(), 2026-12-12
+
+`tests/geo/perf.test.ts`, Node (V8), MacBook Air M5 on mains power. `compute()` itself is an M4 file; this times everything it will call in the geo layer for one input on a 12-vertex, about 2,700 m² plot with a 16 m road: normalise, both class limits, one envelope per class, a plate for every floor up to the envelope top (50 plates), and the envelope mesh. 200 runs after 20 warm-up runs.
+
+| Stage | Time |
+|---|---|
+| Whole pass, median | 118.4 ms |
+| Whole pass, p95 | 132.9 ms |
+| One inset (12 edge rectangles, 12 corner discs, polyclip-ts with snapping) | 39.7 ms |
+| One plate (half-plane intersection, polyclip-ts) | 1.3 ms |
+| Envelope mesh | 0.06 ms |
+
+Result: **fails** the 8 ms budget by 15 times. Cause: polyclip-ts does every coordinate operation in BigNumber arithmetic; the inset alone is 5 times the budget. Before snapping was switched on (needed so rotated and many-sided plots stop throwing), the same inset took 22 ms and the whole pass 134 ms with 48-segment end arcs.
+
+## M3 geometry share of compute(), after the Clipper2 swap, 2026-12-12
+
+Same test and plot as above (`tests/geo/perf.test.ts`), now on `clipper2-ts` 3.0.0. Apple M5, Node 26.14.0 (V8), on mains power. 200 runs after 20 warm-up runs; three separate runs gave the same figures to 0.02 ms.
+
+| Stage | Median | p95 | Max |
+|---|---|---|---|
+| Whole pass, 12-vertex plot, both classes, 50 plates, mesh | 0.69 ms | 0.89 ms | 1.28 ms |
+| One envelope (inset with 12 edge rectangles and 12 corner discs) | 0.13 ms | 0.17 ms | 0.29 ms |
+| One plate at 60 m | 0.01 ms | 0.01 ms | 0.07 ms |
+| Envelope mesh | 0.02 ms | 0.02 ms | 0.08 ms |
+| Large plot (same shape x 4, about 43,000 m², edges over 95 m, 164 plates) | 1.92 ms | 2.32 ms | 2.81 ms |
+
+Result: **passes**, 0.69 ms against the 8 ms budget (before: 118 ms on polyclip-ts). The large plot is reported, not gated: segments over 95 m make Clipper2 use exact BigInt products, and it still runs in under 3 ms. The 2,000-plot property test went from 54.5 s to 1.5 s.

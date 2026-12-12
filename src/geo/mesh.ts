@@ -1,0 +1,116 @@
+// Spec 2.6: closed triangle mesh of an envelope. Floor at z = 0, roof at heightAtM, walls along every
+// footprint boundary. Floor, roof and walls share one set of vertices, so the mesh is watertight:
+// 1. Every footprint ring gets a point wherever it crosses the crease d = dc (sky plane meets the cap).
+// 2. One earcut triangulation of each polygon serves the floor (z = 0) and the roof (z = heightAtM).
+// 3. Roof triangles that straddle the crease are split along it, so each roof piece is planar and exact.
+//    A split point on an edge two triangles share is made once and reused, so no T-junctions appear.
+import earcut from 'earcut';
+import { dForHeight, type Envelope } from './envelope';
+import type { Pt, Ring } from './project';
+
+/** Triangle mesh in metres: x east, y north, z up, relative to origin [lng, lat]. */
+export interface EnvelopeMesh { positions: Float32Array; indices: Uint32Array; origin: [number, number] }
+
+/** Points this close to the crease (metres) count as on it. */
+const ON_CREASE_M = 1e-9;
+
+/** Insert a point wherever an edge crosses d = dc. */
+function withCrease(ring: Ring, env: Envelope, dc: number | null): Ring {
+  if (dc === null) return ring;
+  const out: Ring = [];
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i]!, q = ring[(i + 1) % ring.length]!;
+    out.push(p);
+    const sp = env.dAt(p) - dc, sq = env.dAt(q) - dc;
+    if ((sp < -ON_CREASE_M && sq > ON_CREASE_M) || (sp > ON_CREASE_M && sq < -ON_CREASE_M)) {
+      const t = sp / (sp - sq);
+      out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+    }
+  }
+  return out;
+}
+
+export function envelopeMesh(env: Envelope, origin: [number, number]): EnvelopeMesh {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const vert = (x: number, y: number, z: number) => { pos.push(x, y, z); return pos.length / 3 - 1; };
+  const dc = env.capM === null ? null : dForHeight(env.capM, env.roadWidthM);
+
+  for (const poly of env.footprint) {
+    const rings = poly.map((r) => withCrease(r, env, dc));
+    const xy: Pt[] = [];
+    const flat: number[] = [];
+    const holes: number[] = [];
+    const starts: number[] = [];
+    rings.forEach((ring, k) => {
+      if (k > 0) holes.push(xy.length);
+      starts.push(xy.length);
+      for (const p of ring) { xy.push(p); flat.push(p[0], p[1]); }
+    });
+    const bottom = xy.map(([x, y]) => vert(x, y, 0));
+    const top = xy.map((p) => vert(p[0], p[1], env.heightAtM(p)));
+    const side = xy.map((p) => {
+      if (dc === null) return 0;
+      const s = env.dAt(p) - dc;
+      return Math.abs(s) <= ON_CREASE_M ? 0 : Math.sign(s);
+    });
+
+    // Split points on the crease, one per straddling edge, keyed by the edge's sorted vertex pair.
+    const split = new Map<string, number>();
+    const crease = (i: number, j: number) => {
+      const [a, b] = i < j ? [i, j] : [j, i];
+      const key = `${a},${b}`;
+      let v = split.get(key);
+      if (v === undefined) {
+        const pa = xy[a]!, pb = xy[b]!;
+        const sa = env.dAt(pa) - dc!, sb = env.dAt(pb) - dc!;
+        const t = sa / (sa - sb);
+        const p: Pt = [pa[0] + t * (pb[0] - pa[0]), pa[1] + t * (pb[1] - pa[1])];
+        v = vert(p[0], p[1], env.heightAtM(p));
+        split.set(key, v);
+      }
+      return v;
+    };
+
+    const tri = earcut(flat, holes, 2);
+    for (let t = 0; t < tri.length; t += 3) {
+      let [a, b, c] = [tri[t]!, tri[t + 1]!, tri[t + 2]!];
+      const ccw = (xy[b]![0] - xy[a]![0]) * (xy[c]![1] - xy[a]![1]) - (xy[b]![1] - xy[a]![1]) * (xy[c]![0] - xy[a]![0]) > 0;
+      if (!ccw) [b, c] = [c, b];
+      idx.push(bottom[a]!, bottom[c]!, bottom[b]!); // floor faces down
+      roofTriangle(a, b, c);
+    }
+
+    function roofTriangle(a: number, b: number, c: number): void {
+      const s = [side[a]!, side[b]!, side[c]!];
+      const straddles = s.includes(1) && s.includes(-1);
+      if (!straddles) { idx.push(top[a]!, top[b]!, top[c]!); return; }
+      // Rotate so the lone vertex (the one whose side no other vertex shares) comes first.
+      const v = [a, b, c];
+      for (let k = 0; k < 3; k++) {
+        const [p, q, r] = [v[k]!, v[(k + 1) % 3]!, v[(k + 2) % 3]!];
+        const [sp, sq, sr] = [side[p]!, side[q]!, side[r]!];
+        if (sp === 0) { // p on the crease, q and r on opposite sides: split qr
+          const m = crease(q, r);
+          idx.push(top[p]!, top[q]!, m, top[p]!, m, top[r]!);
+          return;
+        }
+        if (sq === sr && sq === -sp) { // p alone on its side: split pq and pr
+          const m1 = crease(p, q), m2 = crease(p, r);
+          idx.push(top[p]!, m1, m2, m1, top[q]!, top[r]!, m1, top[r]!, m2);
+          return;
+        }
+      }
+    }
+
+    // Walls: outer rings are counter-clockwise and holes clockwise, so the right of each edge faces out.
+    rings.forEach((ring, k) => {
+      const s0 = starts[k]!;
+      for (let i = 0; i < ring.length; i++) {
+        const p = s0 + i, q = s0 + ((i + 1) % ring.length);
+        idx.push(bottom[p]!, bottom[q]!, top[q]!, bottom[p]!, top[q]!, top[p]!);
+      }
+    });
+  }
+  return { positions: new Float32Array(pos), indices: new Uint32Array(idx), origin };
+}

@@ -6,7 +6,7 @@
 
 **Architecture:** Three layers with one-way dependencies. `engine` is pure functions over a cited rules table (`data/rules/y10.json`, mirrored by `docs/research/rules.md`). `geo` turns a plot ring and the engine's limits into an inset footprint, a sky-plane envelope and floor plates. `designs` generates massings from plates and checks them independently. The UI (MapLibre map, three.js custom layer, React panels) only calls `compute(input)` and renders the result; no rule lives in a component.
 
-**Tech Stack:** Vite, TypeScript (strict), React, Zustand, MapLibre GL JS, three.js (MapLibre custom layer), polyclip-ts (polygon union and difference), earcut, Vitest, Playwright. Basemap: Protomaps PMTiles extract served from the same GitHub Pages site (no key). Hosting: GitHub Pages via Actions.
+**Tech Stack:** Vite, TypeScript (strict), React, Zustand, MapLibre GL JS, three.js (MapLibre custom layer), clipper2-ts (polygon union and difference; replaced polyclip-ts in M3, see `docs/decisions.md`), earcut, Vitest, Playwright. Basemap: Protomaps PMTiles extract served from the same GitHub Pages site (no key). Hosting: GitHub Pages via Actions.
 
 **Spec:** `docs/brief.md` (sections 3 and 4), `docs/intake.md` (requirements R1 to R23, calls A1 to A13), `docs/research/rules.md` (every rule, conflict C1 to C4, unknown U1 to U11), `docs/research/zone-pick.md`, `docs/decisions.md`.
 
@@ -45,7 +45,7 @@ Clock started Sat 12 Dec 14:14 IST. Deadline Mon 14 Dec 14:14 IST. Target submit
 |---|---|---|---|---|
 | Sat 15:00 to 15:30 | Candidate reviews this plan | planning | Fable 5.2 | Plan accepted or edited |
 | Sat 15:30 to 16:15 | **M0** scaffold and deploy | S1 | Fable 5.2, effort high | Live URL returns 200 and shows the commit hash |
-| Sat 16:15 to 18:45 | **M1** verifier fixtures, rules engine | S1 | Fable 5.2 + verifier (opus) | Engine passes every verifier fixture; owner-vs-verifier table logged |
+| Sat 16:15 to 18:45 | **M1** verifier fixtures, rules engine | S1 | Fable 5.2 + verifier (opus) | Engine passes every verifier fixture; working-chat-vs-verifier table logged |
 | Sat 18:45 to 20:00 | **M2** perf spike: map, three layer, one envelope | S1 | Fable 5.2 | `docs/perf.md` has a measured fps on this laptop, at or above 50 |
 | Sat 20:00 to 20:30 | Break | | | |
 | Sat 20:30 to Sun 00:30 | **M3** geometry for any plot shape | S2 | Fable 5.2, effort xhigh + verifier | Verifier geometry fixtures and the property test pass |
@@ -170,7 +170,7 @@ it('parking toggle moves usable area by the parking area', () => {
 ```
 
 - [ ] **Step 4:** Run `npx vitest run tests/engine`. Expected: FAIL (functions missing).
-- [ ] **Step 5:** Implement `rules.ts` and `limits.ts`. A disabled rule id is skipped wherever it would bind. Then, and only then, open `docs/research/worked-example.md` and write the owner-vs-verifier table (key, owner, verifier, same or different) into `docs/decisions.md`. For each difference, read the clause and record which value stands and why; if the clause does not settle it, flag it for the candidate.
+- [ ] **Step 5:** Implement `rules.ts` and `limits.ts`. A disabled rule id is skipped wherever it would bind. Then, and only then, open `docs/research/worked-example.md` and write the working-chat-vs-verifier table (key, working chat, verifier, same or different) into `docs/decisions.md`. For each difference, read the clause and record which value stands and why; if the clause does not settle it, flag it for the candidate.
 - [ ] **Step 6:** Run `npx vitest run tests/engine`. Expected: PASS.
 - [ ] **Step 7 (Review Focus 2):** Add tests: `inputProblems` returns `['no-road-width']` for `roadWidthM: null`, `['bad-road-width']` for `0` and for `200`, `['frontage-under-12']` blocks only the high class for `frontageM: 9`; `classLimits` never returns NaN for those inputs. Run, pass.
 - [ ] **Step 8: Check.** All engine tests green in CI; mismatch table in `docs/decisions.md`. Commit: `rules engine passing verifier fixtures`.
@@ -221,7 +221,7 @@ export function plateAt(env: Envelope, topM: number): MultiPoly;        // footp
 export function envelopeMesh(env: Envelope, origin: [number, number]): EnvelopeMesh;
 ```
 
-Algorithm the signatures do not fix: `insetPerEdge` = plot minus the union of one stadium per edge (rectangle of half-width `distM[i]` around the edge plus a 16-segment half-disc at each end), using polyclip-ts. `plateAt` = footprint intersected with the half-plane `d >= topM / 2 - W`, where `d` is the signed distance from the frontage line into the plot.
+Algorithm the signatures do not fix: `insetPerEdge` = plot minus the union of one stadium per edge (rectangle of half-width `distM[i]` around the edge plus a 16-segment half-disc at each end), using polyclip-ts. (Built in M3 as edge rectangles plus one disc per corner, on clipper2-ts: see `docs/decisions.md`.) `plateAt` = footprint intersected with the half-plane `d >= topM / 2 - W`, where `d` is the signed distance from the frontage line into the plot.
 
 - [ ] **Step 1:** `echo build-m3 > trace/phase`. Write `docs/spec/geometry.md`: the definitions above in words, with units and the frontage convention. No expected numbers.
 - [ ] **Step 2:** Dispatch the `verifier` with: inputs `docs/spec/geometry.md` and `docs/research/rules.md` sections 2 to 4; output `tests/fixtures/geometry.json`, a list of `{ id, ring_m, frontage_edge, road_width_m, dist_m, expect: { inset_area_m2, plate_area_m2_at: { "<topM>": <area> }, height_at: [ { p: [x, y], m: <height> } ] }, clause }` for: a rectangle, an L shape, a triangle, a concave notch, per-edge distances that differ, and one plot whose inset is empty. Areas to 0.1 m2.
@@ -260,6 +260,8 @@ it('L shape, 3 m all round', () => {
 ### Task M4: Site, zone, drawing, state (Sun 06:30 to 10:30, S3)
 
 **Files:** Create `src/ui/tokens.css`, `src/ui/tokens.ts`, `src/site/zone.ts`, `src/site/site.ts`, `src/state/store.ts`, `src/state/url.ts`, `src/map/draw.ts`, `src/compute.ts`, `public/data/zone-y10-4.geojson`, `tests/site/zone.test.ts`, `tests/e2e/draw.spec.ts`.
+
+**Heights (candidate's call, 2026-12-12):** before 3D-GloBFP, find where the Bangkok City Planning Department's building data comes from (the other public attempt credits "BMA City Planning" for heights). If it is reachable without a VPN and its licence allows a public tool, use it. Otherwise use 3D-GloBFP, labelled modelled, with its error range on screen. Sources so far: `docs/research/building-heights.md`.
 
 **Interfaces:** Consumes M1 and M3. Produces:
 

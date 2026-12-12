@@ -1,4 +1,4 @@
-# Worked example: integration owner's answers
+# Worked example: working chat's answers
 
 Problem: `worked-example-problem.md`. Written and committed before the verifier ran. The verifier was given the sources and the problem, not this file.
 

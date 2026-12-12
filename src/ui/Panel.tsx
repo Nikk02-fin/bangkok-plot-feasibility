@@ -30,7 +30,9 @@ export function Panel({ widthM, depthM, roadWidthM }: { widthM: number; depthM: 
         <div className="stat">
           <span className="stat-label">Height at full floor area</span>
           <span className="stat-value">{fmt(reach.heightM)} m · {reach.floors} floors</span>
-          <span className="stat-note">widest floors; sky plane allows {fmt(front)} m at the street to {fmt(back)} m at the back</span>
+          <span className="stat-note">
+            {reach.heightM > front ? `top floors step back from the street to stay under the sky plane` : 'widest floors'}; sky plane allows {fmt(front)} m at the street to {fmt(back)} m at the back
+          </span>
         </div>
         <div className="stat"><span className="stat-label">Setback</span><span className="stat-value">{fmt(c.setbackRoadM)} m</span><span className="stat-note">{c.setbackRoadM === c.setbackNeighbourM ? 'all edges' : `road, ${fmt(c.setbackNeighbourM)} m others`}</span></div>
         <div className="stat"><span className="stat-label">Open space</span><span className="stat-value">{fmt(os.m2)} m²</span><span className="stat-note">at least, half of it planted</span></div>
