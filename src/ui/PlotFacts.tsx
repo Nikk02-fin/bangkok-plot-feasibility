@@ -21,7 +21,7 @@ export function PlotFacts({ testIds = false }: { testIds?: boolean }) {
   );
 }
 
-/** The verdict sentence, with the road estimate caveat while the width is the example's guess. */
+/** The verdict sentence: the page's main heading, announced when it changes. */
 export function Verdict({ text, className }: { text: string; className: string }) {
-  return <h2 className={className} aria-live="polite">{text}</h2>;
+  return <h1 className={className} aria-live="polite">{text}</h1>;
 }

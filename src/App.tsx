@@ -36,7 +36,7 @@ export function App() {
   return (
     <div className="app">
       <header className="bar">
-        <h1 className="brand">Plot feasibility</h1>
+        <span className="brand">Plot feasibility</span>
         <span data-testid="zone-badge" className="chip">{BLOCK_NAME} (approximate)</span>
         <span className="bar-plot">Bangkok</span>
         <span className="bar-end">
@@ -47,9 +47,11 @@ export function App() {
       {siteFailed && <div role="alert" className="banner">Site context could not load. The allowed space is shown on plain ground.</div>}
       <LinkNote />
       <ZoneBanner />
-      <ErrorBoundary>
-        <Report onSiteError={() => setSiteFailed(true)} />
-      </ErrorBoundary>
+      <main className="main">
+        <ErrorBoundary>
+          <Report onSiteError={() => setSiteFailed(true)} />
+        </ErrorBoundary>
+      </main>
     </div>
   );
 }

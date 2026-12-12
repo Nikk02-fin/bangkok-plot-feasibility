@@ -48,6 +48,7 @@ fieldset.chips { border: 0; margin: var(--space-2) 0 0; padding: 0; min-width: 0
 .field-note { margin: var(--space-2) 0 0; font-size: var(--text-s); color: var(--muted); }
 
 /* Map stage and overlays */
+.main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .body { flex: 1; min-height: 0; }
 .stage { position: relative; min-height: 0; display: flex; }
 .stage .map { flex: 1; }
@@ -149,8 +150,40 @@ fieldset.chips { border: 0; margin: var(--space-2) 0 0; padding: 0; min-width: 0
 .answer-why { margin: 2px 0 0; font-size: var(--text-s); color: var(--muted); }
 .answers-dimmed { opacity: 0.4; transition: opacity 160ms ease-out; }
 .tag-hidden { visibility: hidden; }
+.road-row .tag-estimate { margin-left: 0; }
 .road-input-bad { border-color: var(--fail); outline: 1px solid var(--fail); }
 .field-error { margin: var(--space-2) 0 0; font-size: var(--text-s); color: var(--fail); font-weight: 500; }
 .legend-corner { position: absolute; left: var(--space-4); bottom: 40px; z-index: 1; }
 .maplibregl-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .maplibregl-ctrl button:focus-visible, .maplibregl-ctrl-attrib-button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+
+/* app-frame: the memo runs past its frame under a fade, never ending on an empty strip */
+.memo::after { content: ''; position: sticky; bottom: calc(-1 * var(--space-7)); display: block; height: 56px; margin-top: -8px; background: linear-gradient(rgba(255, 255, 255, 0), var(--panel)); pointer-events: none; }
+
+/* Phone and narrow tablet: the map on top, everything else stacked below it in the page's own scroll. */
+@media (max-width: 899px) {
+  .app { height: auto; min-height: 100%; }
+  .main, .body { flex: none; }
+  .body-report { display: flex; flex-direction: column; }
+  .stage { flex-direction: column; }
+  .stage .map { order: -1; flex: none; height: 56vh; min-height: 320px; }
+  .toolbar, .legend-corner, .problems { position: static; transform: none; width: auto; max-width: none; margin: var(--space-3) var(--space-4) 0; box-shadow: none; }
+  .legend-chip { max-width: none; }
+  .legend-corner { padding: 0; }
+  .tag-hidden { display: none; }
+  .road-row .segmented { flex-basis: 100%; margin: 0 0 var(--space-1); }
+  .memo { border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: var(--space-5) var(--space-4) var(--space-7); }
+  .memo::after { display: none; }
+  .bar { gap: var(--space-3); padding: 0 var(--space-4); }
+  .bar-plot, .commit { display: none; }
+  .road-row { flex-wrap: wrap; }
+  .facts { grid-template-columns: repeat(2, auto); }
+  .answer-memo .looks { grid-template-columns: 1fr; }
+  .btn, .chip-btn, .segmented button, .road-input, .assume-input, .examples .btn-quiet, .legend-chip summary, .assume-summary, .banner-close { min-height: 44px; box-sizing: border-box; }
+  .btn, .examples .btn-quiet, .chip-btn { display: inline-flex; align-items: center; }
+  .chip-btn { padding: 0 14px; }
+  .examples { gap: var(--space-1); }
+  .legend-chip summary, .assume-summary { display: flex; align-items: center; }
+  .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+  .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; }
+}

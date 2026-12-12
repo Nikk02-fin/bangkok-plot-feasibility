@@ -15,7 +15,7 @@ export function useAnswers(): A | null {
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section className="answer answer-memo" aria-labelledby={`answer-${n}`}>
-      <h3 id={`answer-${n}`} className="answer-q"><span className="answer-n">{n}</span>{title}</h3>
+      <h2 id={`answer-${n}`} className="answer-q"><span className="answer-n">{n}</span>{title}</h2>
       {children}
     </section>
   );

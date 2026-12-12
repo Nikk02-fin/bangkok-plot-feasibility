@@ -87,7 +87,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       container: el.current, style: basemapStyle(t), center: [100.5724, 13.7363], zoom: 16.5, pitch: 60, bearing: -28,
       maxPitch: 75, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true },
     });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'top-right');
     const three = createThreeLayer('envelope', {
       envelope: t.envelope, envelopeOpacity: t.envelopeOpacity, envelopeEdge: t.envelopeEdge, design: t.measured,
       lightAzimuth: t.light.azimuth, lightPolar: t.light.polar,

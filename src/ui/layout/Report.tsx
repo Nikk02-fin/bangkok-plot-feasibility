@@ -45,7 +45,7 @@ function Memo() {
         )}
       </div>
       <section className="memo-rules" aria-labelledby="memo-rules-h">
-        <h3 id="memo-rules-h" className="answer-q">The rules behind these numbers</h3>
+        <h2 id="memo-rules-h" className="answer-q">The rules behind these numbers</h2>
         {line ? <RulesTable /> : <p className="answer-note">The rules appear once the plot has a road edge and a road width.</p>}
       </section>
     </article>
