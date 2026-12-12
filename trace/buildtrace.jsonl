@@ -17,3 +17,4 @@
 {"time":"2026-12-12T10:13:50.714Z","phase":"build-m2","event":"commit","agent":"git","model":null,"task":"map, three layer, measured fps","outcome":"ea7710a 17 files changed, 442 insertions(+), 5 deletions(-)"}
 {"time":"2026-12-12T10:16:28.437Z","phase":"build-m2","event":"commit","agent":"git","model":null,"task":"basemap: read the pmtiles extract whole; Pages gzips range responses","outcome":"afda447 5 files changed, 40 insertions(+), 4 deletions(-)"}
 {"time":"2026-12-12T10:23:24.713Z","phase":"build-m2","event":"commit","agent":"git","model":null,"task":"perf: rerun after basemap fix, live and local, DPR 1 and 2","outcome":"7d727b6 6 files changed, 29 insertions(+), 10 deletions(-)"}
+{"time":"2026-12-12T10:39:39.375Z","phase":"build-m4","event":"commit","agent":"git","model":null,"task":"design: three directions on the real map, labels over massing, plot framing","outcome":"a537714 22 files changed, 481 insertions(+), 44 deletions(-)"}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MapView } from './map/MapView';
 import { DEMO_ORIGIN, DEMO_PLOT, demoPlotLngLat, offsetLngLat, workedExampleWedge } from './map/wedge';
 import { Panel } from './ui/Panel';
-import { DIRECTIONS, directionFromUrl } from './ui/tokens';
+import { MAP } from './ui/tokens';
 import './ui/tokens.css';
 import './app.css';
 
@@ -10,14 +10,10 @@ const COMMIT = (import.meta.env.VITE_COMMIT as string | undefined) ?? 'local';
 const ROAD_M = 16;
 
 export function App() {
-  const direction = DIRECTIONS[directionFromUrl(window.location.search)];
   const [siteFailed, setSiteFailed] = useState(false);
   const envelope = useMemo(() => workedExampleWedge(ROAD_M), []);
   const plot = useMemo(() => demoPlotLngLat(), []);
-  useEffect(() => {
-    document.documentElement.dataset.direction = direction.id;
-    window.__wedge = workedExampleWedge;
-  }, [direction.id]);
+  useEffect(() => { window.__wedge = workedExampleWedge; }, []);
   useEffect(() => { window.__camera = camera; });
   const camera = {
     center: offsetLngLat(DEMO_ORIGIN, DEMO_PLOT.widthM / 2, DEMO_PLOT.depthM / 2 + 30),
@@ -33,7 +29,7 @@ export function App() {
       </header>
       {siteFailed && <div role="alert" className="banner">Site context could not load. The allowed space is shown on plain ground.</div>}
       <div className="body">
-        <MapView key={direction.id} tokens={direction.map} envelope={envelope} plot={plot} camera={camera}
+        <MapView tokens={MAP} envelope={envelope} plot={plot} camera={camera}
           onSiteError={() => setSiteFailed(true)} />
         <Panel widthM={DEMO_PLOT.widthM} depthM={DEMO_PLOT.depthM} roadWidthM={ROAD_M} />
       </div>

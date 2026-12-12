@@ -1,6 +1,6 @@
 # Design directions (M4 step 0, pulled forward)
 
-Same view for all three: worked-example plot (40 x 60 m, condo, 16 m road), zoom 17.05, pitch 60, bearing -28, 1440 x 900. Shot with `node scripts/shoot_directions.mjs` from the built site; switch live with `?d=a`, `?d=b`, `?d=c`. Tokens in code: `src/ui/tokens.css` (panel) and `src/ui/tokens.ts` (map). The candidate picks one; the other two are deleted.
+Same view for all three: worked-example plot (40 x 60 m, condo, 16 m road), zoom 17.05, pitch 60, bearing -28, 1440 x 900. **Picked: A, Slate survey** (candidate, 2026-12-12). B and C were removed from the code; these screenshots are the record. Tokens in code: `src/ui/tokens.css` and `src/ui/tokens.ts`.
 
 Common to all three (from the candidate's critique): labels over the context massing and the subject over the labels; POIs, house numbers, shields and one-way arrows dropped; one language per label (English name, else the local name); road names upright in capitals; camera opens framed on the plot; existing buildings on the plot cleared; measured-height buildings solid, estimated ones (9 in 10) lighter and translucent; one sun for the map and the envelope, from the south-south-west (azimuth 200, polar 50), which is where it stands over Bangkok most of the year.
 

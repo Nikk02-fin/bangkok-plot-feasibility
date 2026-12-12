@@ -105,7 +105,7 @@ export function MapView({ tokens, envelope, plot, camera, onSiteError }: Props) 
       window.__feasibility = { map, three, ready: true };
     });
     return () => { map.remove(); handle.current = null; };
-    // The map is built once per direction; App remounts it with a key when the direction changes.
+    // The map is built once; later inputs reach it through the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

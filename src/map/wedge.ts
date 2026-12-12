@@ -1,7 +1,8 @@
 // M2 spike: the allowed-space wedge for the worked-example plot (40 x 60 m, frontage on the south edge),
 // built only from engine output. M3 replaces this with the general envelope for any plot shape.
 import { DEFAULT_OPTIONS } from '../engine/assumptions';
-import { autoClass, classLimits, skyPlaneHeightM } from '../engine/limits';
+import { FLOOR_TO_FLOOR_M } from '../engine/assumptions';
+import { autoClass, classLimits, openSpaceMin, skyPlaneHeightM } from '../engine/limits';
 import type { EnvelopeMesh } from './mesh-types';
 
 export const DEMO_ORIGIN: [number, number] = [100.5724, 13.7363];
@@ -49,3 +50,39 @@ export function demoPlotLngLat(origin: [number, number] = DEMO_ORIGIN): [number,
 }
 
 export const DEMO_PLOT = { widthM: PLOT_W, depthM: PLOT_D };
+
+/**
+ * Height a full-footprint slab reaches when it uses the whole allowed floor area: floors of the condo
+ * floor-to-floor height, each as wide as the setbacks, the sky plane and the open space allow, stacked until
+ * the floor area runs out (or the class cap or the sky plane stops it). Rectangle plot only; M5 replaces this
+ * with the general design generator.
+ */
+export function slabReach(roadWidthM: number): { floors: number; heightM: number; gfaM2: number; limitedBy: 'floor-area' | 'height' } {
+  const input = { plotAreaM2: PLOT_W * PLOT_D, roadWidthM, frontageM: PLOT_W, type: 'condo' as const, withinStation500m: false, options: DEFAULT_OPTIONS };
+  const c = autoClass(classLimits(input));
+  const f2f = FLOOR_TO_FLOOR_M.condo;
+  const w = PLOT_W - 2 * c.setbackNeighbourM;
+  const yBack = PLOT_D - c.setbackNeighbourM;
+  const maxCover = PLOT_W * PLOT_D - openSpaceMin(input, c.maxGfaM2).m2;
+  let sum = 0;
+  let k = 0;
+  while (sum < c.maxGfaM2) {
+    const top = Math.round((k + 1) * f2f * 1000) / 1000;
+    if (c.heightCapM !== null && top >= c.heightCapM) break;
+    // sky plane: top <= 2 (d + W), so the floor starts at d >= top / 2 - W
+    const yFront = Math.max(c.setbackRoadM, top / skySlope() - roadWidthM);
+    const plate = Math.floor(Math.min(w * Math.max(0, yBack - yFront), maxCover) + 1e-9);
+    if (plate <= 0) break;
+    sum += plate;
+    k += 1;
+  }
+  const heightM = Math.round(k * f2f * 1000) / 1000;
+  return sum >= c.maxGfaM2
+    ? { floors: k, heightM, gfaM2: c.maxGfaM2, limitedBy: 'floor-area' }
+    : { floors: k, heightM, gfaM2: sum, limitedBy: 'height' };
+}
+
+/** Sky-plane slope from the rule table (h <= value x distance). */
+function skySlope(): number {
+  return skyPlaneHeightM(1, 0);
+}

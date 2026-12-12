@@ -1,8 +1,6 @@
-// Design tokens. Three candidate directions (docs/screens/direction-a/b/c.png); the candidate picks one
-// and the other two are deleted. CSS custom properties live in tokens.css under [data-direction].
-// Map paint is here because MapLibre and three.js take colours as values, not CSS.
-
-export type DirectionId = 'a' | 'b' | 'c';
+// Design tokens: direction A, "Slate survey", picked by the candidate on 2026-12-12 (docs/decisions.md).
+// The three candidate directions are kept as screenshots in docs/screens/. CSS custom properties live in
+// tokens.css; map paint is here because MapLibre and three.js take colours as values, not CSS.
 
 export interface MapTokens {
   /** Overrides for the Protomaps light flavour (only colour keys). */
@@ -25,7 +23,24 @@ export interface MapTokens {
   labelHalo: string;
 }
 
-export interface Direction { id: DirectionId; name: string; summary: string; fonts: string; map: MapTokens }
+export const ACCENT = '#0d7480';
+
+/**
+ * Status colours. Pass and fail are never shown by colour alone (always a glyph and a word) and never in the
+ * accent: each hue sits at least 60 degrees from the teal (tests/ui/tokens.test.ts).
+ */
+export const STATUS = {
+  pass: { colour: '#3f7d14', glyph: '✓', word: 'Pass' },
+  fail: { colour: '#b42318', glyph: '✕', word: 'Fail' },
+  caution: { colour: '#a15c00', glyph: '!', word: 'To confirm' },
+} as const;
+export type StatusKind = keyof typeof STATUS;
+
+/** Confidence marks in the rules table: shape and colour both differ, neither is the accent. */
+export const CONFIDENCE = {
+  high: { colour: '#1f3038', shape: 'filled', word: 'Read in the primary text' },
+  medium: { colour: '#a15c00', shape: 'ring', word: 'Our reading, medium confidence' },
+} as const;
 
 const ground = (earth: string, park: string, water: string) => ({
   background: earth, earth, park_a: park, park_b: park, wood_a: park, wood_b: park, scrub_a: park, scrub_b: park,
@@ -45,43 +60,10 @@ const labels = (ink: string, halo: string, place: string) => ({
   subplace_label: place, subplace_label_halo: halo, city_label: place, city_label_halo: halo,
 });
 
-export const DIRECTIONS: Record<DirectionId, Direction> = {
-  a: {
-    id: 'a', name: 'Slate survey', fonts: 'Geist, Geist Mono',
-    summary: 'Frost and slate ground, one teal subject. Cool white massing under a south-south-west sun. Dealt palette 1.',
-    map: {
-      flavor: { ...ground('#eef1f2', '#dfe8e2', '#bcd4da'), ...roads('#ffffff', '#dfe5e8'), ...labels('#7d8b92', '#f7f9fa', '#4d5d64') },
-      measured: '#fbfcfd', estimated: '#e7ecee', measuredOpacity: 1, estimatedOpacity: 0.72,
-      light: { color: '#ffffff', intensity: 0.22, azimuth: 200, polar: 50 },
-      envelope: '#0d7480', envelopeOpacity: 0.55, envelopeEdge: '#06464e', plotLine: '#0d7480', plotFillOpacity: 0.12,
-      label: '#4d5d64', labelHalo: '#f7f9fa',
-    },
-  },
-  b: {
-    id: 'b', name: 'Cobalt model', fonts: 'Manrope, JetBrains Mono',
-    summary: 'Cool grey ground under white card-model massing, one cobalt subject. Stronger shade. Dealt palette 2.',
-    map: {
-      flavor: { ...ground('#e3e6ea', '#d6dedb', '#c2cad5'), ...roads('#f5f6f8', '#d3d7dd'), ...labels('#6b717b', '#eef0f3', '#2e333b') },
-      measured: '#ffffff', estimated: '#eef0f3', measuredOpacity: 1, estimatedOpacity: 0.62,
-      light: { color: '#ffffff', intensity: 0.36, azimuth: 200, polar: 50 },
-      envelope: '#1f2de6', envelopeOpacity: 0.5, envelopeEdge: '#111a8f', plotLine: '#1f2de6', plotFillOpacity: 0.14,
-      label: '#2e333b', labelHalo: '#eef0f3',
-    },
-  },
-  c: {
-    id: 'c', name: 'Paper and signal', fonts: 'IBM Plex Sans, IBM Plex Mono',
-    summary: 'Warm paper ground and cream massing, one signal-orange subject, like a marked-up site plan. Off-deal.',
-    map: {
-      flavor: { ...ground('#eee8dc', '#dfe2cf', '#c6d5d2'), ...roads('#fbf8f2', '#e0d8c8'), ...labels('#887e6e', '#f6f2ea', '#4a4339') },
-      measured: '#fdfbf6', estimated: '#f0ebe1', measuredOpacity: 1, estimatedOpacity: 0.68,
-      light: { color: '#fff3e2', intensity: 0.28, azimuth: 200, polar: 50 },
-      envelope: '#e0531f', envelopeOpacity: 0.55, envelopeEdge: '#8f300c', plotLine: '#e0531f', plotFillOpacity: 0.14,
-      label: '#4a4339', labelHalo: '#f6f2ea',
-    },
-  },
+export const MAP: MapTokens = {
+  flavor: { ...ground('#eef1f2', '#dfe8e2', '#bcd4da'), ...roads('#ffffff', '#dfe5e8'), ...labels('#7d8b92', '#f7f9fa', '#4d5d64') },
+  measured: '#fbfcfd', estimated: '#e7ecee', measuredOpacity: 1, estimatedOpacity: 0.72,
+  light: { color: '#ffffff', intensity: 0.22, azimuth: 200, polar: 50 },
+  envelope: ACCENT, envelopeOpacity: 0.55, envelopeEdge: '#06464e', plotLine: ACCENT, plotFillOpacity: 0.12,
+  label: '#4d5d64', labelHalo: '#f7f9fa',
 };
-
-export function directionFromUrl(search: string): DirectionId {
-  const d = new URLSearchParams(search).get('d');
-  return d === 'b' || d === 'c' ? d : 'a';
-}

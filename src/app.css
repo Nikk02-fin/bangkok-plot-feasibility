@@ -24,9 +24,13 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); 
 .rules { table-layout: fixed; }
 .rules th:nth-child(1) { width: 36%; } .rules th:nth-child(2) { width: 38%; }
 .rules .clause { font-size: var(--text-xs); color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: var(--space-2); vertical-align: 1px; }
-.dot-high { background: var(--ok); }
-.dot-medium { background: var(--warn); }
+.conf { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: var(--space-2); vertical-align: 0; box-sizing: border-box; }
+.conf-high { background: var(--conf-high); }
+.conf-medium { background: transparent; border: 2px solid var(--conf-medium); }
+.legend { display: flex; gap: var(--space-4); flex-wrap: wrap; margin: var(--space-3) 0 0; font-size: var(--text-xs); color: var(--muted); }
+.status { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-s); font-weight: 500; }
+.status-glyph { font-weight: 700; }
+.status-pass { color: var(--pass); } .status-fail { color: var(--fail); } .status-caution { color: var(--caution); }
 .tag { margin-left: var(--space-2); font-size: var(--text-xs); color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: var(--radius-s); font-weight: 500; }
 .fineprint { margin-top: var(--space-5); font-size: var(--text-xs); color: var(--muted); }
 .maplibregl-ctrl-attrib { font-family: var(--font-sans); }
