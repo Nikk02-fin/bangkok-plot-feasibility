@@ -1,0 +1,7 @@
+html, body, #root { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+.app { display: flex; flex-direction: column; height: 100%; }
+.bar { display: flex; gap: 16px; align-items: baseline; padding: 8px 16px; border-bottom: 1px solid #ddd; }
+.bar h1 { font-size: 16px; margin: 0; }
+.commit { margin-left: auto; color: #666; font-size: 12px; }
+.banner { padding: 8px 16px; background: #fff4d6; border-bottom: 1px solid #e8d38a; font-size: 14px; }
+.map { flex: 1; position: relative; }

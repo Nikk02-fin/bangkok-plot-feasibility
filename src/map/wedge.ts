@@ -1,0 +1,38 @@
+// M2 spike: the allowed-space wedge for the worked-example plot (40 x 60 m, frontage on the south edge),
+// built only from engine output. M3 replaces this with the general envelope for any plot shape.
+import { DEFAULT_OPTIONS } from '../engine/assumptions';
+import { autoClass, classLimits, skyPlaneHeightM } from '../engine/limits';
+import type { EnvelopeMesh } from './mesh-types';
+
+export const DEMO_ORIGIN: [number, number] = [100.5724, 13.7363];
+const PLOT_W = 40;
+const PLOT_D = 60;
+
+/** Prism over [x0, x1] whose y-z profile is the convex polygon base -> top polyline. */
+function prism(x0: number, x1: number, top: [number, number][], origin: [number, number]): EnvelopeMesh {
+  const y0 = top[0]![0];
+  const y1 = top[top.length - 1]![0];
+  const profile: [number, number][] = [[y0, 0], [y1, 0], ...[...top].reverse()]; // counter-clockwise seen from +x
+  const n = profile.length;
+  const pos: number[] = [];
+  for (const x of [x0, x1]) for (const [y, z] of profile) pos.push(x, y, z);
+  const idx: number[] = [];
+  for (let k = 1; k < n - 1; k++) { idx.push(0, k + 1, k); idx.push(n, n + k, n + k + 1); } // two end caps
+  for (let k = 0; k < n; k++) { const a = k; const b = (k + 1) % n; idx.push(a, b, n + b, a, n + b, n + a); } // sides
+  return { positions: new Float32Array(pos), indices: new Uint32Array(idx), origin };
+}
+
+export function workedExampleWedge(roadWidthM: number, origin: [number, number] = DEMO_ORIGIN): EnvelopeMesh {
+  const input = { plotAreaM2: PLOT_W * PLOT_D, roadWidthM, frontageM: PLOT_W, type: 'condo' as const, withinStation500m: false, options: DEFAULT_OPTIONS };
+  const c = autoClass(classLimits(input));
+  const yFront = c.setbackRoadM;
+  const yBack = PLOT_D - c.setbackNeighbourM;
+  const h = (d: number) => Math.min(skyPlaneHeightM(d, roadWidthM), c.heightCapM ?? Infinity);
+  const top: [number, number][] = [[yFront, h(yFront)]];
+  if (c.heightCapM !== null) {
+    const dCap = c.heightCapM / 2 - roadWidthM; // where the sky plane meets the class cap
+    if (dCap > yFront && dCap < yBack) top.push([dCap, c.heightCapM]);
+  }
+  top.push([yBack, h(yBack)]);
+  return prism(c.setbackNeighbourM, PLOT_W - c.setbackNeighbourM, top, origin);
+}

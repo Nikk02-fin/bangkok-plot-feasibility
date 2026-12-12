@@ -25,3 +25,5 @@ data/raw/
 # superpowers ledger (session scratch)
 .superpowers/
 *.tsbuildinfo
+test-results/
+playwright-report/
