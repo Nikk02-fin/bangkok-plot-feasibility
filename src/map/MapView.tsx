@@ -3,11 +3,12 @@ import * as maplibregl from 'maplibre-gl';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 import { useEffect, useRef } from 'react';
 import { BLOCK_RING } from '../site/zone';
-import { app, ui, type UiState } from '../state/app';
+import { app, backToPlot, ui, type UiState } from '../state/app';
 import type { AppState } from '../state/store';
 import type { MapTokens } from '../ui/tokens';
 import { BASEMAP_SOURCE, basemapStyle, dataUrl, registerPmtiles } from './basemap';
 import { attachDraw } from './draw';
+import { needsBack, PIN_BELOW_ZOOM, pinAt } from './finder';
 import type { EnvelopeMesh } from './mesh-types';
 import { createThreeLayer, type ThreeLayer } from './threeLayer';
 
@@ -135,17 +136,42 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         const { clientWidth: w, clientHeight: h } = map.getContainer();
         map.fitBounds([[a, b], [c, d]], { padding: { top: Math.round(h * 0.5), bottom: Math.round(h * 0.14), left: Math.round(w * 0.3), right: Math.round(w * 0.18) }, pitch: 60, bearing: map.getBearing(), maxZoom: 17.6, duration });
       };
+      // Never lose the plot: a pin when zoomed out, and the back button whenever the plot is out of view.
+      const pinEl = document.createElement('button');
+      pinEl.type = 'button';
+      pinEl.className = 'plot-pin';
+      pinEl.setAttribute('aria-label', 'Your plot');
+      pinEl.append(Object.assign(document.createElement('span'), { className: 'plot-pin-shape' })); // MapLibre owns the button's transform
+      pinEl.addEventListener('click', backToPlot);
+      const pin = new maplibregl.Marker({ element: pinEl, anchor: 'bottom' });
+      let pinShown = false;
+      const updateFinder = () => {
+        const ring = ui.getState().mode === 'drawing' ? [] : app.getState().input.ringLngLat;
+        const zoom = map.getZoom();
+        const at = pinAt(ring);
+        const wantPin = at !== null && zoom < PIN_BELOW_ZOOM;
+        if (wantPin) pin.setLngLat(at);
+        if (wantPin !== pinShown) { if (wantPin) pin.addTo(map); else pin.remove(); pinShown = wantPin; }
+        const { clientWidth: w, clientHeight: h } = map.getContainer();
+        const onScreen = ring.filter((p) => { const q = map.project(p); return q.x >= 0 && q.y >= 0 && q.x <= w && q.y <= h; }).length;
+        const need = ring.length >= 3 && needsBack(zoom, onScreen);
+        if (ui.getState().needBack !== need) ui.setState({ needBack: need });
+      };
+      map.on('move', updateFinder);
+
       const onResult = (s: AppState, prev: AppState) => {
         if (s.result !== prev.result) { showEnvelope(); clearUnderPlot(); }
+        if (s.input.ringLngLat !== prev.input.ringLngLat) updateFinder();
       };
       const onUi = (s: UiState, prev: UiState) => {
-        if (s.mode !== prev.mode) { showEnvelope(); clearUnderPlot(); }
-        if (s.frameRequest !== prev.frameRequest) frame(800);
+        if (s.mode !== prev.mode) { showEnvelope(); clearUnderPlot(); updateFinder(); }
+        if (s.frameRequest !== prev.frameRequest) frame(1200);
         if (s.modelledHeights !== prev.modelledHeights) map.setPaintProperty('site-estimated', 'fill-extrusion-height', s.modelledHeights ? HEIGHT_MODELLED : HEIGHT_DEFAULT);
       };
       cleanups.push(app.subscribe(onResult), ui.subscribe(onUi));
       showEnvelope();
       frame(0);
+      updateFinder();
 
       fetch(dataUrl('site.geojson'))
         .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<FeatureCollection>; })

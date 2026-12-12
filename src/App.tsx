@@ -3,6 +3,7 @@ import { MapView } from './map/MapView';
 import { workedExampleWedge } from './map/wedge';
 import { BLOCK_NAME } from './site/zone';
 import { syncLink, ui, useApp, useUi } from './state/app';
+import { BackToPlot } from './ui/BackToPlot';
 import { CopyLink } from './ui/CopyLink';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { HeightsLegend } from './ui/HeightsLegend';
@@ -57,6 +58,7 @@ export function App() {
           <div className="stage">
             <MapView tokens={MAP} onSiteError={() => setSiteFailed(true)} />
             <Toolbar />
+            <BackToPlot />
             <Problems />
             <HeightsLegend />
           </div>

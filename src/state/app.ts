@@ -37,11 +37,18 @@ export interface UiState {
   frameRequest: number;
   /** The page was opened with a link that could not be read; the example plot is shown instead. */
   linkNote: boolean;
+  /** The plot is off screen or the map is zoomed out past 15: offer "Back to my plot". */
+  needBack: boolean;
 }
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
-  modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad',
+  modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false,
 }));
+
+/** Fly the camera back to the plot, framed, pitch 60. */
+export function backToPlot() {
+  ui.setState((s) => ({ frameRequest: s.frameRequest + 1 }));
+}
 
 export function pickPreset(p: Preset) {
   const i = app.getState().input;
