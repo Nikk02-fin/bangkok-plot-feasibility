@@ -3,7 +3,7 @@
 //   node trace.mjs subagent   (Claude Code SubagentStop hook, event JSON on stdin)
 //   node trace.mjs commit     (git post-commit hook)
 // Never logs hiring MCP calls or the access key: see redact().
-import { readFileSync, appendFileSync, existsSync } from 'node:fs';
+import { readFileSync, appendFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { homedir } from 'node:os';

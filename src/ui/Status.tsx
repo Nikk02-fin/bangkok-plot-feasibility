@@ -12,5 +12,9 @@ export function StatusMark({ kind }: { kind: StatusKind }) {
 }
 
 export function ConfidenceMark({ level }: { level: 'high' | 'medium' }) {
-  return <span className={`conf conf-${level}`} role="img" aria-label={CONFIDENCE[level].word} title={CONFIDENCE[level].word} />;
+  return (
+    <span className={`conf conf-${level}`} title={CONFIDENCE[level].word}>
+      <span className="sr-only">{CONFIDENCE[level].word}</span>
+    </span>
+  );
 }

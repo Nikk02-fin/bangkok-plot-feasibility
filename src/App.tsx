@@ -13,12 +13,12 @@ export function App() {
   const [siteFailed, setSiteFailed] = useState(false);
   const envelope = useMemo(() => workedExampleWedge(ROAD_M), []);
   const plot = useMemo(() => demoPlotLngLat(), []);
-  useEffect(() => { window.__wedge = workedExampleWedge; }, []);
-  useEffect(() => { window.__camera = camera; });
   const camera = {
     center: offsetLngLat(DEMO_ORIGIN, DEMO_PLOT.widthM / 2, DEMO_PLOT.depthM / 2 + 30),
     zoom: 17.05, pitch: 60, bearing: -28,
   };
+  useEffect(() => { window.__wedge = workedExampleWedge; }, []);
+  useEffect(() => { window.__camera = camera; });
   return (
     <div className="app">
       <header className="bar">

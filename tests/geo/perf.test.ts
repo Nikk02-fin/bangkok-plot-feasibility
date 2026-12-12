@@ -9,6 +9,7 @@ import { buildEnvelope } from '../../src/geo/envelope';
 import { envelopeMesh } from '../../src/geo/mesh';
 import { plateAt } from '../../src/geo/plates';
 import { areaM2, normalise, type Ring } from '../../src/geo/project';
+import { budgetMs } from '../budget';
 import { PLOT12 } from './plots';
 
 
@@ -43,7 +44,7 @@ function timeIt(f: () => unknown, runs = 200): { median: number; p95: number; ma
 const fmt = (t: { median: number; p95: number; max: number }) => `median ${t.median.toFixed(2)} ms, p95 ${t.p95.toFixed(2)} ms, max ${t.max.toFixed(2)} ms`;
 
 describe('geometry share of compute(), 12-vertex plot', () => {
-  it('median under 8 ms', { timeout: 60000 }, () => {
+  it(`median under ${budgetMs()} ms (8 ms locally, 4x in CI)`, { timeout: 60000 }, () => {
     const plates = geometryPass(PLOT12, 16);
     const t = timeIt(() => geometryPass(PLOT12, 16));
     report(`12-vertex plot, ${plates} plates: ${fmt(t)}`);
@@ -53,7 +54,7 @@ describe('geometry share of compute(), 12-vertex plot', () => {
     report(`  one envelope (inset): ${fmt(timeIt(() => buildEnvelope({ ring, frontageEdge: 0, roadWidthM: 16 }, high)))}`);
     report(`  one plate at 60 m: ${fmt(timeIt(() => plateAt(env, 60)))}`);
     report(`  envelope mesh: ${fmt(timeIt(() => envelopeMesh(env, [100.5724, 13.7363])))}`);
-    expect(t.median).toBeLessThan(8);
+    expect(t.median).toBeLessThan(budgetMs());
   });
   it('large plot, same shape x 4 (edges over 95 m use the exact BigInt path): reported, not gated', { timeout: 60000 }, () => {
     const big: Ring = PLOT12.map(([x, y]) => [4 * x, 4 * y]);

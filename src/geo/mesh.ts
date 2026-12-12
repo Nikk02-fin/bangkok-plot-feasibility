@@ -74,7 +74,9 @@ export function envelopeMesh(env: Envelope, origin: [number, number]): EnvelopeM
 
     const tri = earcut(flat, holes, 2);
     for (let t = 0; t < tri.length; t += 3) {
-      let [a, b, c] = [tri[t]!, tri[t + 1]!, tri[t + 2]!];
+      const a = tri[t]!;
+      let b = tri[t + 1]!;
+      let c = tri[t + 2]!;
       const ccw = (xy[b]![0] - xy[a]![0]) * (xy[c]![1] - xy[a]![1]) - (xy[b]![1] - xy[a]![1]) * (xy[c]![0] - xy[a]![0]) > 0;
       if (!ccw) [b, c] = [c, b];
       idx.push(bottom[a]!, bottom[c]!, bottom[b]!); // floor faces down

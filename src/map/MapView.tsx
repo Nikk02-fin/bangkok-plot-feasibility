@@ -49,9 +49,8 @@ export function MapView({ tokens, envelope, plot, camera, onSiteError }: Props) 
   const el = useRef<HTMLDivElement>(null);
   const handle = useRef<MapHandle | null>(null);
   const envRef = useRef(envelope);
-  envRef.current = envelope;
   const errRef = useRef(onSiteError);
-  errRef.current = onSiteError;
+  useEffect(() => { envRef.current = envelope; errRef.current = onSiteError; });
 
   useEffect(() => {
     if (!el.current) return;
@@ -106,7 +105,7 @@ export function MapView({ tokens, envelope, plot, camera, onSiteError }: Props) 
     });
     return () => { map.remove(); handle.current = null; };
     // The map is built once; later inputs reach it through the effects below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);
 
   useEffect(() => { handle.current?.three.setEnvelope(envelope); }, [envelope]);
