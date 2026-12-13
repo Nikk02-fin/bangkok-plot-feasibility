@@ -1,0 +1,1 @@
+{"value": 34, "binding_rule": "1 space per 120 m² for a large building, fraction rounded up", "citations": ["BMA ข้อ 84 (16)", "BMA ข้อ 85", "BMA ข้อ 5 (101)"], "missing": [], "assumptions": "The 59 m² units fall under the 60 m² per-unit condo rule, so the 4,000 m² floor-area rule sets the count: 4,000 ÷ 120 = 33.3, rounded up to 34."}

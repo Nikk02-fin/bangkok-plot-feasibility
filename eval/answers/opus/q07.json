@@ -1,0 +1,1 @@
+{"value": "no", "binding_rule": "Building over 30,000 m2 needs a road with W >= 18 m; W is 12 m", "citations": ["MR 33 ข้อ 2 para 2", "MR 33 ข้อ 2 para 1", "Plan ข้อ 17 para 3 (1)", "Plan ข้อ 17 para 2"], "missing": [], "assumptions": "FAR 8 allows 40,000 m2, so floor area passes; the road keeps 12 m to another public road, so only the 18 m test fails."}

@@ -1,0 +1,1 @@
+{"value": "no", "binding_rule": "Roof-deck floor at 23 m makes it a high-rise, which needs a road with W >= 10 m; W is 8 m", "citations": ["BMA ข้อ 5 (110)", "MR 33 ข้อ 1", "MR 33 ข้อ 2 para 1"], "missing": [], "assumptions": "Height for the high-rise test is measured from ground to the roof-deck floor, so 23.00 m meets the 23 m threshold."}

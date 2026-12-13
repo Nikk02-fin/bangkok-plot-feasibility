@@ -1,0 +1,1 @@
+{"value": 2000, "binding_rule": "road under 6 m: a car park of 15+ spaces needs a road at least 6 m wide, so the small-unit condo stays at 2,000 m² floor area", "citations": ["BMA ข้อ 90", "BMA ข้อ 84 (16)"], "missing": [], "assumptions": "Setbacks allow about 609 m² per floor and FAR allows 8,000 m², so neither binds; the 2,000 m² small-unit cap is read from the rules file."}

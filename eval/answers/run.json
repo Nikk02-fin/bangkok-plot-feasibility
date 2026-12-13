@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-13",
+  "condition": "open book: docs/research/rules.md (byte-identical copy) and one question file, nothing else",
+  "runner": "Claude Code Agent tool, subagent_type general-purpose, one fresh subagent per (model, question), 63 in all",
+  "models": {
+    "haiku": "Agent tool model alias 'haiku' (Claude Haiku 5.5 in this environment; no model id is logged per answer)",
+    "sonnet": "Agent tool model alias 'sonnet' (Claude Sonnet 5.5 in this environment; no model id is logged per answer)",
+    "opus": "Agent tool model alias 'opus' (Claude Opus 5.5 in this environment; no model id is logged per answer)"
+  },
+  "brief": "brief(dir, model, id) in eval/runner.mjs; dir = a scratch folder holding rules.md, q/ and out/",
+  "samples_per_item": 1,
+  "answer_files": "each subagent wrote its own JSON to <dir>/out/<model>/<id>.json; copied here unchanged (diff -r clean)",
+  "tool_calls_expected": 3,
+  "tool_calls_note": "2 reads (rules.md, the question) and 1 write (the answer), as reported by the harness per subagent. Only the count is known, not which tools.",
+  "tool_calls": {
+    "haiku": { "q01": 3, "q02": 3, "q03": 4, "q04": 3, "q05": 3, "q06": 3, "q07": 3, "q08": 3, "q09": 3, "q10": 3, "q11": 3, "q12": 3, "q13": 3, "q14": 3, "q15": 3, "q16": 3, "q17": 3, "q18": 3, "q19": 3, "q20": 3, "q21": 3 },
+    "sonnet": { "q01": 3, "q02": 3, "q03": 3, "q04": 3, "q05": 3, "q06": 3, "q07": 3, "q08": 3, "q09": 3, "q10": 3, "q11": 3, "q12": 3, "q13": 3, "q14": 3, "q15": 3, "q16": 3, "q17": 3, "q18": 3, "q19": 3, "q20": 3, "q21": 3 },
+    "opus": { "q01": 3, "q02": 3, "q03": 3, "q04": 3, "q05": 3, "q06": 3, "q07": 3, "q08": 3, "q09": 3, "q10": 3, "q11": 3, "q12": 3, "q13": 3, "q14": 3, "q15": 3, "q16": 3, "q17": 3, "q18": 3, "q19": 3, "q20": 3, "q21": 3 }
+  },
+  "incidents": [
+    "sonnet q21: the first dispatch was refused by the harness (20 concurrent subagents) before it started; it was sent again once a slot was free, with the same brief."
+  ]
+}

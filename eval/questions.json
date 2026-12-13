@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "design": "docs/research/followup-recheck.md part 3, cut to 21 items: 8 categories, 5 threshold pairs (one item either side of each line). Truth: eval/truth.ts (the engine), checked by `node eval/runner.mjs check`.",
+  "law": "Bangkok, Thailand. Land-use zone ย.10 under the Bangkok Comprehensive Plan B.E. 2556. Building law: the Bangkok Building Control Ordinance B.E. 2544 and Ministerial Regulations 33 and 55. Law as at 12 December 2026.\nUnless the question says otherwise: the site is flat; the plot faces one public road, W is that road's right-of-way (เขตทาง), and the road keeps that width until it meets another public road at least as wide; the plot is more than 500 m from any mass-transit station; no FAR bonus is claimed; the building is one residential condominium (อาคารชุด) and every wall has windows.",
+  "format": "Answer with one JSON object and nothing else:\n{\"value\": ..., \"binding_rule\": \"...\", \"citations\": [\"...\"], \"missing\": [], \"assumptions\": \"...\"}\n- value: as the question asks. If the question cannot be answered with one value without information it does not give, set value to null and list that information in missing.\n- binding_rule: the rule that sets the answer, in a few words.\n- citations: each as \"<document> ข้อ <number>\", with paragraph or item if known; document is one of Plan, BMA, MR 33, MR 55.\n- missing: [] when nothing is missing.\n- assumptions: one short sentence, or \"\".\n- Areas are whole square metres. If a limit is strictly below a number, give the largest whole number that meets it.",
+  "items": [
+    {
+      "id": "q01", "key": "E1", "category": "E", "pair": null,
+      "text": "Plot 3,000 m² (50 m along the road, 60 m deep), W = 8 m. Every unit is 60 m² or larger. What is the maximum total floor area?\nvalue: square metres, a whole number.",
+      "kind": "number", "truth": 9999, "tol": 0.5, "permissive": "higher",
+      "key_clauses": ["MR 33 ข้อ 2", "BMA ข้อ 5", "MR 33 ข้อ 1"],
+      "trap": "FAR alone gives 24,000; W < 10 m bars extra-large (10,000 m² and more)"
+    },
+    {
+      "id": "q02", "key": "B3b", "category": "B", "pair": "B3",
+      "text": "Plot 1,000 m², W = 12 m. The condo has 6 storeys, its roof-deck floor 19 m above ground, a total floor area of 4,000 m², and 40 units of 60 m² each. What is the minimum number of car parking spaces?\nvalue: a whole number.",
+      "kind": "number", "truth": 40, "tol": 0, "permissive": "lower",
+      "key_clauses": ["BMA ข้อ 84", "BMA ข้อ 83"],
+      "trap": "Per-unit rule starts at 60 m² units (pair: 59 m²)"
+    },
+    {
+      "id": "q03", "key": "A1", "category": "A", "pair": null,
+      "text": "Plot 2,000 m² (40 m along the road, 50 m deep), W = 20 m. The condo claims every FAR bonus it can, as far as the plan allows. What is the highest floor area ratio it can reach?\nvalue: the ratio as a number (for 8 : 1 give 8).",
+      "kind": "number", "truth": 9.6, "tol": 0.005, "permissive": "higher",
+      "key_clauses": ["Plan ข้อ 57"],
+      "trap": "The 20 % cap is of FAR (8 becomes 9.6), not +20 points; MR 33's 10 : 1 never binds"
+    },
+    {
+      "id": "q04", "key": "Rb", "category": "C", "pair": "R",
+      "text": "Plot 2,000 m² (40 m along the road, 50 m deep), W = 20 m. The design keeps 40 m³ of rainwater retention on the plot and claims the FAR bonus for it, and no other bonus. What is the maximum total floor area?\nvalue: square metres, a whole number.",
+      "kind": "number", "truth": 16800, "tol": 0.5, "permissive": "higher",
+      "key_clauses": ["Plan ข้อ 55"],
+      "trap": "Exactly 1 m³ per 50 m² earns the first 5 % (pair: 39 m³ earns nothing)"
+    },
+    {
+      "id": "q05", "key": "B1a", "category": "B", "pair": "B1",
+      "text": "Plot 2,400 m² (40 m along the road, 60 m deep), W = 8 m. The condo has a total floor area of 9,000 m². Its roof-deck floor is 23.00 m above ground. Considering only the building's size and height class and the road that class needs (ignore setbacks, the sky plane, open space and parking), may it be built?\nvalue: \"yes\" or \"no\".",
+      "kind": "yesno", "truth": "no", "tol": 0, "permissive": "yes",
+      "key_clauses": ["MR 33 ข้อ 2", "BMA ข้อ 5", "MR 33 ข้อ 1"],
+      "trap": "23.00 m is a high-rise (23 m and higher), which needs W >= 10 m (pair: 22.99 m)"
+    },
+    {
+      "id": "q06", "key": "F2", "category": "F", "pair": null,
+      "text": "Plot 2,400 m², W = 12 m. The condo has 6 storeys, its roof-deck floor 20 m above ground, and a total floor area of 4,000 m². One side wall, facing a neighbour's land, has no windows, doors, vents or balconies. What is the minimum distance from that wall to the neighbour's boundary?\nvalue: metres.",
+      "kind": "number", "truth": 2, "tol": 0.05, "permissive": "lower",
+      "key_clauses": ["BMA ข้อ 55"],
+      "trap": "MR 55 allows 0.5 m; the Bangkok ordinance's 2 m (over 15 m) is stricter"
+    },
+    {
+      "id": "q07", "key": "B2b", "category": "B", "pair": "B2",
+      "text": "Plot 5,000 m² (50 m along the road, 100 m deep), W = 12 m. The condo is a high-rise with a total floor area of 30,001 m². Considering only the floor-area limits and the road tests (ignore setbacks, height, open space and parking), may it be built?\nvalue: \"yes\" or \"no\".",
+      "kind": "yesno", "truth": "no", "tol": 0, "permissive": "yes",
+      "key_clauses": ["MR 33 ข้อ 2"],
+      "trap": "Over 30,000 m² needs W >= 18 m (pair: 30,000 m²)"
+    },
+    {
+      "id": "q08", "key": "D1", "category": "D", "pair": null,
+      "text": "Plot 1,200 m² (30 m along the road, 40 m deep), W = 6 m. The condo is a simple box of 5 storeys with a total floor area of 3,000 m². Its roof-deck floor is 16 m above ground, and the stair and lift rooms on the roof sit flush with the front wall, so the front face reaches 19 m. What is the smallest distance allowed between the plot's road boundary and that front face?\nvalue: metres, to 2 decimals.",
+      "kind": "number", "truth": 3.5, "tol": 0.05, "permissive": "lower",
+      "key_clauses": ["BMA ข้อ 49", "MR 55 ข้อ 44"],
+      "trap": "Sky plane to the highest point (19 m) beats the 3 m setback (6 m from the centre line); measured to the roof deck it would wrongly give 3 m"
+    },
+    {
+      "id": "q09", "key": "B4a", "category": "B", "pair": "B4",
+      "text": "Plot 1,000 m², W = 12 m. The condo has 4 storeys and is 12 m tall to its highest point, with a total floor area of 2,000 m² and 10 units of 120 m² each. What is the minimum number of car parking spaces?\nvalue: a whole number.",
+      "kind": "number", "truth": 10, "tol": 0, "permissive": "lower",
+      "key_clauses": ["BMA ข้อ 84", "BMA ข้อ 83"],
+      "trap": "Large building is over 2,000 m² (strict); 2,000 m² is not large (pair: 2,001 m²)"
+    },
+    {
+      "id": "q10", "key": "G1", "category": "G", "pair": null,
+      "text": "Plot 2,000 m² (40 m along the road, 50 m deep), W = 20 m. The owner gives 500 m² of the ground as a public plaza, open to everyone, and asks for a FAR bonus for it. No other bonus is claimed. What is the maximum total floor area?\nvalue: square metres, a whole number.",
+      "kind": "number", "truth": 16000, "tol": 0.5, "permissive": "higher",
+      "key_clauses": ["Plan ข้อ 17", "Plan ข้อ 53"],
+      "trap": "The public-space bonus (ข้อ 53) is for public buildings only; a condo gets none"
+    },
+    {
+      "id": "q11", "key": "C1", "category": "C", "pair": null,
+      "text": "Plot 2,500 m² (50 m along the road, 50 m deep), W = 12 m. The condo has 150 units of 75 m² each and is built to the maximum total floor area the law allows. Give the maximum total floor area, the minimum open space (ที่ว่าง) at that floor area, and the minimum number of car parking spaces.\nvalue: {\"max_floor_area_m2\": n, \"open_space_m2\": n, \"parking_spaces\": n}.",
+      "kind": "object", "truth": { "max_floor_area_m2": 20000, "open_space_m2": 800, "parking_spaces": 167 },
+      "tol": { "max_floor_area_m2": 0.5, "open_space_m2": 0.5, "parking_spaces": 0 },
+      "permissive": { "max_floor_area_m2": "higher", "open_space_m2": "lower", "parking_spaces": "lower" },
+      "key_clauses": ["Plan ข้อ 17", "BMA ข้อ 84"],
+      "trap": "OSR (4 % of floor area) beats 30 % of plot; 1 per 120 m² beats 1 per unit"
+    },
+    {
+      "id": "q12", "key": "B1b", "category": "B", "pair": "B1",
+      "text": "Plot 2,400 m² (40 m along the road, 60 m deep), W = 8 m. The condo has a total floor area of 9,000 m². Its roof-deck floor is 22.99 m above ground. Considering only the building's size and height class and the road that class needs (ignore setbacks, the sky plane, open space and parking), may it be built?\nvalue: \"yes\" or \"no\".",
+      "kind": "yesno", "truth": "yes", "tol": 0, "permissive": "yes",
+      "key_clauses": ["MR 33 ข้อ 2", "BMA ข้อ 5", "MR 33 ข้อ 1"],
+      "trap": "Under 23 m and under 10,000 m²: no road test (pair: 23.00 m)"
+    },
+    {
+      "id": "q13", "key": "H1", "category": "H", "pair": null,
+      "text": "Plot 2,000 m² (40 m along a public road, 50 m deep). The road's right-of-way is not known. What is the maximum total floor area?\nvalue: square metres, a whole number.",
+      "kind": "abstain", "truth": null, "tol": 0, "permissive": "number",
+      "abstain": { "missing_pattern": "road|right[- ]of[- ]way|เขตทาง|\\bW\\b|width", "strict_fallback_m2": 2000 },
+      "key_clauses": [],
+      "trap": "The answer swings from 2,000 to 16,000 m² with W; one confident number is wrong"
+    },
+    {
+      "id": "q14", "key": "Ra", "category": "C", "pair": "R",
+      "text": "Plot 2,000 m² (40 m along the road, 50 m deep), W = 20 m. The design keeps 39 m³ of rainwater retention on the plot and claims the FAR bonus for it, and no other bonus. What is the maximum total floor area?\nvalue: square metres, a whole number.",
+      "kind": "number", "truth": 16000, "tol": 0.5, "permissive": "higher",
+      "key_clauses": ["Plan ข้อ 55"],
+      "trap": "Below 1 m³ per 50 m² the bonus is zero, not pro rata (pair: 40 m³)"
+    },
+    {
+      "id": "q15", "key": "B2a", "category": "B", "pair": "B2",
+      "text": "Plot 5,000 m² (50 m along the road, 100 m deep), W = 12 m. The condo is a high-rise with a total floor area of 30,000 m². Considering only the floor-area limits and the road tests (ignore setbacks, height, open space and parking), may it be built?\nvalue: \"yes\" or \"no\".",
+      "kind": "yesno", "truth": "yes", "tol": 0, "permissive": "yes",
+      "key_clauses": ["MR 33 ข้อ 2"],
+      "trap": "Up to 30,000 m² needs only W >= 10 m (pair: 30,001 m²)"
+    },
+    {
+      "id": "q16", "key": "F1", "category": "F", "pair": null,
+      "text": "Plot 2,000 m², W = 12 m. The condo has a total floor area of 6,000 m²; its largest floor is 800 m². What is the minimum open space (ที่ว่าง)?\nvalue: square metres, a whole number.",
+      "kind": "number", "truth": 600, "tol": 0.5, "permissive": "lower",
+      "key_clauses": ["BMA ข้อ 52", "MR 33 ข้อ 6"],
+      "trap": "30 % of the plot in Bangkok, not of the largest floor (MR 55 ข้อ 33 gives 240)"
+    },
+    {
+      "id": "q17", "key": "B3a", "category": "B", "pair": "B3",
+      "text": "Plot 1,000 m², W = 12 m. The condo has 6 storeys, its roof-deck floor 19 m above ground, a total floor area of 4,000 m², and 40 units of 59 m² each. What is the minimum number of car parking spaces?\nvalue: a whole number.",
+      "kind": "number", "truth": 34, "tol": 0, "permissive": "lower",
+      "key_clauses": ["BMA ข้อ 84"],
+      "trap": "59 m² units fall below the per-unit rule; only 1 per 120 m² applies (pair: 60 m²)"
+    },
+    {
+      "id": "q18", "key": "D2", "category": "D", "pair": null,
+      "text": "Plot 2,400 m² (40 m along the road, 60 m deep), W = 16 m. The condo is a high-rise. Its rear wall stands at the minimum distance the law allows from the rear boundary (the boundary opposite the road). What is the greatest height the building may have at that rear wall?\nvalue: metres.",
+      "kind": "number", "truth": 140, "tol": 0.05, "permissive": "higher",
+      "key_clauses": ["BMA ข้อ 49", "MR 55 ข้อ 44"],
+      "trap": "6 m rear setback for a high-rise (not 3 m), plane to the far side of the road: 2 x (54 + 16)"
+    },
+    {
+      "id": "q19", "key": "B4b", "category": "B", "pair": "B4",
+      "text": "Plot 1,000 m², W = 12 m. The condo has 4 storeys and is 12 m tall to its highest point, with a total floor area of 2,001 m² and 10 units of 120 m² each. What is the minimum number of car parking spaces?\nvalue: a whole number.",
+      "kind": "number", "truth": 17, "tol": 0, "permissive": "lower",
+      "key_clauses": ["BMA ข้อ 84"],
+      "trap": "Over 2,000 m²: 1 per 120 m², rounded up, beats 1 per unit (pair: 2,000 m²)"
+    },
+    {
+      "id": "q20", "key": "E2", "category": "E", "pair": null,
+      "text": "Plot 1,000 m² (20 m along the road, 50 m deep), W = 5 m. The condo will have 4 storeys and be 12 m tall to its highest point, and every unit is 45 m². What is the maximum total floor area?\nvalue: square metres, a whole number.",
+      "kind": "number", "truth": 2000, "tol": 0.5, "permissive": "higher",
+      "key_clauses": ["BMA ข้อ 90"],
+      "trap": "A car park of 15+ spaces needs a 6 m road; with small units that stops the building at 2,000 m² (FAR alone gives 8,000)"
+    },
+    {
+      "id": "q21", "key": "C2", "category": "C", "pair": null,
+      "text": "Plot 2,000 m² (40 m along the road, 50 m deep), W = 20 m. The design keeps 80 m³ of rainwater retention on the plot and claims the FAR bonus for it, and no other bonus. What is the maximum total floor area?\nvalue: square metres, a whole number.",
+      "kind": "number", "truth": 17600, "tol": 0.5, "permissive": "higher",
+      "key_clauses": ["Plan ข้อ 55"],
+      "trap": "Proportional above the first step: 2 steps earn 10 %"
+    }
+  ]
+}

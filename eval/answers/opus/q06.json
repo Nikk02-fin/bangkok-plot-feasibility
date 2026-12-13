@@ -1,0 +1,1 @@
+{"value": 2, "binding_rule": "Blank wall, building over 15 m high: open space at least 2 m to the boundary (BMA, stricter than MR 55's 0.5 m)", "citations": ["BMA ข้อ 55", "MR 55 ข้อ 50"], "missing": [], "assumptions": "Not high-rise (20 m < 23 m) and not extra-large (4,000 m² < 10,000 m²), so the 6 m rule of MR 33 ข้อ 4 does not apply; the stricter of BMA and MR 55 binds."}

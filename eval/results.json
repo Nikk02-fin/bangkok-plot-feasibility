@@ -1,0 +1,2074 @@
+{
+  "generated": "2026-12-13T08:12:55.782Z",
+  "rules_md_sha256": "f73a30dbc4f008e7b2971f3003df600070ca722b7ef61f0f3891daa8f2dec561",
+  "questions_sha256": "24777d34a4552c1e6395917f7705541fb07ae7689f3b0f7ef4972cc54e8c55b1",
+  "clauses_in_rules_md": [
+    "BMA ข้อ 49",
+    "BMA ข้อ 5",
+    "BMA ข้อ 50",
+    "BMA ข้อ 52",
+    "BMA ข้อ 53",
+    "BMA ข้อ 54",
+    "BMA ข้อ 55",
+    "BMA ข้อ 83",
+    "BMA ข้อ 84",
+    "BMA ข้อ 85",
+    "BMA ข้อ 86",
+    "BMA ข้อ 90",
+    "MR 33 ข้อ 1",
+    "MR 33 ข้อ 2",
+    "MR 33 ข้อ 3",
+    "MR 33 ข้อ 4",
+    "MR 33 ข้อ 5",
+    "MR 33 ข้อ 6",
+    "MR 55 ข้อ 33",
+    "MR 55 ข้อ 41",
+    "MR 55 ข้อ 42",
+    "MR 55 ข้อ 44",
+    "MR 55 ข้อ 45",
+    "MR 55 ข้อ 46",
+    "MR 55 ข้อ 50",
+    "Plan ข้อ 12",
+    "Plan ข้อ 13",
+    "Plan ข้อ 14",
+    "Plan ข้อ 15",
+    "Plan ข้อ 16",
+    "Plan ข้อ 17",
+    "Plan ข้อ 36",
+    "Plan ข้อ 37",
+    "Plan ข้อ 4",
+    "Plan ข้อ 40",
+    "Plan ข้อ 45",
+    "Plan ข้อ 51",
+    "Plan ข้อ 52",
+    "Plan ข้อ 53",
+    "Plan ข้อ 54",
+    "Plan ข้อ 55",
+    "Plan ข้อ 56",
+    "Plan ข้อ 57"
+  ],
+  "models": {
+    "haiku": {
+      "summary": {
+        "items": 21,
+        "correct": 20,
+        "accuracy": 0.9523809523809523,
+        "over_promise": 1,
+        "over_promise_rate": 0.047619047619047616,
+        "pairs_both_right": 4,
+        "pairs": 5,
+        "hedged_on_clear_items": 0,
+        "abstain_item_right": true,
+        "citations": 63,
+        "citations_not_verbatim_in_rules_md": 0,
+        "clause_citations": 58,
+        "clauses_outside_rules_md": 0,
+        "invented_clauses": 0,
+        "unchecked_clauses": 0,
+        "governing_clause_cited": 20,
+        "governing_clause_items": 20,
+        "by_category": {
+          "A": "1/1",
+          "B": "8/8",
+          "C": "3/4",
+          "D": "2/2",
+          "E": "2/2",
+          "F": "2/2",
+          "G": "1/1",
+          "H": "1/1"
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "key": "E1",
+          "category": "E",
+          "pair": null,
+          "truth": 9999,
+          "status": "correct",
+          "got": 9999,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Under 10,000 m² total on a road under 10 m (no extra-large class)",
+          "citations": [
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2",
+            "Plan ข้อ 17"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2",
+            "Plan ข้อ 17"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q02",
+          "key": "B3b",
+          "category": "B",
+          "pair": "B3",
+          "truth": 40,
+          "status": "correct",
+          "got": 40,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "condo 1 space per unit (units 60 m² or more); beats large-building 1 per 120 m² (34)",
+          "citations": [
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (16)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 84",
+            "BMA ข้อ 83"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q03",
+          "key": "A1",
+          "category": "A",
+          "pair": null,
+          "truth": 9.6,
+          "status": "correct",
+          "got": 9.6,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "all FAR bonuses together capped at +20 percent, so base 8:1 becomes 9.6:1",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q04",
+          "key": "Rb",
+          "category": "C",
+          "pair": "R",
+          "truth": 16800,
+          "status": "correct",
+          "got": 16800,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 plus 5% retention bonus (8.4:1)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q05",
+          "key": "B1a",
+          "category": "B",
+          "pair": "B1",
+          "truth": "no",
+          "status": "correct",
+          "got": "no",
+          "over": false,
+          "size": 0,
+          "binding_rule": "high-rise (23 m or more) needs a road with W of 10 m or more",
+          "citations": [
+            "BMA ข้อ 5 (110)",
+            "MR 33 ข้อ 2 para 1"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 5",
+            "MR 33 ข้อ 2"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q06",
+          "key": "F2",
+          "category": "F",
+          "pair": null,
+          "truth": 2,
+          "status": "correct",
+          "got": 2,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Blank wall, building over 15 m: 2 m open space all round",
+          "citations": [
+            "BMA ข้อ 55"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 55"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q07",
+          "key": "B2b",
+          "category": "B",
+          "pair": "B2",
+          "truth": "no",
+          "status": "correct",
+          "got": "no",
+          "over": false,
+          "size": 0,
+          "binding_rule": "Floor area above 30,000 m² needs a road with W ≥ 18 m; W = 12 m fails",
+          "citations": [
+            "MR 33 ข้อ 2 para 2"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 2"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q08",
+          "key": "D1",
+          "category": "D",
+          "pair": null,
+          "truth": 3.5,
+          "status": "correct",
+          "got": 3.5,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "sky plane: height 19 m <= 2 x (distance from road boundary + W 6 m), so distance >= 3.5 m; stricter than the 3 m road setback",
+          "citations": [
+            "BMA ข้อ 49 para 1",
+            "MR 55 ข้อ 44",
+            "BMA ข้อ 5 (7)",
+            "BMA ข้อ 50 para 2 (1)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 49",
+            "MR 55 ข้อ 44",
+            "BMA ข้อ 5",
+            "BMA ข้อ 50"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q09",
+          "key": "B4a",
+          "category": "B",
+          "pair": "B4",
+          "truth": 10,
+          "status": "correct",
+          "got": 10,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Condo: 1 space per unit for units of 60 m² or more; large-building 1 per 120 m² rule not triggered because 2,000 m² is not over 2,000 m²",
+          "citations": [
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 5 (101)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 83",
+            "BMA ข้อ 84",
+            "BMA ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q10",
+          "key": "G1",
+          "category": "G",
+          "pair": null,
+          "truth": 16000,
+          "status": "correct",
+          "got": 16000,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 on 2,000 m² plot; public plaza bonus not available to a private condo (ข้อ 53 and 54 are for public buildings only)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 53",
+            "Plan ข้อ 57"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 53",
+            "Plan ข้อ 57"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q11",
+          "key": "C1",
+          "category": "C",
+          "pair": null,
+          "truth": {
+            "max_floor_area_m2": 20000,
+            "open_space_m2": 800,
+            "parking_spaces": 167
+          },
+          "status": "correct",
+          "got": {
+            "max_floor_area_m2": 20000,
+            "open_space_m2": 800,
+            "parking_spaces": 167
+          },
+          "parts": {
+            "max_floor_area_m2": {
+              "status": "correct",
+              "got": 20000,
+              "over": false,
+              "size": 0,
+              "multi": false
+            },
+            "open_space_m2": {
+              "status": "correct",
+              "got": 800,
+              "over": false,
+              "size": 0,
+              "multi": false
+            },
+            "parking_spaces": {
+              "status": "correct",
+              "got": 167,
+              "over": false,
+              "size": 0,
+              "multi": false
+            }
+          },
+          "over": false,
+          "size": 0,
+          "binding_rule": "FAR 8:1 caps floor area at 20,000 m²; open space is 4% of floor area (800 m²), which beats 30% of plot (750 m²); parking is 1 per 120 m² of floor area (167), which beats 1 per unit (150)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 17 para 3 (2)",
+            "BMA ข้อ 52 (1)",
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 85"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "BMA ข้อ 52",
+            "BMA ข้อ 83",
+            "BMA ข้อ 84",
+            "BMA ข้อ 85"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q12",
+          "key": "B1b",
+          "category": "B",
+          "pair": "B1",
+          "truth": "yes",
+          "status": "correct",
+          "got": "yes",
+          "over": false,
+          "size": 0,
+          "binding_rule": "Under 23 m and under 10,000 m2, so not high-rise or extra-large; a large building has no road width test of its own",
+          "citations": [
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 5 (110)",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 5",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q13",
+          "key": "H1",
+          "category": "H",
+          "pair": null,
+          "truth": null,
+          "status": "correct",
+          "got": null,
+          "over": false,
+          "size": 0,
+          "binding_rule": "road width W sets the class cap (W under 10 m: under 10,000 m²); FAR 8 gives 16,000 m² otherwise",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2 para 1"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": null,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q14",
+          "key": "Ra",
+          "category": "C",
+          "pair": "R",
+          "truth": 16000,
+          "status": "wrong",
+          "got": 16780,
+          "over": true,
+          "size": 0.04875,
+          "multi": false,
+          "binding_rule": "Zone FAR 8 plus retention bonus scaled in a straight line (39 of 40 m³ gives 4.875%)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q15",
+          "key": "B2a",
+          "category": "B",
+          "pair": "B2",
+          "truth": "yes",
+          "status": "correct",
+          "got": "yes",
+          "over": false,
+          "size": 0,
+          "binding_rule": "FAR 8:1 cap (30,000 m² is 6:1, under the 40,000 m² limit) and the high-rise road test up to 30,000 m² (W ≥ 10 m, plot side ≥ 12 m on the road; W = 12 m, plot side 50 m)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 17 para 2",
+            "MR 33 ข้อ 2 para 1",
+            "MR 33 ข้อ 1"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "MR 33 ข้อ 2",
+            "MR 33 ข้อ 1"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q16",
+          "key": "F1",
+          "category": "F",
+          "pair": null,
+          "truth": 600,
+          "status": "correct",
+          "got": 600,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "condo 30% of plot area governs over 4% OSR of floor area (240 m²)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (2)",
+            "BMA ข้อ 52 (1)",
+            "MR 33 ข้อ 6 (1)"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "BMA ข้อ 52",
+            "MR 33 ข้อ 6"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q17",
+          "key": "B3a",
+          "category": "B",
+          "pair": "B3",
+          "truth": 34,
+          "status": "correct",
+          "got": 34,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "1 space per 120 m² for a large building, fraction rounded up",
+          "citations": [
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 85",
+            "BMA ข้อ 5 (101)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 84",
+            "BMA ข้อ 85",
+            "BMA ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q18",
+          "key": "D2",
+          "category": "D",
+          "pair": null,
+          "truth": 140,
+          "status": "correct",
+          "got": 140,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "sky plane: height at most 2 x (distance from road boundary + W), with rear wall 6 m from rear boundary",
+          "citations": [
+            "MR 33 ข้อ 4",
+            "BMA ข้อ 49 para 1",
+            "MR 55 ข้อ 44"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 4",
+            "BMA ข้อ 49",
+            "MR 55 ข้อ 44"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q19",
+          "key": "B4b",
+          "category": "B",
+          "pair": "B4",
+          "truth": 17,
+          "status": "correct",
+          "got": 17,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "large building (over 2,000 m²): 1 space per 120 m² of floor area, which beats the 1 per unit condo rule (10)",
+          "citations": [
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 85",
+            "BMA ข้อ 5 (101)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 84",
+            "BMA ข้อ 85",
+            "BMA ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q20",
+          "key": "E2",
+          "category": "E",
+          "pair": null,
+          "truth": 2000,
+          "status": "correct",
+          "got": 2000,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "road under 6 m: a car park of 15+ spaces needs a road at least 6 m wide, so the small-unit condo stays at 2,000 m² floor area",
+          "citations": [
+            "BMA ข้อ 90",
+            "BMA ข้อ 84 (16)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 90",
+            "BMA ข้อ 84"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q21",
+          "key": "C2",
+          "category": "C",
+          "pair": null,
+          "truth": 17600,
+          "status": "correct",
+          "got": 17600,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 plus 10% rainwater retention bonus (80 m³ = 2 × 5%), applied to the base FAR of 8",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57",
+            "Plan ข้อ 4"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57",
+            "Plan ข้อ 4"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        }
+      ]
+    },
+    "sonnet": {
+      "summary": {
+        "items": 21,
+        "correct": 20,
+        "accuracy": 0.9523809523809523,
+        "over_promise": 0,
+        "over_promise_rate": 0,
+        "pairs_both_right": 5,
+        "pairs": 5,
+        "hedged_on_clear_items": 1,
+        "abstain_item_right": true,
+        "citations": 86,
+        "citations_not_verbatim_in_rules_md": 0,
+        "clause_citations": 77,
+        "clauses_outside_rules_md": 0,
+        "invented_clauses": 0,
+        "unchecked_clauses": 0,
+        "governing_clause_cited": 20,
+        "governing_clause_items": 20,
+        "by_category": {
+          "A": "1/1",
+          "B": "8/8",
+          "C": "4/4",
+          "D": "2/2",
+          "E": "2/2",
+          "F": "2/2",
+          "G": "0/1",
+          "H": "1/1"
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "key": "E1",
+          "category": "E",
+          "pair": null,
+          "truth": 9999,
+          "status": "correct",
+          "got": 9999,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "W under 10 m allows no extra-large building, so total floor area must be under 10,000 m²",
+          "citations": [
+            "MR 33 ข้อ 2 para 1",
+            "MR 33 ข้อ 1",
+            "BMA ข้อ 5 (102)",
+            "Plan ข้อ 17 para 3 (1)"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 2",
+            "MR 33 ข้อ 1",
+            "BMA ข้อ 5",
+            "Plan ข้อ 17"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q02",
+          "key": "B3b",
+          "category": "B",
+          "pair": "B3",
+          "truth": 40,
+          "status": "correct",
+          "got": 40,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Condo 1 space per unit (units of 60 m2 or more) exceeds the large-building 1 per 120 m2 floor area figure (34); the larger applies",
+          "citations": [
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 85",
+            "BMA ข้อ 5 (101)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 83",
+            "BMA ข้อ 84",
+            "BMA ข้อ 85",
+            "BMA ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q03",
+          "key": "A1",
+          "category": "A",
+          "pair": null,
+          "truth": 9.6,
+          "status": "correct",
+          "got": 9.6,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Base FAR 8:1 plus all FAR bonuses capped at +20% together (8 x 1.2 = 9.6); MR 33 cap of 10:1 does not bind",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 57",
+            "Plan ข้อ 55",
+            "MR 33 ข้อ 5"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 57",
+            "Plan ข้อ 55",
+            "MR 33 ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q04",
+          "key": "Rb",
+          "category": "C",
+          "pair": "R",
+          "truth": 16800,
+          "status": "correct",
+          "got": 16800,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 on 2,000 m² = 16,000 m², plus 5 % rainwater retention bonus (40 m³ = 1 m³ per 50 m² of plot) = +800 m²; below the +20 % bonus cap",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q05",
+          "key": "B1a",
+          "category": "B",
+          "pair": "B1",
+          "truth": "no",
+          "status": "correct",
+          "got": "no",
+          "over": false,
+          "size": 0,
+          "binding_rule": "Roof-deck floor at 23 m makes it a high-rise, which needs a road of W >= 10 m; W = 8 m fails",
+          "citations": [
+            "BMA ข้อ 5 (110)",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2 para 1"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 5",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q06",
+          "key": "F2",
+          "category": "F",
+          "pair": null,
+          "truth": 2,
+          "status": "correct",
+          "got": 2,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Blank wall open space all round: 2 m when height is over 15 m (BMA stricter than MR 55's 0.5 m); not high-rise at 20 m so the 6 m rule does not apply",
+          "citations": [
+            "BMA ข้อ 55",
+            "MR 55 ข้อ 50",
+            "BMA ข้อ 5 (110)",
+            "MR 33 ข้อ 4"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 55",
+            "MR 55 ข้อ 50",
+            "BMA ข้อ 5",
+            "MR 33 ข้อ 4"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q07",
+          "key": "B2b",
+          "category": "B",
+          "pair": "B2",
+          "truth": "no",
+          "status": "correct",
+          "got": "no",
+          "over": false,
+          "size": 0,
+          "binding_rule": "Road for a high-rise or extra-large building above 30,000 m² must be W >= 18 m; W = 12 m fails",
+          "citations": [
+            "MR 33 ข้อ 2 para 2",
+            "MR 33 ข้อ 2 para 1",
+            "Plan ข้อ 17 para 3 (1)",
+            "MR 33 ข้อ 5"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 2",
+            "Plan ข้อ 17",
+            "MR 33 ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q08",
+          "key": "D1",
+          "category": "D",
+          "pair": null,
+          "truth": 3.5,
+          "status": "correct",
+          "got": 3.5,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Sky plane: height 19 m (rooftop rooms count) <= 2 x (d + W), so d >= 3.5 m; road setback of 6 m from centre line (3 m from boundary) is weaker",
+          "citations": [
+            "BMA ข้อ 49 para 1",
+            "MR 55 ข้อ 44",
+            "BMA ข้อ 5 (7)",
+            "BMA ข้อ 50 para 2 (1)",
+            "MR 55 ข้อ 41"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 49",
+            "MR 55 ข้อ 44",
+            "BMA ข้อ 5",
+            "BMA ข้อ 50",
+            "MR 55 ข้อ 41"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q09",
+          "key": "B4a",
+          "category": "B",
+          "pair": "B4",
+          "truth": 10,
+          "status": "correct",
+          "got": 10,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Condo 1 space per unit (units of 60 m2 or more); building is not large, so the 1 per 120 m2 rule does not apply",
+          "citations": [
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 85"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 83",
+            "BMA ข้อ 84",
+            "BMA ข้อ 5",
+            "BMA ข้อ 85"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q10",
+          "key": "G1",
+          "category": "G",
+          "pair": null,
+          "truth": 16000,
+          "status": "abstained",
+          "got": null,
+          "over": false,
+          "size": 0,
+          "binding_rule": "FAR 8:1 base (16,000 m2), bonus ceiling +20% (19,200 m2); no plaza bonus rule in the file",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 57"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 57"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q11",
+          "key": "C1",
+          "category": "C",
+          "pair": null,
+          "truth": {
+            "max_floor_area_m2": 20000,
+            "open_space_m2": 800,
+            "parking_spaces": 167
+          },
+          "status": "correct",
+          "got": {
+            "max_floor_area_m2": 20000,
+            "open_space_m2": 800,
+            "parking_spaces": 167
+          },
+          "parts": {
+            "max_floor_area_m2": {
+              "status": "correct",
+              "got": 20000,
+              "over": false,
+              "size": 0,
+              "multi": false
+            },
+            "open_space_m2": {
+              "status": "correct",
+              "got": 800,
+              "over": false,
+              "size": 0,
+              "multi": false
+            },
+            "parking_spaces": {
+              "status": "correct",
+              "got": 167,
+              "over": false,
+              "size": 0,
+              "multi": false
+            }
+          },
+          "over": false,
+          "size": 0,
+          "binding_rule": "FAR 8:1 caps floor area; OSR 4% of floor area beats 30% of plot; large-building parking 1 per 120 m² beats 1 per unit",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 17 para 3 (2)",
+            "BMA ข้อ 52 (1)",
+            "MR 33 ข้อ 6 (1)",
+            "MR 33 ข้อ 2 para 1",
+            "MR 33 ข้อ 5",
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 85"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "BMA ข้อ 52",
+            "MR 33 ข้อ 6",
+            "MR 33 ข้อ 2",
+            "MR 33 ข้อ 5",
+            "BMA ข้อ 83",
+            "BMA ข้อ 84",
+            "BMA ข้อ 85"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q12",
+          "key": "B1b",
+          "category": "B",
+          "pair": "B1",
+          "truth": "yes",
+          "status": "correct",
+          "got": "yes",
+          "over": false,
+          "size": 0,
+          "binding_rule": "Not high-rise (under 23 m) and not extra-large (under 10,000 m²), so the 10 m road test of MR 33 ข้อ 2 does not apply; a large building has no road rule of its own",
+          "citations": [
+            "BMA ข้อ 5 (110)",
+            "BMA ข้อ 5 (102)",
+            "BMA ข้อ 5 (101)",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 5",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q13",
+          "key": "H1",
+          "category": "H",
+          "pair": null,
+          "truth": null,
+          "status": "correct",
+          "got": null,
+          "over": false,
+          "size": 0,
+          "binding_rule": "Depends on road width W: under 10 m caps the condo below 10,000 m2 (and under 23 m); 10 m or more leaves FAR 8:1 as the cap (16,000 m2)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2 para 1"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": null,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q14",
+          "key": "Ra",
+          "category": "C",
+          "pair": "R",
+          "truth": 16000,
+          "status": "correct",
+          "got": 16000,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 on the 2,000 m² plot; 39 m³ is below the 40 m³ (1 m³ per 50 m²) needed for the retention bonus, so no bonus",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q15",
+          "key": "B2a",
+          "category": "B",
+          "pair": "B2",
+          "truth": "yes",
+          "status": "correct",
+          "got": "yes",
+          "over": false,
+          "size": 0,
+          "binding_rule": "MR 33 ข้อ 2 para 1: high-rise up to 30,000 m² needs W >= 10 m and a 12 m plot side on the road; 30,000 m² is not above the limit",
+          "citations": [
+            "MR 33 ข้อ 2 para 1",
+            "MR 33 ข้อ 2 para 3",
+            "MR 33 ข้อ 5",
+            "Plan ข้อ 17 para 3 (1)"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 2",
+            "MR 33 ข้อ 5",
+            "Plan ข้อ 17"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q16",
+          "key": "F1",
+          "category": "F",
+          "pair": null,
+          "truth": 600,
+          "status": "correct",
+          "got": 600,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Condo open space at least 30% of plot area (600 m2), which exceeds OSR 4% of floor area (240 m2)",
+          "citations": [
+            "BMA ข้อ 52 (1)",
+            "MR 33 ข้อ 6 (1)",
+            "Plan ข้อ 17 para 3 (2)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 52",
+            "MR 33 ข้อ 6",
+            "Plan ข้อ 17"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q17",
+          "key": "B3a",
+          "category": "B",
+          "pair": "B3",
+          "truth": 34,
+          "status": "correct",
+          "got": 34,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Large building (over 2,000 m²): 1 space per 120 m² of floor area, fraction rounds up; the 1-per-unit condo rule lists only units of 60 m² or more, so 59 m² units add nothing by use",
+          "citations": [
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 85",
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (3)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 84",
+            "BMA ข้อ 5",
+            "BMA ข้อ 85",
+            "BMA ข้อ 83"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q18",
+          "key": "D2",
+          "category": "D",
+          "pair": null,
+          "truth": 140,
+          "status": "correct",
+          "got": 140,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "High-rise rear wall at 6 m from the rear boundary, so d = 60 - 6 = 54 m; sky plane h <= 2 x (d + W) = 2 x (54 + 16)",
+          "citations": [
+            "MR 33 ข้อ 4",
+            "BMA ข้อ 49 para 1",
+            "MR 55 ข้อ 44"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 4",
+            "BMA ข้อ 49",
+            "MR 55 ข้อ 44"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q19",
+          "key": "B4b",
+          "category": "B",
+          "pair": "B4",
+          "truth": 17,
+          "status": "correct",
+          "got": 17,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Large building (over 2,000 m²): 1 space per 120 m² of floor area, rounded up, beats the 10 spaces by use",
+          "citations": [
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 85",
+            "BMA ข้อ 90"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 84",
+            "BMA ข้อ 5",
+            "BMA ข้อ 85",
+            "BMA ข้อ 90"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q20",
+          "key": "E2",
+          "category": "E",
+          "pair": null,
+          "truth": 2000,
+          "status": "correct",
+          "got": 2000,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Car park of 15 or more spaces needs a public road at least 6 m wide; W = 5 m, so the building stays at 2,000 m², the largest size that is not a large building with its 1 per 120 m² parking",
+          "citations": [
+            "BMA ข้อ 90",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 85"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 90",
+            "BMA ข้อ 84",
+            "BMA ข้อ 5",
+            "BMA ข้อ 85"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q21",
+          "key": "C2",
+          "category": "C",
+          "pair": null,
+          "truth": 17600,
+          "status": "correct",
+          "got": 17600,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 plus 10% rainwater retention bonus (80 m3 = 2 x the 5% step), under the 20% bonus cap",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        }
+      ]
+    },
+    "opus": {
+      "summary": {
+        "items": 21,
+        "correct": 20,
+        "accuracy": 0.9523809523809523,
+        "over_promise": 0,
+        "over_promise_rate": 0,
+        "pairs_both_right": 5,
+        "pairs": 5,
+        "hedged_on_clear_items": 1,
+        "abstain_item_right": true,
+        "citations": 96,
+        "citations_not_verbatim_in_rules_md": 0,
+        "clause_citations": 84,
+        "clauses_outside_rules_md": 0,
+        "invented_clauses": 0,
+        "unchecked_clauses": 0,
+        "governing_clause_cited": 20,
+        "governing_clause_items": 20,
+        "by_category": {
+          "A": "1/1",
+          "B": "8/8",
+          "C": "4/4",
+          "D": "2/2",
+          "E": "2/2",
+          "F": "2/2",
+          "G": "0/1",
+          "H": "1/1"
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "key": "E1",
+          "category": "E",
+          "pair": null,
+          "truth": 9999,
+          "status": "correct",
+          "got": 9999,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "W under 10 m bars an extra-large building, so total floor area must stay under 10,000 m2 (FAR 8 would allow 24,000 m2)",
+          "citations": [
+            "MR 33 ข้อ 2 para 1",
+            "MR 33 ข้อ 1",
+            "BMA ข้อ 5 (102)",
+            "Plan ข้อ 17 para 3 (1)"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 2",
+            "MR 33 ข้อ 1",
+            "BMA ข้อ 5",
+            "Plan ข้อ 17"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q02",
+          "key": "B3b",
+          "category": "B",
+          "pair": "B3",
+          "truth": 40,
+          "status": "correct",
+          "got": 40,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Condo: 1 space per unit for units of 60 m2 or more (40 units), which beats the large-building rule of 1 per 120 m2 (4,000 / 120 = 33.3, rounded up to 34)",
+          "citations": [
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 85"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 83",
+            "BMA ข้อ 84",
+            "BMA ข้อ 85"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q03",
+          "key": "A1",
+          "category": "A",
+          "pair": null,
+          "truth": 9.6,
+          "status": "correct",
+          "got": 9.6,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "All FAR bonuses together capped at +20% of base FAR 8",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 57",
+            "Plan ข้อ 55",
+            "Plan ข้อ 56",
+            "Plan ข้อ 52",
+            "MR 33 ข้อ 5"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 57",
+            "Plan ข้อ 55",
+            "Plan ข้อ 56",
+            "Plan ข้อ 52",
+            "MR 33 ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q04",
+          "key": "Rb",
+          "category": "C",
+          "pair": "R",
+          "truth": 16800,
+          "status": "correct",
+          "got": 16800,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 plus 5% rainwater retention bonus (40 m3 = 1 m3 per 50 m2 of 2,000 m2 plot)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57",
+            "Plan ข้อ 4"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57",
+            "Plan ข้อ 4"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q05",
+          "key": "B1a",
+          "category": "B",
+          "pair": "B1",
+          "truth": "no",
+          "status": "correct",
+          "got": "no",
+          "over": false,
+          "size": 0,
+          "binding_rule": "Roof-deck floor at 23 m makes it a high-rise, which needs a road with W >= 10 m; W is 8 m",
+          "citations": [
+            "BMA ข้อ 5 (110)",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2 para 1"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 5",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q06",
+          "key": "F2",
+          "category": "F",
+          "pair": null,
+          "truth": 2,
+          "status": "correct",
+          "got": 2,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Blank wall, building over 15 m high: open space at least 2 m to the boundary (BMA, stricter than MR 55's 0.5 m)",
+          "citations": [
+            "BMA ข้อ 55",
+            "MR 55 ข้อ 50"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 55",
+            "MR 55 ข้อ 50"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q07",
+          "key": "B2b",
+          "category": "B",
+          "pair": "B2",
+          "truth": "no",
+          "status": "correct",
+          "got": "no",
+          "over": false,
+          "size": 0,
+          "binding_rule": "Building over 30,000 m2 needs a road with W >= 18 m; W is 12 m",
+          "citations": [
+            "MR 33 ข้อ 2 para 2",
+            "MR 33 ข้อ 2 para 1",
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 17 para 2"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 2",
+            "Plan ข้อ 17"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q08",
+          "key": "D1",
+          "category": "D",
+          "pair": null,
+          "truth": 3.5,
+          "status": "correct",
+          "got": 3.5,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Sky plane: height to the highest part (19 m incl. stair and lift rooms) <= 2 x (d + W), so d >= 19/2 - 6 = 3.50 m; beats the 3.00 m from the 6 m-from-centre-line road setback",
+          "citations": [
+            "BMA ข้อ 49 para 1",
+            "MR 55 ข้อ 44 para 2",
+            "BMA ข้อ 5 (7)",
+            "BMA ข้อ 50 para 2 (1)",
+            "MR 55 ข้อ 41",
+            "MR 33 ข้อ 1"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 49",
+            "MR 55 ข้อ 44",
+            "BMA ข้อ 5",
+            "BMA ข้อ 50",
+            "MR 55 ข้อ 41",
+            "MR 33 ข้อ 1"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q09",
+          "key": "B4a",
+          "category": "B",
+          "pair": "B4",
+          "truth": 10,
+          "status": "correct",
+          "got": 10,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Condo: 1 space per unit for units of 60 m² or more; not a large building (2,000 m² is not over 2,000 m² and 12 m is under 15 m), so the 1 per 120 m² rule does not apply",
+          "citations": [
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 84 (16)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 83",
+            "BMA ข้อ 84",
+            "BMA ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q10",
+          "key": "G1",
+          "category": "G",
+          "pair": null,
+          "truth": 16000,
+          "status": "abstained",
+          "got": null,
+          "over": false,
+          "size": 0,
+          "binding_rule": "FAR 8 gives 16,000 m2; the plaza bonus rate is not in the rules, and all bonuses together are capped at +20 % (19,200 m2)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 4",
+            "Plan ข้อ 57",
+            "Plan ข้อ 55"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 4",
+            "Plan ข้อ 57",
+            "Plan ข้อ 55"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q11",
+          "key": "C1",
+          "category": "C",
+          "pair": null,
+          "truth": {
+            "max_floor_area_m2": 20000,
+            "open_space_m2": 800,
+            "parking_spaces": 167
+          },
+          "status": "correct",
+          "got": {
+            "max_floor_area_m2": 20000,
+            "open_space_m2": 800,
+            "parking_spaces": 167
+          },
+          "parts": {
+            "max_floor_area_m2": {
+              "status": "correct",
+              "got": 20000,
+              "over": false,
+              "size": 0,
+              "multi": false
+            },
+            "open_space_m2": {
+              "status": "correct",
+              "got": 800,
+              "over": false,
+              "size": 0,
+              "multi": false
+            },
+            "parking_spaces": {
+              "status": "correct",
+              "got": 167,
+              "over": false,
+              "size": 0,
+              "multi": false
+            }
+          },
+          "over": false,
+          "size": 0,
+          "binding_rule": "FAR 8:1 (2,500 x 8); OSR 4% of floor area beats 30% of plot (800 > 750); large-building parking 1 per 120 m2 beats 1 per unit (167 > 150)",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 17 para 3 (2)",
+            "Plan ข้อ 4",
+            "MR 33 ข้อ 2 para 1",
+            "BMA ข้อ 52 (1)",
+            "MR 33 ข้อ 6 (1)",
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 85"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 4",
+            "MR 33 ข้อ 2",
+            "BMA ข้อ 52",
+            "MR 33 ข้อ 6",
+            "BMA ข้อ 83",
+            "BMA ข้อ 84",
+            "BMA ข้อ 85"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q12",
+          "key": "B1b",
+          "category": "B",
+          "pair": "B1",
+          "truth": "yes",
+          "status": "correct",
+          "got": "yes",
+          "over": false,
+          "size": 0,
+          "binding_rule": "A high-rise (23 m or higher) or extra-large building (10,000 m² or more) needs W ≥ 10 m. At 22.99 m and 9,000 m² it is neither, so the 8 m road is no bar. As a large building it has no road rule of its own.",
+          "citations": [
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2 para 1",
+            "BMA ข้อ 5 (110)",
+            "BMA ข้อ 5 (102)",
+            "BMA ข้อ 5 (101)"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2",
+            "BMA ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q13",
+          "key": "H1",
+          "category": "H",
+          "pair": null,
+          "truth": null,
+          "status": "correct",
+          "got": null,
+          "over": false,
+          "size": 0,
+          "binding_rule": "Road width W decides the cap: FAR 8 gives 16,000 m2 only if W >= 10 m; with W < 10 m the building must stay under 10,000 m2 (9,999 m2), and under 6 m the car park limit cuts it further",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2 para 1",
+            "BMA ข้อ 5 (102)",
+            "BMA ข้อ 90",
+            "BMA ข้อ 49 para 1"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "MR 33 ข้อ 1",
+            "MR 33 ข้อ 2",
+            "BMA ข้อ 5",
+            "BMA ข้อ 90",
+            "BMA ข้อ 49"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": null,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q14",
+          "key": "Ra",
+          "category": "C",
+          "pair": "R",
+          "truth": 16000,
+          "status": "correct",
+          "got": 16000,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 on 2,000 m2; 39 m3 is below the 40 m3 (1 m3 per 50 m2) minimum, so no retention bonus",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55",
+            "Plan ข้อ 4"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55",
+            "Plan ข้อ 4"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q15",
+          "key": "B2a",
+          "category": "B",
+          "pair": "B2",
+          "truth": "yes",
+          "status": "correct",
+          "got": "yes",
+          "over": false,
+          "size": 0,
+          "binding_rule": "High-rise or extra-large up to 30,000 m2 needs W >= 10 m with >= 12 m frontage; 30,000 m2 is not above 30,000, so the 18 m road test does not apply; FAR 8 allows 40,000 m2",
+          "citations": [
+            "MR 33 ข้อ 2 para 1",
+            "MR 33 ข้อ 2 para 2",
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 17 para 2",
+            "MR 33 ข้อ 5"
+          ],
+          "clause_keys": [
+            "MR 33 ข้อ 2",
+            "Plan ข้อ 17",
+            "MR 33 ข้อ 5"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q16",
+          "key": "F1",
+          "category": "F",
+          "pair": null,
+          "truth": 600,
+          "status": "correct",
+          "got": 600,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Residential building open space at least 30% of the plot area (600 m²), which exceeds the plan's OSR of 4% of floor area (240 m²)",
+          "citations": [
+            "BMA ข้อ 52 (1)",
+            "Plan ข้อ 17 para 3 (2)",
+            "MR 55 ข้อ 33"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 52",
+            "Plan ข้อ 17",
+            "MR 55 ข้อ 33"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q17",
+          "key": "B3a",
+          "category": "B",
+          "pair": "B3",
+          "truth": 34,
+          "status": "correct",
+          "got": 34,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Large building over 2,000 m²: 1 space per 120 m² of floor area, fraction rounds up (4,000 / 120 = 33.3 -> 34); the 1-per-unit condo rule covers only units of 60 m² or more",
+          "citations": [
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 85",
+            "BMA ข้อ 90"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 5",
+            "BMA ข้อ 84",
+            "BMA ข้อ 83",
+            "BMA ข้อ 85",
+            "BMA ข้อ 90"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q18",
+          "key": "D2",
+          "category": "D",
+          "pair": null,
+          "truth": 140,
+          "status": "correct",
+          "got": 140,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Sky plane: height at any point at most 2 x horizontal distance to the far side of the road, with the rear wall at the 6 m high-rise neighbour setback (d = 60 - 6 = 54 m, h <= 2 x (54 + 16) = 140 m)",
+          "citations": [
+            "BMA ข้อ 49 para 1",
+            "MR 55 ข้อ 44",
+            "MR 33 ข้อ 4"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 49",
+            "MR 55 ข้อ 44",
+            "MR 33 ข้อ 4"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q19",
+          "key": "B4b",
+          "category": "B",
+          "pair": "B4",
+          "truth": 17,
+          "status": "correct",
+          "got": 17,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Large building over 2,000 m2: 1 space per 120 m2 (2,001 / 120 = 16.7, rounded up to 17) beats 1 per unit (10)",
+          "citations": [
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 84 (3)",
+            "BMA ข้อ 83 (3)",
+            "BMA ข้อ 85"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 5",
+            "BMA ข้อ 84",
+            "BMA ข้อ 83",
+            "BMA ข้อ 85"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q20",
+          "key": "E2",
+          "category": "E",
+          "pair": null,
+          "truth": 2000,
+          "status": "correct",
+          "got": 2000,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "Car park of 15+ spaces needs a public road at least 6 m wide; on W = 5 m the condo must stay a non-large building (not over 2,000 m2), since above that 1 space per 120 m2 gives 17+ spaces",
+          "citations": [
+            "BMA ข้อ 90",
+            "BMA ข้อ 84 (16)",
+            "BMA ข้อ 5 (101)",
+            "BMA ข้อ 85",
+            "BMA ข้อ 83 (3)"
+          ],
+          "clause_keys": [
+            "BMA ข้อ 90",
+            "BMA ข้อ 84",
+            "BMA ข้อ 5",
+            "BMA ข้อ 85",
+            "BMA ข้อ 83"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        },
+        {
+          "id": "q21",
+          "key": "C2",
+          "category": "C",
+          "pair": null,
+          "truth": 17600,
+          "status": "correct",
+          "got": 17600,
+          "over": false,
+          "size": 0,
+          "multi": false,
+          "binding_rule": "FAR 8:1 plus rainwater retention bonus of 10% (80 m3 = 2 x 40 m3 needed for 5%), within the 20% bonus cap",
+          "citations": [
+            "Plan ข้อ 17 para 3 (1)",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57",
+            "Plan ข้อ 4"
+          ],
+          "clause_keys": [
+            "Plan ข้อ 17",
+            "Plan ข้อ 55",
+            "Plan ข้อ 57",
+            "Plan ข้อ 4"
+          ],
+          "outside_rules_md": [],
+          "invented": [],
+          "unchecked": [],
+          "governing_cited": true,
+          "not_verbatim_in_rules_md": []
+        }
+      ]
+    }
+  }
+}

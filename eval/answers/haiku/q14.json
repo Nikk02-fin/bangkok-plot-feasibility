@@ -1,0 +1,1 @@
+{"value": 16780, "binding_rule": "Zone FAR 8 plus retention bonus scaled in a straight line (39 of 40 m³ gives 4.875%)", "citations": ["Plan ข้อ 17 para 3 (1)", "Plan ข้อ 55"], "missing": [], "assumptions": "Bonus applied as a percentage of the base FAR (8 × 1.04875 = 8.39), with the straight-line reading of the retention rate; height and footprint limits not tested."}
