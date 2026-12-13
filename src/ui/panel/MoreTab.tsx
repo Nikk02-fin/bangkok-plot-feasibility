@@ -52,7 +52,7 @@ function Retention() {
       <NumberField label="Retention volume" unit="m³" value={o.retentionM3 > 0 ? o.retentionM3 : null} min={0} max={1_000_000} allowEmpty placeholder="0"
         onCommit={(v) => app.getState().setInput({ options: { ...o, retentionM3: v ?? 0 } })} />
       <p className="more-line" data-testid="bonus-line">
-        {pct === 0 ? `Under ${n0(min)} m³ (1 m³ per 50 m² of plot, zone ย.10): no bonus on this plot.` : `+${shownPct(base, pct)} % (zone ย.10 bonus) × ${n0(base)} m² floor area = +${n0(extra)} m² (cap +20 %${capped ? ', reached' : ''}).`}
+        {pct === 0 ? `Zone ย.10 gives a bonus from ${n0(min)} m³ here, 1 m³ per 50 m² of plot.` : `The tank earns ${shownPct(base, pct)}% in zone ย.10: ${shownPct(base, pct)}% of ${n0(base)} m² is ${n0(extra)} m².${capped ? ' That is the most it can earn.' : ''}`}
       </p>
       <p className="more-note-text">1 m³ per 50 m² of plot: +5 % (Plan ข้อ 55). All bonuses together: at most +20 % (ข้อ 57). Energy-saving and below-market housing bonuses: not modelled. No costs.</p>
     </Section>

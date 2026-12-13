@@ -15,14 +15,14 @@ const line = (i: AppInput) => verdictLine(compute(i), i);
 describe('verdict', () => {
   it('16 m road: the tower with the most floor area leads; FAR limits it; the low-rise option follows', () => {
     expect(v(base)).toBe('Up to 18 storeys, 57.6 m');
-    expect(line(base)).toMatch(/^Condo tower\. Limited by floor area ratio: FAR 8 \(zone ย\.10\)\. Low-rise option, under 23 m: \d+ storeys\.$/);
+    expect(line(base)).toMatch(/^A condo tower\. The limit is the floor area: zone ย\.10 allows 8 times the plot\. A low-rise under 23 m would have \d+ storeys\.$/);
   });
   it('8 m road: the threshold, named', () => {
     expect(v({ ...base, roadWidthM: 8 })).toBe('Up to 5 storeys, 16 m');
-    expect(line({ ...base, roadWidthM: 8 })).toBe('Condo low-rise block. Limited by road width: under 10 m (MR 33 rule), so under 23 m high and under 10,000 m² floor area.');
+    expect(line({ ...base, roadWidthM: 8 })).toBe('A condo low-rise block. The limit is your road: under 10 m wide, the law only allows a building under 23 m high and under 10,000 m².');
   });
   it('office', () => {
-    expect(line({ ...base, type: 'office' })).toMatch(/^Office [a-z +-]+\. Limited by /);
+    expect(line({ ...base, type: 'office' })).toMatch(/^An office [a-z -]+\. The limit is /);
   });
   it('nothing to say without an envelope', () => {
     expect(v({ ...base, roadWidthM: null })).toBeNull();
@@ -47,7 +47,7 @@ describe('the heading in every other state', () => {
     const away: AppInput = { ...base, ringLngLat: base.ringLngLat.map(([x, y]) => [x - 0.0424, y - 0.0113]) };
     expect(compute(away).zone.inside).toBe('none');
     expect(v(away)).toBe('What-if: up to 18 storeys, 57.6 m');
-    expect(line(away)).toMatch(/^Outside ย\.10-4\. Condo tower\./);
+    expect(line(away)).toMatch(/^Outside ย\.10-4\. A condo tower\./);
     const both = { ...away, options: { ...DEFAULT_OPTIONS, parkingCountsInFar: false } };
     expect(line(both)).toMatch(/^Outside ย\.10-4; parking not counted\. /);
   });

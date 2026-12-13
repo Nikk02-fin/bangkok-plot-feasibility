@@ -24,38 +24,38 @@ describe('worked example at 16 m', () => {
   const x = all(at(16));
   it('the verdict is a plain label, the line names form, limit and the low-rise option', () => {
     expect(x.v).toBe('Up to 18 storeys, 57.6 m');
-    expect(x.line).toMatch(/^Condo tower\. Limited by floor area ratio: FAR 8 \(zone ย\.10\)\. Low-rise option, under 23 m: \d+ storeys\.$/);
+    expect(x.line).toMatch(/^A condo tower\. The limit is the floor area: zone ย\.10 allows 8 times the plot\. A low-rise under 23 m would have \d+ storeys\.$/);
   });
   it('sellable and units: 50 % of 19,200 m², 9,600 / 35 = 274', () => {
     expect(x.hero).toEqual([
-      { id: 'sellable', label: 'Sellable area', value: '9,600 m²', sub: '50 % sellable (our assumption) × 19,200 m² floor area' },
-      { id: 'units', label: 'Units', value: '274', sub: '9,600 m² ÷ 35 m² per unit (our assumption)' },
+      { id: 'sellable', label: 'Sellable area', value: '9,600 m²', sub: 'We assume half of the floor area can be sold; the rest is corridors, lifts and parking. Half of 19,200 m² is 9,600 m².' },
+      { id: 'units', label: 'Units', value: '274', sub: '9,600 m² in flats of about 35 m² each (our assumption) is 274 flats.' },
     ]);
   });
   it('three groups, in order', () => {
     expect(x.groups.map((g) => g.title)).toEqual(['Building', 'Open space and setbacks', 'Bonus options']);
   });
   it('floor area: 8 × 2,400 m², the limit, 100 % of allowed', () => {
-    expect(row(at(16), 'Floor area')).toMatchObject({ calc: 'FAR 8 (zone ย.10) × 2,400 m² plot = 19,200 m²', value: '19,200 m²', limit: true, bar: { used: 19200, of: 19200, note: '100 % of allowed' } });
+    expect(row(at(16), 'Floor area')).toMatchObject({ calc: 'Zone ย.10 lets you build 8 times the plot: 8 × 2,400 = 19,200 m².', value: '19,200 m²', limit: true, bar: { used: 19200, of: 19200, note: "100% of what's allowed" } });
   });
   it('floors: 19,200 − 4,800 m² parking below ground = 14,400 m² of homes ÷ 840 m² tower plate = 17.1, so 18 floors', () => {
-    expect(row(at(16), 'Floors')).toMatchObject({ calc: '14,400 m² of homes (19,200 m² floor area − 4,800 m² parking below ground) ÷ 840 m² per floor (tower floor plate: 35 % of the plot, our assumption) = 17.1 floors, rounded up: 18 floors', value: '18 floors' });
+    expect(row(at(16), 'Floors')).toMatchObject({ calc: 'Take away 4,800 m² of underground parking and 14,400 m² is left above ground. At about 840 m² a floor (we assume 35% of the plot), that\'s 18 floors.', value: '18 floors' });
   });
   it('height: 18 floors × 3.2 m = 57.6 m against the sky plane at the rear, 2 × (54 + 16) = 140 m', () => {
-    expect(row(at(16), 'Height')).toMatchObject({ calc: '18 floors × 3.2 m floor to floor (our assumption)', value: '57.6 m', limit: false, bar: { used: 57.6, of: 140, note: 'sky plane limit: 140 m at rear (BMA rule)' } });
+    expect(row(at(16), 'Height')).toMatchObject({ calc: '18 floors at 3.2 m each (our assumption) is 57.6 m.', value: '57.6 m', limit: false, bar: { used: 57.6, of: 140, note: 'the sky plane allows 140 m at the back' } });
   });
   it('parking: 1 per 120 m², 160 spaces; open space 4 % of 19,200 = 768 m² against 2,400 − 840 = 1,560 m² provided', () => {
-    expect(row(at(16), 'Parking')).toMatchObject({ calc: '19,200 m² floor area ÷ 120 m² per space (BMA rule), below ground', value: '160 spaces' });
-    expect(row(at(16), 'Open space')).toMatchObject({ calc: 'OSR 4 % (zone ย.10) × 19,200 m² floor area', value: '768 m²', bar: { used: 768, of: 1560, note: 'provided: 1,560 m² (plot − ground covered)' } });
+    expect(row(at(16), 'Parking')).toMatchObject({ calc: 'The law asks for 1 space per 120 m² of floor area: 19,200 ÷ 120 = 160 spaces. They go underground.', value: '160 spaces' });
+    expect(row(at(16), 'Open space')).toMatchObject({ calc: 'Zone ย.10 asks for open space of at least 4% of the floor area: 4% of 19,200 m² is 768 m².', value: '768 m²', bar: { used: 768, of: 1560, note: 'this design leaves 1,560 m² open' } });
   });
   it('one setback row when every edge is the same: 6 m, high-rise', () => {
-    expect(row(at(16), 'Setback')).toMatchObject({ calc: 'every edge: 6 m for a high-rise (MR 33 rule)', value: '6 m' });
+    expect(row(at(16), 'Setback')).toMatchObject({ calc: 'The law keeps a high-rise 6 m back from every edge.', value: '6 m' });
   });
   it('the bonus row offers the largest tank: 2,400 × 4 / 50 = 192 m³ for +3,840 m²', () => {
-    expect(row(at(16), 'Rainwater tank, 192 m³')).toMatchObject({ calc: '+20 % (zone ย.10 bonus: +5 % per 1 m³ per 50 m² of plot) × 19,200 m² floor area', value: '+3,840 m²', action: 'try', tryRetentionM3: 192 });
+    expect(row(at(16), 'Rainwater tank, 192 m³')).toMatchObject({ calc: 'Zone ย.10 gives 5% more floor area for each 1 m³ of tank per 50 m² of plot, up to 20%. A 192 m³ tank earns the full 20%: 20% of 19,200 m² is 3,840 m².', value: '+3,840 m²', action: 'try', tryRetentionM3: 192 });
   });
   it('with 120 m³ set, the row shows what it adds: +12.5 %, +2,400 m²', () => {
-    expect(row(at(16, { options: { ...DEFAULT_OPTIONS, retentionM3: 120 } }), 'Rainwater tank, 120 m³')).toMatchObject({ calc: '+12.5 % (zone ย.10 bonus for 120 m³, your input) × 19,200 m² floor area', value: '+2,400 m²', action: 'why' });
+    expect(row(at(16, { options: { ...DEFAULT_OPTIONS, retentionM3: 120 } }), 'Rainwater tank, 120 m³')).toMatchObject({ calc: 'The 120 m³ tank you entered earns 12.5% in zone ย.10: 12.5% of 19,200 m² is 2,400 m².', value: '+2,400 m²', action: 'why' });
   });
 });
 
@@ -63,12 +63,12 @@ describe('8 m road', () => {
   it('low-rise block: the road limit, the cap in the calculation, split setbacks, the 23 m bar', () => {
     const x = all(at(8));
     expect(x.v).toBe('Up to 5 storeys, 16 m');
-    expect(x.line).toBe('Condo low-rise block. Limited by road width: under 10 m (MR 33 rule), so under 23 m high and under 10,000 m² floor area.');
-    expect(row(at(8), 'Floor area')).toMatchObject({ calc: 'FAR 8 (zone ย.10) × 2,400 m² plot = 19,200 m², capped at 9,999 m² (extra-large threshold, BMA rule)', value: '9,999 m²', limit: true });
-    expect(row(at(8), 'Height').bar).toMatchObject({ of: 23, note: '23 m limit (BMA rule)' });
-    expect(row(at(8), 'Setback from the road')).toMatchObject({ calc: "6 m from the road's centre line − 4 m half the 8 m road (BMA rule)", value: '2 m' });
-    expect(row(at(8), 'Setback from other edges')).toMatchObject({ calc: '3 m for walls with windows, building over 9 m (BMA rule)', value: '3 m' });
-    expect(row(at(8), 'Rainwater tank, 192 m³')).toMatchObject({ value: '+0 m²', calc: '+20 % (zone ย.10 bonus: +5 % per 1 m³ per 50 m² of plot) × 19,200 m² floor area, capped at 9,999 m² (extra-large threshold, BMA rule)' });
+    expect(x.line).toBe('A condo low-rise block. The limit is your road: under 10 m wide, the law only allows a building under 23 m high and under 10,000 m².');
+    expect(row(at(8), 'Floor area')).toMatchObject({ calc: 'Zone ย.10 lets you build 8 times the plot: 8 × 2,400 = 19,200 m². The law makes 10,000 m² and over an extra-large building, so it stops at 9,999 m².', value: '9,999 m²', limit: true });
+    expect(row(at(8), 'Height').bar).toMatchObject({ of: 23, note: 'the low-rise limit is 23 m' });
+    expect(row(at(8), 'Setback from the road')).toMatchObject({ calc: "The law wants the building 6 m from the road's centre line. Half the 8 m road is 4 m, so it stands 2 m from your edge.", value: '2 m' });
+    expect(row(at(8), 'Setback from other edges')).toMatchObject({ calc: 'The law keeps walls with windows 3 m from the other edges once a building is over 9 m high.', value: '3 m' });
+    expect(row(at(8), 'Rainwater tank, 192 m³')).toMatchObject({ value: '+0 m²', calc: 'Zone ย.10 gives 5% more floor area for each 1 m³ of tank per 50 m² of plot, up to 20%. A 192 m³ tank earns the full 20%: 20% of 19,200 m² is 3,840 m². The law makes 10,000 m² and over an extra-large building, so it stops at 9,999 m². So it adds 0 m².' });
   });
 });
 
@@ -77,8 +77,8 @@ describe('what-ifs and the More note', () => {
     const i = at(16, { options: { ...DEFAULT_OPTIONS, parkingCountsInFar: false } });
     const x = all(i);
     expect(x.v).toBe('What-if: up to 23 storeys, 73.6 m');
-    expect(x.line).toMatch(/^Parking not counted\. Condo tower\./);
-    expect(x.hero[0]).toMatchObject({ value: '12,000 m²', sub: '50 % sellable (our assumption) × 24,000 m² built (floor area + parking)' });
+    expect(x.line).toMatch(/^Parking not counted\. A condo tower\./);
+    expect(x.hero[0]).toMatchObject({ value: '12,000 m²', sub: 'We assume half of all that is built, parking included, can be sold; the rest is corridors, lifts and parking. Half of 24,000 m² is 12,000 m².' });
   });
   it('names every option off its default', () => {
     expect(changedInMore(at(16), false)).toEqual([]);

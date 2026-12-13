@@ -18,6 +18,7 @@ import type { AlsoConsidered, Design, DesignId, DesignSet, Floor, FloorUse, NoBu
 /** A tower's floor plate as a share of the plot (outside any planned road strip). */
 export const TOWER_PLATE_SHARE = 0.35;
 const AREA_TOL_M2 = 1e-3;
+const CUT_TOL_M2 = 1e-4;
 const MAX_FLOORS = 200;
 
 export interface Ctx {
@@ -53,12 +54,18 @@ function dRange(env: Envelope, mp: MultiPoly): [number, number] {
 export function cutFront(env: Envelope, mp: MultiPoly, capM2: number): MultiPoly {
   if (capM2 <= 0 || mp.length === 0) return [];
   if (areaM2(mp) <= capM2 + AREA_TOL_M2) return mp;
+  // Bisect until the cut is within CUT_TOL_M2 under the cap, so a whole-m² cap reads back as itself (whole()):
+  // 18 fixed steps left it up to a few hundredths short, and a 1,756 m² plate showed as 1,755.
   let [lo, hi] = dRange(env, mp);
-  for (let k = 0; k < 18; k++) {
+  let best = clipFromFrontage(env, mp, hi);
+  for (let k = 0; k < 48; k++) {
     const mid = (lo + hi) / 2;
-    if (areaM2(clipFromFrontage(env, mp, mid)) > capM2) lo = mid; else hi = mid;
+    const cut = clipFromFrontage(env, mp, mid);
+    const a = areaM2(cut);
+    if (a > capM2) lo = mid;
+    else { hi = mid; best = cut; if (capM2 - a < CUT_TOL_M2) break; }
   }
-  return clipFromFrontage(env, mp, hi);
+  return best;
 }
 
 /** Rooftop structures of `rooftopM` fit on this plate under the sky plane (BMA ข้อ 5 (7), recheck R3). */
@@ -111,7 +118,7 @@ function build(ctx: Ctx, env: Envelope, limits: ClassLimits, shape: Shape): Desi
   // limit (or the tower's share). Cutting the footprint once by the limit and then by the sky plane per floor
   // gives the same plate as cutting each floor's plate by the limit, at one clip a floor.
   const capFp = cached(ctx, `${shape.sizeClass}:cover:${maxCover}`, () => cutFront(env, env.footprint, maxCover));
-  const towerFp = cached(ctx, `${shape.sizeClass}:tower:${maxCover}`, () => cutFront(env, env.footprint, Math.min(Math.floor(ctx.ratioPlotAreaM2 * TOWER_PLATE_SHARE), maxCover)));
+  const towerFp = cached(ctx, `${shape.sizeClass}:tower:${maxCover}`, () => cutFront(env, env.footprint, Math.min(Math.round(ctx.ratioPlotAreaM2 * TOWER_PLATE_SHARE), maxCover)));
   const under = (fp: MultiPoly) => (top: number) => (env.capM !== null && top >= env.capM ? [] : clipFromFrontage(env, fp, env.dFor(top)));
   const fullPlate = under(capFp);
   const upperPlate = shape.platesFor === 'tower' ? under(towerFp) : fullPlate;

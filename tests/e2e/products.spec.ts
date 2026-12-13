@@ -1,6 +1,7 @@
-// Every product on screen reproduces from the numbers shown next to it (candidate's rule, 13 Dec), on the M7.1 panel:
-// the floor-area calculation, height = floors x floor height, parking and open space from their rates, sellable
-// and units from their bases, the rainwater bonus, and the land cost.
+// Every product on screen reproduces from the numbers shown next to it (candidate's rule, 13 Dec), in the spoken copy:
+// the floor area, floors from the floor plate (the tower's is 35% of the plot, rounded), height = floors x floor height,
+// parking and open space from their rates, sellable and units from their bases, the rainwater bonus and the land cost.
+// Every explanation line names who sets its inputs, carries no bare number and no brackets inside brackets.
 import { expect, test, type Page } from '@playwright/test';
 import { LIVE_DOWN_MESSAGE, liveDown } from './live';
 import { num, openTab, pickRoad, row, rowCalc, rowValue } from './panel';
@@ -13,84 +14,109 @@ const ready = async (page: Page) => {
 };
 const SKV = '#v=1&p=100.5771814,13.7253555;100.5767599,13.7260317;100.5768192,13.7262659;100.5777663,13.7260511;100.5776086,13.7250728&f=4&w=30&t=condo&c=auto';
 
-/** Where an input comes from: the zone, a law, the plan, our assumption, or the user. */
-const SOURCE = /zone ย\.10|BMA rule|MR 33 rule|MR 55 rule|2013 plan|our assumption|your input/;
-/** A number with its unit or name after it ("19,200 m²", "18 floors", "50 %"), after FAR or OSR, or in a fraction. */
-const NAMED_AFTER = /^\s?(m²|m³|m\b|%|floors?|spaces?|units?|storeys?|baht|steps?|parking floors?|\/\d)/;
+/** Who sets each input, in the spoken copy: the zone, the plan, the law, our assumption, or the user. */
+const SOURCE = /[Zz]one ย\.10|the 2013 plan|[Tt]he law|[Bb]y law|our assumption|[Ww]e assume|[Yy]ou entered/;
+/** A number with its unit or name after it ("19,200 m²", "18 floors", "35%", "8 times"). */
+const NAMED_AFTER = /^\s?(m²|m³|m\b|%|floors?|spaces?|units?|flats?|storeys?|baht|steps?|times\b)/;
+const OPERATOR = /[×÷+−=]/;
+/** Every explanation line names who sets its inputs, and every number in it carries its unit or sits in a sum. */
 function namedInputs(line: string) {
   expect(line, `a source named in: ${line}`).toMatch(SOURCE);
+  expect(line, `no brackets inside brackets: ${line}`).not.toMatch(/\([^()]*\(/);
   for (const m of line.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
-    const end = m.index! + m[0].length;
-    const before = line.slice(Math.max(0, m.index! - 4), m.index!);
-    // Names, not inputs: the zone "ย.10", a clause "ข้อ 17", "MR 33", "the 2013 plan".
-    const isName = /ย\.$|ข้อ $|MR $/.test(before) || line.slice(end, end + 5).startsWith(' plan');
-    const ok = isName || NAMED_AFTER.test(line.slice(end, end + 16)) || /(FAR|OSR) $/.test(before) || line[m.index! - 1] === '/';
-    expect(ok, `"${m[0]}" is named in: ${line}`).toBe(true);
+    const at = m.index!, end = at + m[0].length;
+    const before = line.slice(Math.max(0, at - 24), at);
+    const after = line.slice(end, end + 16);
+    const isName = /ย\.$|ข้อ $|para $/.test(before) || after.startsWith(' plan');
+    const inSum = OPERATOR.test(before.trimEnd().slice(-1)) || OPERATOR.test(after.trimStart().charAt(0)) || /÷ [\d,]+ is $/.test(before);
+    expect(isName || inSum || NAMED_AFTER.test(after), `"${m[0]}" is named in: ${line}`).toBe(true);
   }
 }
 
 async function checkProducts(page: Page, stripM2 = 0) {
-  // Every calculation line on screen names its inputs and their sources.
   const lines = [
     ...(await page.locator('.row-calc').allInnerTexts()),
     ...(await page.locator('.hero-s').allInnerTexts()),
-    (await page.getByTestId('verdict-line').innerText()).replace(/^.*?(Limited by)/, '$1').replace(/ Low-rise option.*$/, ''),
+    await page.getByTestId('verdict-line').innerText(),
   ];
   for (const line of lines) namedInputs(line);
 
+  // Floor area: the zone's ratio times the plot, the bonus, the cap.
   const plot = num(await page.getByTestId('fig-plot-area').innerText());
   const calc = await rowCalc(page, 'Floor area');
-  const m = /^FAR (\d+) \(zone ย\.10\) × ([\d,]+) m² plot[^=]*= ([\d,]+) m²/.exec(calc)!;
+  const m = /^Zone ย\.10 lets you build (\d+) times the plot(?: outside the planned road strip)?: (\d+) × ([\d,]+) = ([\d,]+) m²\./.exec(calc)!;
   expect(m, calc).not.toBeNull();
-  const [far, area, product] = [Number(m[1]), num(m[2]!), num(m[3]!)];
+  const [far, area, base] = [Number(m[1]), num(m[3]!), num(m[4]!)];
+  expect(Number(m[2])).toBe(far);
   expect(area, 'the ratio area is the plot less the strip').toBe(plot - stripM2);
-  expect(far * area).toBe(product);
-  const base = product;
+  expect(far * area).toBe(base);
   const floor = num(await rowValue(page, 'Floor area'));
-  const cap = /capped at ([\d,]+) m²/.exec(calc);
-  const bonus = / \+ ([\d.]+) % rainwater bonus \(zone ย\.10\) = ([\d,]+) m²/.exec(calc);
-  if (bonus) expect(base + Math.floor((base * Number(bonus[1])) / 100 + 1e-9)).toBe(num(bonus[2]!));
-  const allowed = cap ? num(cap[1]!) : bonus ? num(bonus[2]!) : base;
+  const bonus = /The rainwater tank adds ([\d.]+)%: ([\d,]+) \+ ([\d,]+) = ([\d,]+) m²\./.exec(calc);
+  if (bonus) {
+    expect(num(bonus[2]!)).toBe(base);
+    expect(Math.floor((base * Number(bonus[1])) / 100 + 1e-9)).toBe(num(bonus[3]!));
+    expect(base + num(bonus[3]!)).toBe(num(bonus[4]!));
+  }
+  const cap = /(?:caps it at|stops at) ([\d,]+) m²/.exec(calc);
+  const allowed = cap ? num(cap[1]!) : bonus ? num(bonus[4]!) : base;
   expect(floor).toBeLessThanOrEqual(allowed);
+  const held = /holds this [a-z ]+ to ([\d,]+) m²\./.exec(calc);
+  if (held) expect(num(held[1]!)).toBe(floor);
   if (await row(page, 'Floor area').locator('.tag-limit').count()) expect(floor, 'a limited floor area is the allowance').toBe(allowed);
 
-  // Floors: floor area above ground ÷ floor plate, rounded up.
+  // Floors: the floor area above ground over the floor plate; the tower plate is 35 % of the plot, rounded.
   const fc = await rowCalc(page, 'Floors');
-  const f = /([\d,]+) m² of (?:homes|offices)(?: \(([\d,]+) m² floor area − ([\d,]+) m² parking below ground\))? ÷ ([\d,]+) m² per floor .*= ([\d.]+) floors, rounded up: (\d+) floors?/.exec(fc);
+  const take = /Take away ([\d,]+) m² of underground parking and ([\d,]+) m² is left above ground\./.exec(fc);
+  if (take) expect(floor - num(take[1]!)).toBe(num(take[2]!));
+  const f = /([\d,]+) m² (?:is left above ground|of floor area goes above ground|of (?:homes|offices) go above it)\. At about ([\d,]+) m² a floor(?: \(([^)]*)\))?, that's (\d+) floors?/.exec(fc);
   if (f) {
-    const homes = num(f[1]!);
-    if (f[2]) expect(num(f[2]) - num(f[3]!)).toBe(homes);
-    if (f[2]) expect(num(f[2])).toBe(floor);
-    expect(Math.abs(homes / num(f[4]!) - Number(f[5]))).toBeLessThan(0.051);
-    expect(Math.ceil(Number(f[5]) - 1e-9)).toBe(Number(f[6]));
-    expect(num(await rowValue(page, 'Floors'))).toBe(Number(f[6]));
+    const above = num(f[1]!), plate = num(f[2]!);
+    expect(Math.ceil(above / plate - 1e-9), fc).toBe(Number(f[4]));
+    if (f[3] === 'we assume 35% of the plot') expect(plate, '35% of the plot, rounded').toBe(Math.round(area * 0.35));
+    const would = /35% of the plot would be ([\d,]+) m², but the open space leaves ([\d,]+) m²/.exec(f[3] ?? '');
+    if (would) { expect(num(would[1]!)).toBe(Math.round(area * 0.35)); expect(num(would[2]!)).toBe(plate); }
   }
 
-  const h = /^(\d+) floors? × ([\d.]+) m floor to floor \(our assumption\)/.exec(await rowCalc(page, 'Height'))!;
-  expect(Math.round(Number(h[1]) * Number(h[2]) * 10) / 10).toBe(num(await rowValue(page, 'Height')));
+  const h = /^(\d+) floors? at ([\d.]+) m each \(our assumption\) is ([\d.,]+) m\./.exec(await rowCalc(page, 'Height'))!;
+  expect(h).not.toBeNull();
+  expect(Math.round(Number(h[1]) * Number(h[2]) * 10) / 10).toBe(num(h[3]!));
+  expect(num(h[3]!)).toBe(num(await rowValue(page, 'Height')));
+  expect(Number(h[1])).toBe(num(await rowValue(page, 'Floors')));
 
-  const p120 = /^([\d,]+) m² floor area ÷ 120 m² per space \(BMA rule\)/.exec(await rowCalc(page, 'Parking'));
-  if (p120) { expect(num(p120[1]!)).toBe(floor); expect(num(await rowValue(page, 'Parking'))).toBe(Math.ceil(floor / 120)); }
+  const pc = await rowCalc(page, 'Parking');
+  const p120 = /^The law asks for 1 space per 120 m² of floor area: ([\d,]+) ÷ 120 (?:= |is ([\d.,]+), so )([\d,]+) spaces?\./.exec(pc);
+  if (p120) {
+    expect(num(p120[1]!)).toBe(floor);
+    if (p120[2]) expect(Number(p120[2])).toBe(Math.round((floor / 120) * 10) / 10);
+    expect(num(p120[3]!)).toBe(Math.ceil(floor / 120));
+    expect(num(await rowValue(page, 'Parking'))).toBe(num(p120[3]!));
+  }
 
   const os = await rowCalc(page, 'Open space');
   const osValue = num(await rowValue(page, 'Open space'));
-  const osr = /^OSR (\d+) % \(zone ย\.10\) × ([\d,]+) m² floor area/.exec(os);
-  const law = /^(\d+) % \(BMA rule\) × ([\d,]+) m² plot/.exec(os);
-  if (osr) expect(osValue).toBe(Math.ceil((num(osr[2]!) * Number(osr[1])) / 100 - 1e-9));
-  if (law) expect(osValue).toBe(Math.ceil((num(law[2]!) * Number(law[1])) / 100 - 1e-9));
-  expect(osr || law, os).toBeTruthy();
+  const osr = /^Zone ย\.10 asks for open space of at least (\d+)% of the floor area: \1% of ([\d,]+) m² is ([\d,]+) m²\./.exec(os);
+  const law = /^The law says at least (\d+)% of the plot must stay open: \1% of ([\d,]+) m² is ([\d,]+) m²\./.exec(os);
+  const o = osr ?? law;
+  expect(o, os).toBeTruthy();
+  expect(num(o![2]!)).toBe(osr ? floor : area);
+  expect(num(o![3]!)).toBe(Math.ceil((num(o![2]!) * Number(o![1])) / 100 - 1e-9));
+  expect(osValue).toBe(num(o![3]!));
 
   const sellCell = page.getByTestId('fig-sellable');
   const sellable = num(await sellCell.locator('.hero-v').innerText());
   const sub = await sellCell.locator('.hero-s').innerText();
-  const share = /^(\d+) % (?:sellable|lettable) \(our assumption\) × ([\d,]+) m² (?:floor area|built)/.exec(sub)!;
+  const share = /(Half|\d+(?:\.\d+)?%) of ([\d,]+) m² is ([\d,]+) m²\.$/.exec(sub)!;
   expect(share, sub).not.toBeNull();
-  expect(sellable).toBe(Math.floor((num(share[2]!) * Number(share[1])) / 100));
+  const pct = share[1] === 'Half' ? 50 : Number(share[1]!.replace('%', ''));
+  expect(num(share[3]!)).toBe(Math.floor((num(share[2]!) * pct) / 100));
+  expect(num(share[3]!)).toBe(sellable);
   const units = page.getByTestId('fig-units');
   if (await units.count()) {
-    const u = /^([\d,]+) m² ÷ ([\d,.]+) m² per unit \(our assumption\)$/.exec(await units.locator('.hero-s').innerText())!;
+    const u = /^([\d,]+) m² in flats of about ([\d,.]+) m² each \(our assumption\) is ([\d,]+) flats?\.$/.exec(await units.locator('.hero-s').innerText())!;
+    expect(u).not.toBeNull();
     expect(num(u[1]!)).toBe(sellable);
-    expect(num(await units.locator('.hero-v').innerText())).toBe(Math.floor(sellable / Number(u[2])));
+    expect(num(u[3]!)).toBe(Math.floor(sellable / Number(u[2])));
+    expect(num(await units.locator('.hero-v').innerText())).toBe(num(u[3]!));
   }
   return { far, area, base, floor };
 }
@@ -132,7 +158,7 @@ test('the rainwater bonus reproduces: + x % of the allowance = + extra, in the c
     await openTab(page, 'More');
     const line = await page.getByTestId('bonus-line').innerText();
     namedInputs(line);
-    const m = /^\+([\d.]+) % \(zone ย\.10 bonus\) × ([\d,]+) m² floor area = \+([\d,]+) m²/.exec(line)!;
+    const m = /^The tank earns ([\d.]+)% in zone ย\.10: \1% of ([\d,]+) m² is ([\d,]+) m²/.exec(line)!;
     expect(m, line).not.toBeNull();
     expect(num(m[2]!)).toBe(base);
     expect(Math.floor((base * Number(m[1])) / 100 + 1e-9), `${rt} m³`).toBe(num(m[3]!));
@@ -146,6 +172,6 @@ test('the land cost reproduces: price / 4 × plot area / sellable area', async (
   const sellable = num(await page.getByTestId('fig-sellable').locator('.hero-v').innerText());
   const lc = await rowCalc(page, 'Land cost per sellable m²');
   namedInputs(lc);
-  const price = num(/^([\d,]+) baht per sq wah \(your input\)/.exec(lc)![1]!);
+  const price = num(/^You entered ([\d,]+) baht per square wah/.exec(lc)![1]!);
   expect(num(await rowValue(page, 'Land cost per sellable m²'))).toBe(Math.round(((price / 4) * plot) / sellable));
 });

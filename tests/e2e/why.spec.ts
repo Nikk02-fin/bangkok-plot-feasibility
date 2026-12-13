@@ -43,7 +43,7 @@ test('every headline figure opens its popover beside the panel: the sum, the rul
     await expect(fig, id!).toBeFocused();
   }
   await row(page, 'Floor area').click();
-  await expect(page.getByTestId('why-formula')).toHaveText('FAR 8 (zone ย.10) × 2,400 m² plot = 19,200 m².');
+  await expect(page.getByTestId('why-formula')).toHaveText('Zone ย.10 lets you build 8 times the plot: 8 × 2,400 = 19,200 m².');
   await expect(why(page)).toContainText('Limiting rule for this plot.');
   await expect(why(page).getByRole('link', { name: 'Open page 37 (PDF)' })).toHaveAttribute('href', 'https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf#page=37');
   await expect(why(page)).toContainText('Bangkok Comprehensive Plan 2556, Plan ข้อ 17 para 3 (1).');
@@ -77,11 +77,11 @@ test('192 m³ of rainwater retention raises the floor area to 23,040 m²; "Try" 
   await openTab(page, 'More');
   const vol = page.getByRole('spinbutton', { name: 'Retention volume (m³)' });
   await vol.fill('47');
-  await expect(page.getByTestId('bonus-line')).toHaveText('Under 48 m³ (1 m³ per 50 m² of plot, zone ย.10): no bonus on this plot.');
+  await expect(page.getByTestId('bonus-line')).toHaveText('Zone ย.10 gives a bonus from 48 m³ here, 1 m³ per 50 m² of plot.');
   await vol.fill('192');
-  await expect(page.getByTestId('bonus-line')).toHaveText('+20 % (zone ย.10 bonus) × 19,200 m² floor area = +3,840 m² (cap +20 %).');
+  await expect(page.getByTestId('bonus-line')).toHaveText('The tank earns 20% in zone ย.10: 20% of 19,200 m² is 3,840 m².');
   await vol.fill('500');
-  await expect(page.getByTestId('bonus-line')).toHaveText('+20 % (zone ย.10 bonus) × 19,200 m² floor area = +3,840 m² (cap +20 %, reached).');
+  await expect(page.getByTestId('bonus-line')).toHaveText('The tank earns 20% in zone ย.10: 20% of 19,200 m² is 3,840 m². That is the most it can earn.');
   await openTab(page, 'Answer');
   expect(await rowValue(page, 'Floor area')).toBe('23,040 m²');
   await expect(page.locator('.more-note')).toContainText('rainwater 500 m³');
@@ -101,7 +101,7 @@ test('the parking what-if marks the verdict and what it moves', async ({ page })
   await openTab(page, 'Answer');
   await expect(verdict).toHaveText(/^What-if: up to \d+ storeys/);
   await expect(page.getByTestId('verdict-line')).toContainText('Parking not counted.');
-  await expect(page.getByTestId('fig-sellable')).toContainText('× 24,000 m² built');
+  await expect(page.getByTestId('fig-sellable')).toContainText('Half of 24,000 m² is 12,000 m².');
   await row(page, 'Floor area').click();
   await expect(why(page)).toContainText('"If parking didn\'t count" is on');
 });
@@ -117,7 +117,7 @@ test('a land price shows the land cost per sellable m²; the sale fields carry t
   await openTab(page, 'Answer');
   expect(await rowValue(page, 'Land cost per sellable m²')).toBe('125,000 baht');
   await row(page, 'Land cost per sellable m²').click();
-  await expect(page.getByTestId('why-formula')).toContainText('2,000,000 baht per sq wah (your input) / 4 m² per sq wah = 500,000 baht per m²; × 2,400 m² plot = 1,200,000,000 baht; / 9,600 m² sellable = 125,000 baht.');
+  await expect(page.getByTestId('why-formula')).toContainText('You entered 2,000,000 baht per square wah, which is 500,000 baht per m², as a square wah is 4 m². The 2,400 m² plot costs 1,200,000,000 baht: 1,200,000,000 ÷ 9,600 = 125,000 baht for each m² you can sell.');
 });
 
 test('none of it navigates: one navigation, one history entry', async ({ page }) => {
@@ -147,6 +147,6 @@ test('the sky plane switched off in the Height popover: the space goes flat, its
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__feasibility!.three.stats().dashedTopSegments > 0);
   await expect(page.locator('.plot-label-road')).toContainText(/No height rule: shown up to [\d.]+ m/);
-  await expect(page.locator('[data-row="Height"] .row-calc')).toContainText('no height rule (sky plane off)');
+  await expect(page.locator('[data-row="Height"] .row-calc')).toContainText('With the sky plane switched off, there is no height rule.');
   await expect(page).toHaveURL(/off=bma\.skyplane/);
 });

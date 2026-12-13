@@ -17,20 +17,20 @@ const d = (i: AppInput) => derivations(compute(i), i);
 describe('the floor-area derivation', () => {
   it('worked example at 16 m: "FAR 8 (zone ย.10) × 2,400 m² plot = 19,200 m²", Plan ข้อ 17 para 3 (1), binds, the plan PDF at page 37', () => {
     const f = d(at(16)).floorArea!;
-    expect(f.formula).toBe('FAR 8 (zone ย.10) × 2,400 m² plot = 19,200 m².');
+    expect(f.formula).toBe('Zone ย.10 lets you build 8 times the plot: 8 × 2,400 = 19,200 m².');
     expect(f).toMatchObject({ value: 19200, ruleId: 'plan.far', clause: 'Plan ข้อ 17 para 3 (1)', binds: true });
     expect(f.sourceUrl).toBe('https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf#page=37');
   });
   it('8 m road: the low-rise block is capped by the extra-large threshold, and says so', () => {
     const f = d(at(8)).floorArea!;
-    expect(f.formula).toContain('FAR 8 (zone ย.10) × 2,400 m² plot = 19,200 m²; capped at 9,999 m² (extra-large threshold)');
+    expect(f.formula).toContain('Zone ย.10 lets you build 8 times the plot: 8 × 2,400 = 19,200 m². The law makes 10,000 m² and over an extra-large building, so it stops at 9,999 m².');
     expect(f.ruleId).toBe('bma.xl');
   });
   it('the retention bonus at 192 m³: + 20 % (3,840 m²) = 23,040 m², with its own derivation', () => {
     const x = d(at(16, { options: { ...DEFAULT_OPTIONS, retentionM3: 192 } }));
-    expect(x.floorArea!.formula).toContain('FAR 8 (zone ย.10) × 2,400 m² plot = 19,200 m², + 20 % rainwater bonus (zone ย.10, 3,840 m²) = 23,040 m²');
+    expect(x.floorArea!.formula).toContain('Zone ย.10 lets you build 8 times the plot: 8 × 2,400 = 19,200 m². The rainwater tank adds 20%: 19,200 + 3,840 = 23,040 m².');
     expect(x.bonus).toMatchObject({ value: 20, ruleId: 'plan.bonus.retention', clause: 'Plan ข้อ 55' });
-    expect(x.bonus!.formula).toBe('192 m³ tank (your input) × 50 / 2,400 m² plot = 4 steps × 5 % (zone ย.10) = 20 %; 20 % × 19,200 m² floor area = +3,840 m².');
+    expect(x.bonus!.formula).toBe('Zone ย.10 counts the tank in steps of 1 m³ per 50 m² of plot. The 192 m³ tank you entered is 4 steps: 192 × 50 ÷ 2,400. Each step earns 5%, so 20%. 20% of 19,200 m² is 3,840 m².');
   });
 });
 
@@ -46,11 +46,11 @@ describe('the parking what-if', () => {
 
 describe('the sellable split', () => {
   it('sellable, parking and the rest add up to the built floor area', () => {
-    expect(d(at(16)).sellable!.formula).toBe('50 % sellable (our assumption) × 19,200 m² built = 9,600 m². Of the 19,200 m²: 9,600 m² to sell, 4,800 m² of parking, 4,800 m² for corridors, lifts and plant.');
+    expect(d(at(16)).sellable!.formula).toBe('We assume half of the 19,200 m² built can be sold: 9,600 m². The rest is 4,800 m² of parking and 4,800 m² of corridors, lifts and plant.');
   });
   it('land cost: 2,000,000 / 4 = 500,000 baht per m², x 2,400 m² / 9,600 m² = 125,000 baht', () => {
     expect(d(at(16, { landPriceBahtPerSqWah: 2_000_000 })).landCost!.formula)
-      .toBe('2,000,000 baht per sq wah (your input) / 4 m² per sq wah = 500,000 baht per m²; × 2,400 m² plot = 1,200,000,000 baht; / 9,600 m² sellable = 125,000 baht.');
+      .toBe('You entered 2,000,000 baht per square wah, which is 500,000 baht per m², as a square wah is 4 m². The 2,400 m² plot costs 1,200,000,000 baht: 1,200,000,000 ÷ 9,600 = 125,000 baht for each m² you can sell.');
   });
 });
 
