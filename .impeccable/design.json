@@ -214,51 +214,6 @@
           "#f4eee4"
         ]
       },
-      "site-warning-wash": {
-        "role": "status",
-        "displayName": "Site Warning Wash",
-        "canonical": "#fff4d6",
-        "tonalRamp": [
-          "#0e0b03",
-          "#2e250d",
-          "#4d442b",
-          "#6f654b",
-          "#93896d",
-          "#b8ad91",
-          "#dbd0b3",
-          "#f4eedf"
-        ]
-      },
-      "whatif-wash": {
-        "role": "status",
-        "displayName": "Whatif Wash",
-        "canonical": "#fff1e0",
-        "tonalRamp": [
-          "#0f0a06",
-          "#2f2418",
-          "#4e4335",
-          "#706455",
-          "#948778",
-          "#b9ac9c",
-          "#dccfbe",
-          "#f4ede5"
-        ]
-      },
-      "link-error-wash": {
-        "role": "status",
-        "displayName": "Link Error Wash",
-        "canonical": "#fdecec",
-        "tonalRamp": [
-          "#0f0a0a",
-          "#2f2323",
-          "#4f4141",
-          "#706262",
-          "#948585",
-          "#b9aaaa",
-          "#ddcccc",
-          "#f5ecec"
-        ]
-      },
       "ground": {
         "role": "map",
         "displayName": "Ground",
@@ -393,6 +348,26 @@
           "#c2d4dd",
           "#e7f0f4"
         ]
+      },
+      "caution-line": {
+        "role": "status",
+        "displayName": "Caution Line",
+        "canonical": "#e9c48f"
+      },
+      "fail-wash": {
+        "role": "status",
+        "displayName": "Fail Wash",
+        "canonical": "#fdecec"
+      },
+      "fail-line": {
+        "role": "status",
+        "displayName": "Fail Line",
+        "canonical": "#efc2be"
+      },
+      "teal-pressed": {
+        "role": "primary",
+        "displayName": "Teal Pressed",
+        "canonical": "#c9e2e5"
       }
     },
     "typographyMeta": {

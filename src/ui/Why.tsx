@@ -91,9 +91,16 @@ export function WhyPopover() {
       const t = e.target as Node;
       if (!box.current?.contains(t) && !a?.contains(t) && !(t instanceof Element && t.closest('.fig'))) ui.setState({ why: null });
     };
+    // Non-modal: when keyboard focus moves on past the popover, it closes, so it never trails behind the reader.
+    const left = (e: FocusEvent) => {
+      const to = e.relatedTarget as Node | null;
+      if (to && !box.current?.contains(to) && to !== anchors.get(id)) ui.setState({ why: null });
+    };
+    const el = box.current;
     document.addEventListener('keydown', close);
     document.addEventListener('pointerdown', close);
-    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
+    el?.addEventListener('focusout', left);
+    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); el?.removeEventListener('focusout', left); };
   }, [id]);
 
   if (!id || !d) return null;

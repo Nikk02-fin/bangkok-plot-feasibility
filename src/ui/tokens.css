@@ -14,6 +14,8 @@
 
   /* Status: never the accent, never colour alone (pair with a glyph and a word). Mirrors STATUS in tokens.ts. */
   --pass: #3f7d14; --fail: #b42318; --caution: #a15c00;
+  /* Tints behind a status (banners, the error card, what-if tags) and the pressed map control. */
+  --caution-tint: #fbefdc; --caution-line: #e9c48f; --fail-tint: #fdecec; --fail-line: #efc2be; --accent-pressed: #c9e2e5;
   /* Confidence marks: high = filled ink dot, medium = amber ring. */
   --conf-high: #1f3038; --conf-medium: #a15c00;
 }

@@ -95,6 +95,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       maxPitch: 75, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true },
     });
     setMapRef(map);
+    map.getCanvas().setAttribute('aria-label', '3D map of the plot and the space the law allows. Arrow keys move, Shift and arrow keys rotate and tilt, plus and minus zoom.');
     const three = createThreeLayer('envelope', {
       envelope: t.envelope, envelopeOpacity: t.envelopeOpacity, envelopeEdge: t.envelopeEdge, design: t.measured,
       lightAzimuth: t.light.azimuth, lightPolar: t.light.polar,
@@ -191,7 +192,9 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         const top = envelopeTopM(app.getState().result.mesh);
         const zoom = (cam.zoom ?? 16) - (top > TALL_M ? Math.log2(top / TALL_M) * 0.4 : 0);
         const target = { center: cam.center, zoom, pitch: RESET_PITCH, bearing };
-        if (duration === 0) map.jumpTo(target); else map.flyTo({ ...target, duration, essential: true });
+        // Reduced motion: the camera cuts to the plot instead of flying (the state change is the same).
+        const still = duration === 0 || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (still) map.jumpTo(target); else map.flyTo({ ...target, duration, essential: true });
       };
       // Never lose the plot: a pin when zoomed out, and the back button whenever the plot is out of view.
       const pinEl = document.createElement('button');

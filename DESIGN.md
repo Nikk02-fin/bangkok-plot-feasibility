@@ -16,9 +16,10 @@ colors:
   fail-red: "#b42318"
   caution-amber: "#a15c00"
   caution-wash: "#fbefdc"
-  site-warning-wash: "#fff4d6"
-  whatif-wash: "#fff1e0"
-  link-error-wash: "#fdecec"
+  caution-line: "#e9c48f"
+  fail-wash: "#fdecec"
+  fail-line: "#efc2be"
+  teal-pressed: "#c9e2e5"
   ground: "#eef1f2"
   park: "#dfe8e2"
   water: "#bcd4da"
@@ -179,7 +180,7 @@ A cool, nearly colourless slate ground with one teal subject and three status hu
 
 ### Status
 - **Pass Green** (#3f7d14), **Fail Red** (#b42318), **Caution Amber** (#a15c00): each at least 60 degrees of hue from the teal (pinned by `tests/ui/tokens.test.ts`). Amber also rings the medium-confidence mark and colours the "estimate" tag on **Caution Wash** (#fbefdc).
-- Banners: site context failed on **Site Warning Wash** (#fff4d6), outside the traced block on **What-if Wash** (#fff1e0), an unreadable link on **Link Error Wash** (#fdecec), each with a slightly darker bottom rule.
+- Banners and status cards: a warning or a what-if (site context failed, outside the traced block) on **Caution Wash** (#fbefdc) with a **Caution Line** (#e9c48f) bottom rule; an error (unreadable link, crossed outline, no legal building) on **Fail Wash** (#fdecec) with a **Fail Line** (#efc2be). One wash per meaning, not one per banner (M7 audit). **Teal Pressed** (#c9e2e5) is a map control held down.
 
 ### Map
 - **Ground** (#eef1f2), **Park** (#dfe8e2), **Water** (#bcd4da); **Road** (#ffffff) with **Road Casing** (#dfe5e8); street labels **Map Label** (#7d8b92) uppercase, place names **Map Place Label** (#4d5d64).

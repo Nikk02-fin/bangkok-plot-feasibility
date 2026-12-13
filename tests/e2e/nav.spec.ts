@@ -23,11 +23,12 @@ async function expectCam(page: Page, want: Partial<{ bearing: number; pitch: num
   await expect.poll(async () => {
     const c = await settled(page);
     return Object.entries(want).every(([k, v]) => Math.abs(wrap((c as Record<string, number>)[k]! - v)) < 0.01);
-  }, { timeout: 5000 }).toBe(true);
+  }, { timeout: 15000 }).toBe(true);
 }
 const btn = (page: Page, name: string | RegExp) => page.getByTestId('nav').getByRole('button', { name });
 
 test('each control moves the camera by its step', async ({ page }) => {
+  test.setTimeout(150_000); // 20 eased moves; software WebGL under a parallel run is slow
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('./');
   await ready(page);

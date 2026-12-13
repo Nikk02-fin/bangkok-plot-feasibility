@@ -1,6 +1,6 @@
 // The plot's own numbers, so the answers can be checked: area, road edge, setback, open space. They follow the
 // lead design's class (the verdict's), and each opens "why this number".
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { answers } from '../designs/answers';
 import { openSpaceMin } from '../engine/limits';
 import { useApp } from '../state/app';
@@ -29,7 +29,20 @@ export function PlotFacts({ testIds = false }: { testIds?: boolean }) {
   );
 }
 
-/** The verdict sentence: the page's main heading, announced when it changes. */
+/**
+ * The verdict sentence: the page's main heading. A screen reader hears it once it has held still for a second,
+ * not on every frame of a corner drag.
+ */
 export function Verdict({ text, className }: { text: string; className: string }) {
-  return <h1 className={className} aria-live="polite">{text}</h1>;
+  const [said, setSaid] = useState(text);
+  useEffect(() => {
+    const t = setTimeout(() => setSaid(text), 1000);
+    return () => clearTimeout(t);
+  }, [text]);
+  return (
+    <>
+      <h1 className={className}>{text}</h1>
+      <p className="sr-only" aria-live="polite" data-testid="verdict-live">{said}</p>
+    </>
+  );
 }

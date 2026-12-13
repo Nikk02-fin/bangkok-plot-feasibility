@@ -15,7 +15,8 @@ import { RulesTable } from '../RulesTable';
 import { Toolbar } from '../Toolbar';
 import { MAP } from '../tokens';
 import { TypeSwitch } from '../TypeSwitch';
-import { verdict, verdictSecond } from '../verdict';
+import { verdict, verdictPending, verdictSecond } from '../verdict';
+import { BLOCK_NAME } from '../../site/zone';
 import { WhyPopover } from '../Why';
 
 function Memo() {
@@ -29,10 +30,10 @@ function Memo() {
   return (
     <article className="memo" aria-label="Feasibility">
       <p className="memo-plot">
-        {preset ? preset.name : 'Your plot'}, zone ย.10
+        {preset ? preset.name : 'Your plot'}, {r.zone.inside === 'none' ? `outside the traced ${BLOCK_NAME} block` : 'zone ย.10'}
         {preset && <> · <a href={preset.osm} target="_blank" rel="noreferrer">outline from OpenStreetMap</a></>}
       </p>
-      <Verdict className="verdict" text={drawing ? 'Drawing a new plot.' : line ?? 'Set the plot and its road to see what fits.'} />
+      <Verdict className="verdict" text={drawing ? 'Drawing a new plot.' : line ?? verdictPending(r)} />
       {line && !drawing && verdictSecond(r, i) && <p className="verdict-second" data-testid="verdict-second">{verdictSecond(r, i)}</p>}
       {line && estimated && !drawing && <p className="verdict-caveat">The road width is the example's estimate: set it to confirm.</p>}
       <PlotFacts testIds />
@@ -53,7 +54,7 @@ function Memo() {
       <WhyPopover />
       <section className="memo-rules" aria-labelledby="memo-rules-h">
         <h2 id="memo-rules-h" className="answer-q">The rules behind these numbers</h2>
-        {line ? <RulesTable /> : <p className="answer-note">The rules appear once the plot has a road edge and a road width.</p>}
+        {line ? <RulesTable /> : <p className="answer-note">The rules appear once the outline, its road edge and the road width are set.</p>}
       </section>
     </article>
   );
