@@ -1,4 +1,4 @@
-// Plan M6 step 2: every figure on screen has a derivation with the real numbers, its clause and source page, and
+// Plan M6 step 2: every headline figure on screen has a derivation with the real numbers, its clause and source page, and
 // whether its rule binds. Worked example: 40 x 60 m, condo, 16 m road.
 import { describe, expect, it } from 'vitest';
 import { compute, type AppInput } from '../../src/compute';
@@ -54,7 +54,7 @@ describe('the sellable split', () => {
   });
 });
 
-describe('every figure the screen shows', () => {
+describe('every headline figure the screen shows', () => {
   const ids = ['plot', 'frontage', 'setback', 'open', 'floorArea', 'sellable', 'units', 'parking', 'height', 'footprint'] as const;
   for (const p of PRESETS) {
     for (const w of [5, 8, 16, 30]) {

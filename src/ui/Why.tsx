@@ -1,4 +1,4 @@
-// "Why this number" (plan M6 step 3): every figure is a button; it opens one popover with the sum in the real
+// "Why this number" (plan M6 step 3): every headline figure is a button; it opens one popover with the sum in the real
 // numbers, the Thai clause with a link to the source page, whether the rule sets the figure, and the switches
 // that move it (the rule toggles live here). One popover at a time; Escape or a click outside closes it.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';

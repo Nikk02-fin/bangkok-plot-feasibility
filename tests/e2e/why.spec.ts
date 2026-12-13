@@ -1,4 +1,4 @@
-// Plan M6 step 8, the M6 Check: every figure opens "why this number"; a rule switched off in a popover moves the
+// Plan M6 step 8, the M6 Check: every headline figure opens "why this number"; a rule switched off in a popover moves the
 // footprint and the 3D; the retention bonus, the parking what-if and a land price each show on screen; and none of it
 // navigates. Worked example: 40 x 60 m, road edge 40 m, 16 m road, condo.
 import { expect, test, type Page } from '@playwright/test';
@@ -20,7 +20,7 @@ async function open(page: Page, hash = WORKED) {
 const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 50)))));
 const why = (page: Page) => page.getByTestId('why');
 
-test('every figure on screen opens its popover: value, the sum, the clause and source, and Escape returns focus', async ({ page }) => {
+test('every headline figure opens its popover: value, the sum, the clause and source, and Escape returns focus', async ({ page }) => {
   await open(page);
   const figs = page.locator('[data-why]');
   const ids = await figs.evaluateAll((bs) => bs.map((b) => b.getAttribute('data-why')!));

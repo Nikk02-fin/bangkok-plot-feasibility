@@ -1,4 +1,4 @@
-// "Why this number" (plan M6): every figure on screen with the sum that gives it, in the numbers on screen, the
+// "Why this number" (plan M6): every headline figure on screen with the sum that gives it, in the numbers on screen, the
 // rule and Thai clause it rests on with a link to the source page, whether that rule sets it, and the switches that
 // move it. It reads the lead design (the verdict's), so a popover and the figure beside it are one object.
 // Sits beside compute.ts because it spans the engine and the designs.
@@ -71,7 +71,7 @@ const PARKING_RULES: RuleId[] = ['bma.park120', 'bma.parkUnit', 'bma.park60', 'b
 
 let memo: { r: Result; i: AppInput; d: Partial<Record<FigureId, Derivation>> } | null = null;
 
-/** Every figure's derivation for this frame's result; empty while there is no design. Memoised per result. */
+/** Every headline figure's derivation for this frame's result; empty while there is no design. Memoised per result. */
 export function derivations(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
   if (memo && memo.r === r && memo.i === i) return memo.d;
   const d = build(r, i);
