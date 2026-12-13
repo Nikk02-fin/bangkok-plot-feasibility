@@ -138,15 +138,16 @@ test('the keyboard alone: arrows and Enter pick the side, the field takes the wi
   await expect(page.locator('[data-row="Floor area"]')).toBeVisible();
 });
 
-test('"I don\'t know" takes 6 m and the results say so', async ({ page }) => {
+test('"I don\'t know" takes 4 m, the strictest case, and the results say so', async ({ page }) => {
   await coldStart(page);
   const pts = await drawOutline(page);
   await page.mouse.click(pts[0]![0], pts[0]![1]);
   const side = mid(pts[2]!, pts[3]!);
   await page.mouse.click(side[0], side[1]);
-  await guide(page).getByRole('button', { name: /^I don't know: use 6 m/ }).click();
+  await expect(guide(page).getByRole('button', { name: /^I don't know/ })).toHaveText("I don't know: use 4 m (the strictest case)");
+  await guide(page).getByRole('button', { name: /^I don't know/ }).click();
   await expect(guide(page)).toHaveCount(0);
-  expect(await page.evaluate(() => window.__feasibility!.app.getState().input.roadWidthM)).toBe(6);
-  await expect(page.getByTestId('road-assumed')).toHaveText('Road width: 6 m assumed, the strictest case, because it was not known. Set the real width to confirm.');
+  expect(await page.evaluate(() => window.__feasibility!.app.getState().input.roadWidthM)).toBe(4);
+  await expect(page.getByTestId('road-assumed')).toHaveText('Road width: 4 m assumed, the strictest case, because it was not known. Set the real width to see more.');
   await expect(page.locator('.sel-label').getByText('assumed')).toBeVisible();
 });

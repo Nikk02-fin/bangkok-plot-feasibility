@@ -5,7 +5,7 @@ import type { AppInput } from '../compute';
 import { app, ui, type DrawMode } from '../state/app';
 
 /** "I don't know": the width used when the user does not know it, named in the results as assumed. */
-export const UNKNOWN_ROAD_M = 6;
+export const UNKNOWN_ROAD_M = 4;
 /** The common widths offered in step 3, as in the panel's road width list. */
 export const GUIDE_WIDTHS = [4, 6, 8, 10, 12, 16, 18, 20, 24, 30, 40];
 

@@ -253,7 +253,7 @@ function AnswerTab() {
       <Verdict className="verdict" text={drawing ? 'Drawing a new plot.' : step === 'frontage' ? 'Pick the road side on the map.' : step === 'width' ? 'Pick the road width on the map.' : v ?? verdictPending(r)} />
       {line && !drawing && <p className="verdict-line" data-testid="verdict-line">{line}</p>}
       {v && estimated && !drawing && !r.noBuilding && <p className="verdict-caveat">Road width: the example&apos;s estimate. Set it to confirm.</p>}
-      {v && assumed && !drawing && <p className="verdict-caveat" data-testid="road-assumed">Road width: {i.roadWidthM} m assumed, the strictest case, because it was not known. Set the real width to confirm.</p>}
+      {v && assumed && !drawing && <p className="verdict-caveat" data-testid="road-assumed">Road width: {i.roadWidthM} m assumed, the strictest case, because it was not known. Set the real width to see more.</p>}
       {pair.length > 0 && !drawing && (
         <div className="hero">
           {pair.map((h) => (
