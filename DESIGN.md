@@ -29,7 +29,31 @@ colors:
   massing-estimated: "#e7ecee"
   map-label: "#7d8b92"
   map-place-label: "#4d5d64"
+  field-line: "#d3d8db"
+  field-line-hover: "#b9c2c6"
 typography:
+  hero:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "30px"
+    fontWeight: 600
+    lineHeight: 1.15
+    fontFeature: "tnum"
+  plot-area:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "26px"
+    fontWeight: 600
+    lineHeight: 1.2
+  verdict:
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "-0.01em"
+  row:
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.45
   headline:
     fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
     fontSize: "28px"
@@ -75,8 +99,13 @@ typography:
     fontWeight: 400
     lineHeight: 1.45
 rounded:
+  hairline: "2px"
   inner: "4px"
+  option: "5px"
   s: "6px"
+  field: "7px"
+  card: "8px"
+  count: "9px"
   m: "10px"
   pill: "999px"
 spacing:

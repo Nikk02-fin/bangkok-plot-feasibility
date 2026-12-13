@@ -66,7 +66,7 @@ for (const [what, hash] of BAD) {
   });
 }
 
-test('the open tab travels in the link: a copied link on Rules opens on Rules; arrow keys move between tabs', async ({ page, context, browser }) => {
+test('the open tab travels in the link: a copied link on Rules opens on Rules', async ({ page, context, browser }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('./');
   await ready(page);
