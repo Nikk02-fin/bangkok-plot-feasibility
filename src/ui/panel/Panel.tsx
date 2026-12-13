@@ -85,6 +85,7 @@ function RoadWidthField() {
   const input = useRef<HTMLInputElement>(null);
   const pick = (v: number) => { setRoad(v); setTyped(null); setOpen(false); setActive(-1); };
   const shown = typed ?? (w === null ? '' : String(w));
+  const notNumber = typed !== null && typed.trim() !== '' && !Number.isFinite(Number(typed.trim().replace(',', '.')));
   const key = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -107,7 +108,15 @@ function RoadWidthField() {
           onBlur={() => { setTyped(null); setOpen(false); setActive(-1); }}
           onClick={() => setOpen((o) => !o)}
           onKeyDown={key}
-          onChange={(e) => { const v = e.target.value; setTyped(v); const n = Number(v); setRoad(v.trim() === '' || !Number.isFinite(n) ? null : n); }} />
+          aria-invalid={notNumber || undefined}
+          onChange={(e) => {
+            const v = e.target.value;
+            setTyped(v);
+            if (v.trim() === '') { setRoad(null); return; }
+            // A comma reads as a decimal point ("6,5" is 6.5 m); anything else that is not a number keeps the last width.
+            const n = Number(v.trim().replace(',', '.'));
+            if (Number.isFinite(n)) setRoad(n);
+          }} />
         <span className="sel-unit" aria-hidden="true">m</span>
         <span className="sel-fill" aria-hidden="true" onMouseDown={(e) => { e.preventDefault(); input.current?.focus(); setOpen((o) => !o); }} />
         <button type="button" className="sel-chev" tabIndex={-1} aria-label="Common road widths" onMouseDown={(e) => e.preventDefault()} onClick={() => { setOpen((o) => !o); input.current?.focus(); }} />
@@ -125,6 +134,7 @@ function RoadWidthField() {
         )}
       </div>
       <span id={`${id}-hint`} className="sr-only">Right-of-way, boundary to boundary, 0 to {MAX_ROAD_M} m.</span>
+      {notNumber && <p className="field-error sel-error" role="alert">Road width: a number of metres, up to {MAX_ROAD_M}.</p>}
     </div>
   );
 }

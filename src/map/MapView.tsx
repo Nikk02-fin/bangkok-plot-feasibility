@@ -78,18 +78,30 @@ const HEIGHT_MODELLED: maplibregl.ExpressionSpecification = ['coalesce', ['get',
 /** Where the plot sits when framed: headroom above it as a share of the map's height, room below it in pixels. */
 const FRAMING = { headroom: 0.5, bottomPx: 0 };
 
+function hasWebGl(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteError(): void }) {
   const framing = FRAMING;
   const el = useRef<HTMLDivElement>(null);
   const [mapRef, setMapRef] = useState<maplibregl.Map | null>(null);
+  // No WebGL (switched off, blocked, a very old device): the panel still answers; the map says why it is empty.
+  const [noGl] = useState(() => !hasWebGl());
   const resetRef = useRef<() => void>(() => {});
   const errRef = useRef(onSiteError);
   useEffect(() => { errRef.current = onSiteError; });
 
   useEffect(() => {
-    if (!el.current) return;
+    if (!el.current || noGl) return;
     registerPmtiles();
     const t = tokens;
+    // Any other failure to start the map reaches MapBoundary (src/ui/ErrorBoundary.tsx), which keeps the panel.
     const map = new maplibregl.Map({
       container: el.current, style: basemapStyle(t), center: [100.5724, 13.7363], zoom: 16.5, pitch: RESET_PITCH, bearing: RESET_BEARING,
       maxPitch: 75, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true },
@@ -273,7 +285,9 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
 
   return (
     <>
-      <div ref={el} className="map" data-testid="map" />
+      <div ref={el} className="map" data-testid="map">
+        {noGl && <output className="map-off">3D map unavailable: this browser has WebGL switched off. Every number in the panel still works.</output>}
+      </div>
       {mapRef && <NavControls map={mapRef} onReset={() => resetRef.current()} />}
     </>
   );

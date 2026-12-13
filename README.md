@@ -20,6 +20,7 @@ npm run build    # static build into dist/
 - **Road widths.** No legal right-of-way width was found for any example plot; each is an estimate, labelled on screen, and the legal width is certified per plot by the district office. One road edge per plot: the Sukhumvit 53 corner site's side road, Soi 53 (about 9 m), is not modelled.
 - **Planned roads.** Widening is assumed half each side of the existing centre line; a road widened to one side only, planned roads of type ค and wider, and new roads are not modelled. Soi 39's status in the draft plan is not confirmed.
 - **Bonuses and parking.** Only the rainwater retention bonus is modelled (energy saving and below-market housing are not), and no cost of any kind. A retention tank's own floor area is not counted. Mechanical parking counted per stall (BMA ข้อ 105) is not modelled.
+- **Very detailed outlines.** compute() runs once per frame: about 2.5 ms on a 12-corner plot, 14 ms on 50 corners, 55 ms on 200 corners (the most a link carries), so dragging a 200-corner outline runs near 18 fps.
 - **Water edges.** Edges on a canal are marked by hand; no example plot touches the khlong. Planting strips on listed ล.2 roads (Plan ข้อ 40 (1)) are not modelled.
 
 ## Sources

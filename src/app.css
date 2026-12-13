@@ -348,3 +348,5 @@ fieldset.designs { border: 0; margin: var(--space-2) 0 0; padding: 0; min-width:
 .design-facts div { display: flex; flex-direction: column; }
 .design-facts dt { font-size: var(--text-s); color: var(--muted); }
 .design-facts dd { margin: 0; font-weight: 500; }
+.map-off { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: var(--space-6); text-align: center; color: var(--muted); background: var(--bg); }
+.sel-error { position: absolute; left: 0; right: 0; top: 100%; margin: 4px 0 0; }

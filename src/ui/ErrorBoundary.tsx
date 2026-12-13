@@ -16,3 +16,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     );
   }
 }
+
+/** Around the map only: a 3D failure leaves the panel and its numbers working. */
+export class MapBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: unknown) { console.error(error); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <div className="map"><output className="map-off">3D map unavailable on this device. Every number in the panel still works.</output></div>;
+  }
+}

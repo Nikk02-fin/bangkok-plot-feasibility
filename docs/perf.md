@@ -151,3 +151,11 @@ Mains power, Low Power Mode off (the run at 13:43 IST on 3 % battery capped ever
 | 2 s corner drag, headed | 122 frames (60 fps); 115 to 119 frames changed the outline, every one with a new envelope |
 | compute(), 12-vertex plot, alone | 2.45 ms median, p95 2.93 ms |
 | CI (SwiftShader, 4 x budget) | compute() 8.68 ms median at M6; e2e road click within the 400 ms CI budget |
+
+## M8 harden: very detailed outlines
+
+| Outline | compute() per update |
+|---|---|
+| 12 corners, 2,400 m² | 2.5 ms |
+| 50 corners, about 46,000 m² | 14.2 ms |
+| 200 corners (the most a link carries), about 46,000 m² | 54.9 ms: a drag runs near 18 fps. Known limit |

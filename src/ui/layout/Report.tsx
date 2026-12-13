@@ -1,6 +1,7 @@
 // The report layout: the 3D on the left, the panel on the right (M7.1).
 import { MapView } from '../../map/MapView';
 import { BackToPlot } from '../BackToPlot';
+import { MapBoundary } from '../ErrorBoundary';
 import { HeightsLegend } from '../HeightsLegend';
 import { Panel } from '../panel/Panel';
 import { Problems } from '../Problems';
@@ -15,7 +16,7 @@ export function Report({ onSiteError }: { onSiteError(): void }) {
         <BackToPlot />
         <Problems />
         <div className="legend-corner"><HeightsLegend /></div>
-        <MapView tokens={MAP} onSiteError={onSiteError} />
+        <MapBoundary><MapView tokens={MAP} onSiteError={onSiteError} /></MapBoundary>
       </div>
       <Panel />
     </div>
