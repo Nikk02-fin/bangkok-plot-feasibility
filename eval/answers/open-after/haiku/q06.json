@@ -1,0 +1,1 @@
+{"value": 2, "binding_rule": "BMA ข้อ 55 blank wall to neighbour, building over 15 m: open space 2 m all round (stricter than MR 55's 0.5 m)", "citations": ["BMA ข้อ 55", "MR 55 ข้อ 50"], "missing": [], "assumptions": "Height taken as the 20 m roof-deck floor, so the over-15 m band applies; not a high-rise or extra-large building, so the 6 m rule does not apply."}

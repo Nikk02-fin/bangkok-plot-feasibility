@@ -1,0 +1,1 @@
+{"value": 40, "binding_rule": "Condo 1 space per unit (40 units of 60 m2) exceeds large-building 1 per 120 m2 (4,000/120 = 34)", "citations": ["BMA ข้อ 83 (3)", "BMA ข้อ 84 (3)", "BMA ข้อ 84 (16)", "BMA ข้อ 85", "BMA ข้อ 5 (101)"], "missing": [], "assumptions": "The 1 per 120 m2 base is total floor area (4,000 m2), giving 34 spaces, which the by-use total of 40 exceeds."}

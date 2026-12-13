@@ -1,0 +1,1 @@
+{"value": 34, "binding_rule": "Large building (over 2,000 m²): 1 space per 120 m² of floor area, or by-use total if more; fraction rounds up", "citations": ["BMA ข้อ 84 (16)", "BMA ข้อ 5 (101)", "BMA ข้อ 85"], "missing": [], "assumptions": "Units under 60 m² carry no per-unit parking rule, so the floor-area rule sets the count on the 4,000 m² total floor area."}

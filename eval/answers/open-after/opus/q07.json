@@ -1,0 +1,1 @@
+{"value": "no", "binding_rule": "High-rise or extra-large building over 30,000 m² needs a road with W ≥ 18 m; W is 12 m", "citations": ["MR 33 ข้อ 2 para 2", "MR 33 ข้อ 2 para 1", "Plan ข้อ 17 para 3 (1)", "MR 33 ข้อ 5"], "missing": [], "assumptions": "FAR 30,001 ÷ 5,000 = 6.0 is within 8:1, so only the 18 m road test fails."}

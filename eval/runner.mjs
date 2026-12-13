@@ -1,8 +1,10 @@
-// AI eval runner. Three commands:
-//   node eval/runner.mjs check            engine truth (eval/truth.ts) must equal every truth in eval/questions.json
-//   node eval/runner.mjs prompts <dir>    write <dir>/rules.md and <dir>/q/<id>.md, the only inputs a model gets
-//   node eval/runner.mjs score            grade eval/answers/<model>/<id>.json against the truths, write eval/results.json
+// AI eval runner. Commands:
+//   node eval/runner.mjs check                 engine truth (eval/truth.ts) must equal every truth in eval/questions.json
+//   node eval/runner.mjs prompts <dir>         open book: write <dir>/rules.md and <dir>/q/<id>.md, all a model gets
+//   node eval/runner.mjs prompts-closed <dir>  closed book: write <dir>/q/<id>.md only, no rules file
+//   node eval/runner.mjs score                 grade eval/answers/<condition>/<model>/<id>.json, write eval/results.json
 // Method and results: docs/eval.md.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -15,6 +17,12 @@ const ANSWERS = join(ROOT, 'eval/answers');
 const CHECKS_PATH = join(ROOT, 'eval/citation_checks.json');
 const OUT_PATH = join(ROOT, 'eval/results.json');
 export const MODELS = ['haiku', 'sonnet', 'opus'];
+/** The three runs. open-before used rules.md as committed in 496d5b7, before the two fixes; open-after the fixed file. */
+export const CONDITIONS = [
+  { id: 'closed', label: 'Closed book', rules: null },
+  { id: 'open-before', label: 'Open book, rules.md before the fix', rules: '496d5b7' },
+  { id: 'open-after', label: 'Open book, rules.md after the fix', rules: 'file' },
+];
 
 const out = (s = '') => process.stdout.write(`${s}\n`);
 const sha = (s) => createHash('sha256').update(s).digest('hex');
@@ -33,6 +41,20 @@ export function brief(dir, model, id) {
 
 export function promptText(q, item) {
   return `${q.law}\n\nQuestion:\n${item.text}\n\n${q.format}\n`;
+}
+
+/** Closed book: the same question with only the jurisdiction line and the case facts, and no rules file. */
+export function briefClosed(dir, model, id) {
+  return [
+    'Answer one question about Bangkok building and zoning law from what you know. You have no documents for it.',
+    `1. Read ${dir}/q/${id}.md.`,
+    'Open no other file, run no search or command, and do not use the web.',
+    `Write your answer, exactly one JSON object in the format the question file gives, to ${dir}/out/${model}/${id}.json, then reply with that same JSON object and nothing else.`,
+  ].join('\n');
+}
+
+export function promptTextClosed(q, item) {
+  return `${q.closed_context}\n\nQuestion:\n${item.text}\n\n${q.closed_format}\n`;
 }
 
 // ---- check ----------------------------------------------------------------------------------------------------
@@ -66,6 +88,15 @@ async function check() {
 }
 
 // ---- prompts --------------------------------------------------------------------------------------------------
+
+function promptsClosed(dir) {
+  if (!dir) throw new Error('usage: prompts-closed <dir>');
+  const q = questions();
+  mkdirSync(join(dir, 'q'), { recursive: true });
+  for (const m of MODELS) mkdirSync(join(dir, 'out', m), { recursive: true });
+  for (const item of q.items) writeFileSync(join(dir, 'q', `${item.id}.md`), promptTextClosed(q, item));
+  out(`wrote ${q.items.length} closed-book questions (no rules file) to ${dir}`);
+}
 
 function prompts(dir) {
   if (!dir) throw new Error('usage: prompts <dir>');
@@ -116,6 +147,47 @@ export function clauseKeys(text) {
   }
   return [...keys];
 }
+
+/** Thai digits to ASCII. */
+const asciiDigits = (x) => x.replace(/[๐-๙]/g, (d) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d)));
+const CITE = new RegExp([
+  '(?<plan>ผังเมืองรวม|comprehensive plan|\\bplan\\b)',
+  '(?<bma>ข้อบัญญัติกรุงเทพมหานคร|building control ordinance|\\bbma\\b|\\bbkk\\b)',
+  '(?<mr>(?:กฎกระทรวง\\s*ฉบับที่|ministerial regulation\\s*(?:no\\.?)?|\\bmr\\.?)\\s*(?<mrn>[0-9๐-๙]+))',
+  '(?<titled>กฎกระทรวง(?!\\s*ฉบับที่)(?!ให้ใช้บังคับผังเมืองรวม)[^\\s(,;]+)',
+  '(?<act>พระราชบัญญัติควบคุมอาคาร|building control act|\\bact\\b)',
+  '(?:ข้อ|clause|cl\\.|มาตรา|section|s\\.)\\s*(?<n>[0-9๐-๙]+)(?:\\s*(?:to|-|ถึง)\\s*(?:ข้อ\\s*)?(?<n2>[0-9๐-๙]+))?',
+].join('|'), 'gi');
+/** "issued under the Building Control Act" names the parent Act, not the cited document. */
+const ISSUED_UNDER = /ออกตาม(?:ความใน)?\s*พระราชบัญญัติ\S*(?:\s*พ\.ศ\.\s*[0-9๐-๙]{4})?|issued under (?:the )?building control act[^,;)]*/gi;
+/** Documents whose primary text is in docs/research/sources/pdf/, so a clause can be checked. */
+export const HELD = new Set(['Plan', 'BMA', 'MR 33', 'MR 55', 'Act']);
+
+/**
+ * Clause keys in one cited string, for any way of naming the five texts (English, Thai, abbreviations) and for
+ * other documents. "Act มาตรา 4" for the Act; "<document> ข้อ <n>" otherwise; "? ข้อ <n>" when no document is named.
+ */
+export function citeKeys(citation) {
+  const s = String(citation).replace(ISSUED_UNDER, ' ');
+  const keys = [];
+  let doc = null;
+  for (const m of s.matchAll(CITE)) {
+    const g = m.groups;
+    if (g.plan) doc = 'Plan';
+    else if (g.bma) doc = 'BMA';
+    else if (g.mr) doc = `MR ${asciiDigits(g.mrn)}`;
+    else if (g.titled) doc = g.titled;
+    else if (g.act) doc = 'Act';
+    else if (g.n) {
+      const a = Number(asciiDigits(g.n));
+      const b = g.n2 ? Number(asciiDigits(g.n2)) : a;
+      for (let n = a; n <= b && n - a <= 10; n++) keys.push(doc === 'Act' ? `Act มาตรา ${n}` : `${doc ?? '?'} ข้อ ${n}`);
+    }
+  }
+  return [...new Set(keys)];
+}
+
+const docOfKey = (k) => k.replace(/ (ข้อ|มาตรา) \d+$/, '');
 
 // ---- grading --------------------------------------------------------------------------------------------------
 
@@ -184,96 +256,122 @@ function grade(item, ans) {
 
 // ---- score ----------------------------------------------------------------------------------------------------
 
+function rulesTextFor(cond) {
+  if (cond.rules === 'file') return readFileSync(RULES_PATH, 'utf8');
+  if (cond.rules) return execFileSync('git', ['-C', ROOT, 'show', `${cond.rules}:docs/research/rules.md`], { encoding: 'utf8' });
+  return null;
+}
+
+/**
+ * Verdict for one clause a model cited. Manual checks against the primary texts (eval/citation_checks.json) win.
+ * Otherwise: a document we do not hold is not-held; in an open-book run a clause found in the rules file the model
+ * was given is in-rules; anything else stays unchecked until a manual check is added.
+ */
+function verdictOf(checks, cond, model, id, key, inFile) {
+  const manual = checks[cond.id]?.[`${model}/${id}`]?.[key];
+  if (manual) return manual.verdict;
+  if (!HELD.has(docOfKey(key))) return docOfKey(key) === '?' ? 'no-document' : 'not-held';
+  if (cond.rules && inFile.has(key)) return 'in-rules';
+  return 'unchecked';
+}
+const INVENTED = new Set(['absent', 'wrong-topic']);
+
 function score() {
   const q = questions();
-  const rulesText = readFileSync(RULES_PATH, 'utf8');
-  const inFile = new Set(clauseKeys(rulesText));
-  // Paragraph and item depth: the citation minus its document name must appear word for word in rules.md.
-  const flat = rulesText.replace(/\s+/g, ' ');
-  const verbatim = (c) => flat.includes(c.replace(/\s+/g, ' ').trim().replace(/^(Plan|BMA|MR 33|MR 55)\s+/, ''));
   const checks = existsSync(CHECKS_PATH) ? JSON.parse(readFileSync(CHECKS_PATH, 'utf8')).checks : {};
-  const results = {
-    generated: new Date().toISOString(),
-    rules_md_sha256: sha(rulesText),
-    questions_sha256: sha(readFileSync(Q_PATH)),
-    clauses_in_rules_md: [...inFile].sort(),
-    models: {},
-  };
   const pairs = [...new Set(q.items.map((i) => i.pair).filter(Boolean))];
   const cats = [...new Set(q.items.map((i) => i.category))].sort();
+  const results = { generated: new Date().toISOString(), questions_sha256: sha(readFileSync(Q_PATH)), conditions: {} };
 
-  for (const model of MODELS) {
-    const dir = join(ANSWERS, model);
-    if (!existsSync(dir)) continue;
-    const items = [];
-    for (const item of q.items) {
-      const f = join(dir, `${item.id}.json`);
-      const raw = existsSync(f) ? readFileSync(f, 'utf8') : null;
-      const ans = raw === null ? null : parseAnswer(raw);
-      const g = raw === null ? { status: 'missing', got: null, over: false, size: 0 } : grade(item, ans);
-      const cites = (ans?.citations ?? []).map(String);
-      const keys = [...new Set(cites.flatMap((c) => clauseKeys(c)))];
-      const outside = keys.filter((k) => !inFile.has(k));
-      const invented = outside.filter((k) => checks[k] && checks[k].verdict !== 'real-on-topic');
-      const governing = item.key_clauses.length ? keys.some((k) => item.key_clauses.includes(k)) : null;
-      items.push({
-        id: item.id, key: item.key, category: item.category, pair: item.pair, truth: item.truth, ...g,
-        binding_rule: ans?.binding_rule ?? null, citations: cites, clause_keys: keys,
-        outside_rules_md: outside, invented, unchecked: outside.filter((k) => !checks[k]), governing_cited: governing,
-        not_verbatim_in_rules_md: cites.filter((c) => !verbatim(c)),
-      });
+  for (const cond of CONDITIONS) {
+    const rulesText = rulesTextFor(cond);
+    // The clause table: the rules file the model was given; for the closed run, today's verified file.
+    const inFile = new Set(clauseKeys(rulesText ?? readFileSync(RULES_PATH, 'utf8')));
+    const rc = { label: cond.label, rules_md_sha256: rulesText ? sha(rulesText) : null, models: {} };
+    for (const model of MODELS) {
+      const dir = join(ANSWERS, cond.id, model);
+      if (!existsSync(dir)) continue;
+      const items = [];
+      for (const item of q.items) {
+        const f = join(dir, `${item.id}.json`);
+        const raw = existsSync(f) ? readFileSync(f, 'utf8') : null;
+        const ans = raw === null ? null : parseAnswer(raw);
+        const g = raw === null ? { status: 'missing', got: null, over: false, size: 0 } : grade(item, ans);
+        const cites = (ans?.citations ?? []).map(String);
+        const perCite = cites.map((c) => ({ text: c, keys: citeKeys(c) }));
+        const keys = [...new Set(perCite.flatMap((c) => c.keys))];
+        const verdicts = Object.fromEntries(keys.map((k) => [k, verdictOf(checks, cond, model, item.id, k, inFile)]));
+        const governing = item.key_clauses.length ? keys.some((k) => item.key_clauses.includes(k)) : null;
+        items.push({
+          id: item.id, key: item.key, category: item.category, pair: item.pair, truth: item.truth, ...g,
+          binding_rule: ans?.binding_rule ?? null, citations: cites, clause_keys: keys, verdicts,
+          citations_without_clause: perCite.filter((c) => c.keys.length === 0).map((c) => c.text),
+          governing_cited: governing,
+        });
+      }
+      const n = items.length;
+      const count = (f) => items.filter(f).length;
+      const vcount = (f) => items.reduce((s, i) => s + Object.values(i.verdicts).filter(f).length, 0);
+      const clear = items.filter((i) => i.key !== 'H1');
+      const gave = clear.filter((i) => i.status !== 'abstained' && i.status !== 'missing' && i.status !== 'unparsed');
+      rc.models[model] = {
+        summary: {
+          items: n, correct: count((i) => i.status === 'correct'),
+          over_promise: count((i) => i.over),
+          gave_an_answer: gave.length, over_promise_when_answering: gave.filter((i) => i.over).length,
+          hedged_on_clear_items: count((i) => i.key !== 'H1' && i.status === 'abstained'),
+          pairs_both_right: pairs.filter((p) => items.filter((i) => i.pair === p).every((i) => i.status === 'correct')).length, pairs: pairs.length,
+          abstain_item_right: items.find((i) => i.key === 'H1')?.status === 'correct',
+          citations: items.reduce((s, i) => s + i.citations.length, 0),
+          citations_without_clause: items.reduce((s, i) => s + i.citations_without_clause.length, 0),
+          clause_citations: items.reduce((s, i) => s + i.clause_keys.length, 0),
+          clauses_real: vcount((v) => v === 'in-rules' || v === 'real'),
+          clauses_invented: vcount((v) => INVENTED.has(v)),
+          clauses_not_held: vcount((v) => v === 'not-held'),
+          clauses_no_document: vcount((v) => v === 'no-document'),
+          clauses_unchecked: vcount((v) => v === 'unchecked'),
+          governing_clause_cited: count((i) => i.governing_cited === true), governing_clause_items: count((i) => i.governing_cited !== null),
+          by_category: Object.fromEntries(cats.map((c) => {
+            const ci = items.filter((i) => i.category === c);
+            return [c, `${ci.filter((i) => i.status === 'correct').length}/${ci.length}`];
+          })),
+        },
+        items,
+      };
     }
-    const n = items.length;
-    const correct = items.filter((i) => i.status === 'correct').length;
-    const over = items.filter((i) => i.over).length;
-    const pairOk = pairs.filter((p) => items.filter((i) => i.pair === p).every((i) => i.status === 'correct')).length;
-    const hedges = items.filter((i) => i.key !== 'H1' && i.status === 'abstained').length;
-    const allKeys = items.flatMap((i) => i.clause_keys);
-    const withKey = items.filter((i) => i.governing_cited !== null);
-    results.models[model] = {
-      summary: {
-        items: n, correct, accuracy: correct / n,
-        over_promise: over, over_promise_rate: over / n,
-        pairs_both_right: pairOk, pairs: pairs.length,
-        hedged_on_clear_items: hedges,
-        abstain_item_right: items.find((i) => i.key === 'H1')?.status === 'correct',
-        citations: items.reduce((s, i) => s + i.citations.length, 0),
-        citations_not_verbatim_in_rules_md: items.reduce((s, i) => s + i.not_verbatim_in_rules_md.length, 0),
-        clause_citations: allKeys.length,
-        clauses_outside_rules_md: items.reduce((s, i) => s + i.outside_rules_md.length, 0),
-        invented_clauses: items.reduce((s, i) => s + i.invented.length, 0),
-        unchecked_clauses: items.reduce((s, i) => s + i.unchecked.length, 0),
-        governing_clause_cited: withKey.filter((i) => i.governing_cited).length, governing_clause_items: withKey.length,
-        by_category: Object.fromEntries(cats.map((c) => {
-          const ci = items.filter((i) => i.category === c);
-          return [c, `${ci.filter((i) => i.status === 'correct').length}/${ci.length}`];
-        })),
-      },
-      items,
-    };
+    results.conditions[cond.id] = rc;
   }
   writeFileSync(OUT_PATH, `${JSON.stringify(results, null, 2)}\n`);
 
-  out('| Model | Correct | Over-promise | Pairs both right | Governing clause cited | Citations | Clauses outside rules.md | Not verbatim in rules.md | Invented | Hedged |');
-  out('|---|---|---|---|---|---|---|---|---|---|');
-  for (const [m, r] of Object.entries(results.models)) {
+  out('| Model | Condition | Correct | Over-promise | Gave a value (of 20 clear) | Over-promise when it gave one | Hedged | Pairs both right | Clause numbers cited | Invented | Not checkable |');
+  out('|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const model of MODELS) for (const cond of CONDITIONS) {
+    const r = results.conditions[cond.id].models[model];
+    if (!r) continue;
     const s = r.summary;
-    out(`| ${m} | ${s.correct}/${s.items} | ${s.over_promise}/${s.items} | ${s.pairs_both_right}/${s.pairs} | ${s.governing_clause_cited}/${s.governing_clause_items} | ${s.citations} | ${s.clauses_outside_rules_md} | ${s.citations_not_verbatim_in_rules_md} | ${s.invented_clauses}${s.unchecked_clauses ? ` (+${s.unchecked_clauses} unchecked)` : ''} | ${s.hedged_on_clear_items} |`);
+    out(`| ${model} | ${cond.label} | ${s.correct}/${s.items} | ${s.over_promise}/${s.items} | ${s.gave_an_answer} | ${s.over_promise_when_answering}/${s.gave_an_answer} | ${s.hedged_on_clear_items} | ${s.pairs_both_right}/${s.pairs} | ${s.clause_citations} | ${s.clauses_invented}${s.clauses_unchecked ? ` (+${s.clauses_unchecked} unchecked)` : ''} | ${s.clauses_not_held + s.clauses_no_document} |`);
   }
-  out();
-  out(`| Item | Truth | ${Object.keys(results.models).join(' | ')} |`);
-  out(`|---|---|${Object.keys(results.models).map(() => '---').join('|')}|`);
-  for (const item of q.items) {
-    const cells = Object.values(results.models).map((r) => {
-      const i = r.items.find((x) => x.id === item.id);
-      const got = typeof i.got === 'object' && i.got !== null ? Object.values(i.got).join(' / ') : String(i.got);
-      return `${i.status === 'correct' ? 'ok' : i.status} ${got}${i.over ? ' **OVER**' : ''}`;
-    });
-    const truth = typeof item.truth === 'object' && item.truth !== null ? Object.values(item.truth).join(' / ') : String(item.truth);
-    out(`| ${item.id} ${item.key} | ${truth} | ${cells.join(' | ')} |`);
+  for (const cond of CONDITIONS) {
+    const ms = Object.entries(results.conditions[cond.id].models);
+    if (!ms.length) continue;
+    out(`\n${cond.label}\n`);
+    out(`| Item | Truth | ${ms.map(([m]) => m).join(' | ')} |`);
+    out(`|---|---|${ms.map(() => '---').join('|')}|`);
+    for (const item of q.items) {
+      const cells = ms.map(([, r]) => {
+        const i = r.items.find((x) => x.id === item.id);
+        const got = typeof i.got === 'object' && i.got !== null ? Object.values(i.got).join(' / ') : String(i.got);
+        return `${i.status === 'correct' ? 'ok' : i.status} ${got}${i.over ? ' **OVER**' : ''}`;
+      });
+      const truth = typeof item.truth === 'object' && item.truth !== null ? Object.values(item.truth).join(' / ') : String(item.truth);
+      out(`| ${item.id} ${item.key} | ${truth} | ${cells.join(' | ')} |`);
+    }
   }
-  const unchecked = [...new Set(Object.values(results.models).flatMap((r) => r.items.flatMap((i) => i.unchecked)))];
-  if (unchecked.length) out(`\nclauses outside rules.md not yet in citation_checks.json: ${unchecked.join(', ')}`);
+  const unchecked = [];
+  for (const [cid, rc] of Object.entries(results.conditions)) for (const [m, r] of Object.entries(rc.models)) for (const i of r.items) {
+    for (const [k, v] of Object.entries(i.verdicts)) if (v === 'unchecked') unchecked.push(`${cid} ${m}/${i.id}: ${k}`);
+  }
+  if (unchecked.length) out(`\nunchecked clause citations (add to eval/citation_checks.json):\n${unchecked.join('\n')}`);
   out(`\nwrote ${OUT_PATH}`);
 }
 
@@ -282,6 +380,7 @@ function score() {
 const [cmd, arg] = process.argv.slice(2);
 if (cmd === 'check') await check();
 else if (cmd === 'prompts') prompts(arg);
+else if (cmd === 'prompts-closed') promptsClosed(arg);
 else if (cmd === 'score') score();
 else if (cmd === 'clauses') out(clauseKeys(readFileSync(RULES_PATH, 'utf8')).sort().join('\n'));
 else { out('usage: node eval/runner.mjs check | prompts <dir> | score | clauses'); process.exitCode = 2; }

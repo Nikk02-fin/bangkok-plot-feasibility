@@ -1,0 +1,1 @@
+{"value": 140, "binding_rule": "Sky plane: height ≤ 2 × (distance from road boundary + W), with rear wall 54 m from road boundary and W = 16 m", "citations": ["BMA ข้อ 49 para 1", "MR 55 ข้อ 44", "MR 33 ข้อ 4"], "missing": [], "assumptions": "Rear wall is 6 m from the rear boundary, so it sits 54 m from the road boundary on a 60 m deep plot."}

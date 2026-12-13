@@ -1,0 +1,553 @@
+{
+ "note": "Closed-book clause citations checked against the primary texts in docs/research/sources/pdf/. real: the clause exists and is about what the answer cites it for. wrong-topic: it exists but is about something else. absent: no such clause. Documents not held here (other ministerial regulations, titled regulations) are not checked and are reported as not checkable.",
+ "subjects": {
+  "Act มาตรา 4": "Act definitions; defines อาคารสูง (23 m and higher)",
+  "MR 55 ข้อ 2": "row-house bay width",
+  "MR 55 ข้อ 4": "row houses at most ten bays, 40 m",
+  "MR 55 ข้อ 6": "private car bridges",
+  "MR 55 ข้อ 7": "signs on buildings",
+  "MR 55 ข้อ 8": "rooftop signs",
+  "MR 55 ข้อ 17": "row-house fire walls",
+  "MR 55 ข้อ 33": "open space as a share of the largest floor",
+  "MR 55 ข้อ 36": "row-house front and rear open space",
+  "MR 55 ข้อ 39": "factories: distance from the boundary",
+  "MR 55 ข้อ 41": "road setback (from the road centre line on narrow roads)",
+  "MR 55 ข้อ 42": "setback from a public waterway",
+  "MR 55 ข้อ 44": "sky plane",
+  "MR 55 ข้อ 50": "walls with or without openings: distance from the boundary",
+  "Plan ข้อ 3": "plan does not apply to royal and military land",
+  "Plan ข้อ 4": "definitions",
+  "Plan ข้อ 5": "objectives of the plan",
+  "Plan ข้อ 6": "land use follows the plan maps",
+  "Plan ข้อ 8": "zone ย.1",
+  "Plan ข้อ 9": "zone ย.2",
+  "Plan ข้อ 13": "zone ย.6",
+  "Plan ข้อ 16": "zone ย.9",
+  "Plan ข้อ 17": "zone ย.10",
+  "Plan ข้อ 18": "zone พ.1",
+  "Plan ข้อ 19": "zone พ.2",
+  "Plan ข้อ 27": "zone ก.2",
+  "Plan ข้อ 30": "zone ก.5",
+  "Plan ข้อ 35": "land within highway and road reserves",
+  "Plan ข้อ 37": "measuring 500 m from a station",
+  "Plan ข้อ 40": "open space ล.2 and ล.3 along roads and waterways",
+  "Plan ข้อ 41": "open space ล.4 for drainage",
+  "BMA ข้อ 5": "definitions (floor area, large building)",
+  "BMA ข้อ 6": "permit applications",
+  "BMA ข้อ 7": "permit applications",
+  "BMA ข้อ 33": "bridges for cars",
+  "BMA ข้อ 36": "ground signs",
+  "BMA ข้อ 42": "fire-stair width",
+  "BMA ข้อ 44": "fire-stair location",
+  "BMA ข้อ 50": "road setback",
+  "MR 33 ข้อ 1": "definitions (high-rise, extra-large)",
+  "MR 33 ข้อ 2": "road for a high-rise or extra-large building",
+  "MR 33 ข้อ 6": "open space for a high-rise or extra-large building",
+  "MR 33 ข้อ 17": "electrical drawings",
+  "MR 33 ข้อ 30": "wastewater system design",
+  "MR 33 ข้อ 41": "refuse rooms",
+  "MR 33 ข้อ 59": "no such clause: MR 33 ends at ข้อ 51"
+ },
+ "checks": {
+  "closed": {
+   "haiku/q05": {
+    "Act มาตรา 4": {
+     "verdict": "real",
+     "cited_for": "high-rise definition",
+     "clause_is_about": "Act definitions; defines อาคารสูง (23 m and higher)"
+    },
+    "MR 55 ข้อ 2": {
+     "verdict": "wrong-topic",
+     "cited_for": "road width by building class",
+     "clause_is_about": "row-house bay width"
+    }
+   },
+   "haiku/q06": {
+    "MR 55 ข้อ 39": {
+     "verdict": "wrong-topic",
+     "cited_for": "blank wall of a condo",
+     "clause_is_about": "factories: distance from the boundary"
+    }
+   },
+   "haiku/q07": {
+    "Plan ข้อ 3": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "plan does not apply to royal and military land"
+    },
+    "MR 55 ข้อ 4": {
+     "verdict": "wrong-topic",
+     "cited_for": "road width for a large building",
+     "clause_is_about": "row houses at most ten bays, 40 m"
+    }
+   },
+   "haiku/q11": {
+    "MR 55 ข้อ 6": {
+     "verdict": "wrong-topic",
+     "cited_for": "FAR, open space, parking",
+     "clause_is_about": "private car bridges"
+    },
+    "MR 55 ข้อ 7": {
+     "verdict": "wrong-topic",
+     "cited_for": "FAR, open space, parking",
+     "clause_is_about": "signs on buildings"
+    },
+    "MR 55 ข้อ 8": {
+     "verdict": "wrong-topic",
+     "cited_for": "FAR, open space, parking",
+     "clause_is_about": "rooftop signs"
+    }
+   },
+   "haiku/q12": {
+    "MR 55 ข้อ 4": {
+     "verdict": "wrong-topic",
+     "cited_for": "road width for a large building",
+     "clause_is_about": "row houses at most ten bays, 40 m"
+    }
+   },
+   "haiku/q15": {
+    "Plan ข้อ 4": {
+     "verdict": "wrong-topic",
+     "cited_for": "cited as \"ข้อ 4 (ย.10)\", the ย.10 rule",
+     "clause_is_about": "definitions"
+    },
+    "BMA ข้อ 33": {
+     "verdict": "wrong-topic",
+     "cited_for": "road width for a high-rise",
+     "clause_is_about": "bridges for cars"
+    }
+   },
+   "haiku/q18": {
+    "MR 55 ข้อ 39": {
+     "verdict": "wrong-topic",
+     "cited_for": "high-rise rear setback and sky plane",
+     "clause_is_about": "factories: distance from the boundary"
+    }
+   },
+   "sonnet/q01": {
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.2"
+    },
+    "MR 33 ข้อ 59": {
+     "verdict": "absent",
+     "cited_for": "10,000 m² cap on a narrow road",
+     "clause_is_about": "no such clause: MR 33 ends at ข้อ 51"
+    }
+   },
+   "sonnet/q02": {
+    "BMA ข้อ 7": {
+     "verdict": "wrong-topic",
+     "cited_for": "parking",
+     "clause_is_about": "permit applications"
+    },
+    "MR 55 ข้อ 36": {
+     "verdict": "wrong-topic",
+     "cited_for": "parking",
+     "clause_is_about": "row-house front and rear open space"
+    }
+   },
+   "sonnet/q03": {
+    "Plan ข้อ 13": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR and bonus cap",
+     "clause_is_about": "zone ย.6"
+    },
+    "Plan ข้อ 27": {
+     "verdict": "wrong-topic",
+     "cited_for": "bonus cap",
+     "clause_is_about": "zone ก.2"
+    }
+   },
+   "sonnet/q04": {
+    "Plan ข้อ 5": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "objectives of the plan"
+    },
+    "Plan ข้อ 30": {
+     "verdict": "wrong-topic",
+     "cited_for": "retention bonus",
+     "clause_is_about": "zone ก.5"
+    }
+   },
+   "sonnet/q05": {
+    "Act มาตรา 4": {
+     "verdict": "real",
+     "cited_for": "high-rise definition",
+     "clause_is_about": "Act definitions; defines อาคารสูง (23 m and higher)"
+    },
+    "MR 33 ข้อ 41": {
+     "verdict": "wrong-topic",
+     "cited_for": "road for a high-rise",
+     "clause_is_about": "refuse rooms"
+    }
+   },
+   "sonnet/q06": {
+    "MR 55 ข้อ 41": {
+     "verdict": "wrong-topic",
+     "cited_for": "blank wall to a neighbour",
+     "clause_is_about": "road setback (from the road centre line on narrow roads)"
+    }
+   },
+   "sonnet/q07": {
+    "Plan ข้อ 8": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.1"
+    },
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "road tiers",
+     "clause_is_about": "zone ย.2"
+    }
+   },
+   "sonnet/q08": {
+    "MR 55 ข้อ 17": {
+     "verdict": "wrong-topic",
+     "cited_for": "sky plane",
+     "clause_is_about": "row-house fire walls"
+    }
+   },
+   "sonnet/q09": {
+    "MR 33 ข้อ 30": {
+     "verdict": "wrong-topic",
+     "cited_for": "parking",
+     "clause_is_about": "wastewater system design"
+    },
+    "BMA ข้อ 5": {
+     "verdict": "real",
+     "cited_for": "floor area for the 1 per 120 m² rule",
+     "clause_is_about": "definitions (floor area, large building)"
+    }
+   },
+   "sonnet/q10": {
+    "Plan ข้อ 30": {
+     "verdict": "wrong-topic",
+     "cited_for": "plaza FAR bonus",
+     "clause_is_about": "zone ก.5"
+    },
+    "Plan ข้อ 6": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "land use follows the plan maps"
+    }
+   },
+   "sonnet/q11": {
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR and open space",
+     "clause_is_about": "zone ย.2"
+    },
+    "BMA ข้อ 6": {
+     "verdict": "wrong-topic",
+     "cited_for": "parking",
+     "clause_is_about": "permit applications"
+    }
+   },
+   "sonnet/q12": {
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "road for a large building",
+     "clause_is_about": "zone ย.2"
+    },
+    "Act มาตรา 4": {
+     "verdict": "real",
+     "cited_for": "high-rise definition",
+     "clause_is_about": "Act definitions; defines อาคารสูง (23 m and higher)"
+    }
+   },
+   "sonnet/q13": {
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR and road",
+     "clause_is_about": "zone ย.2"
+    }
+   },
+   "sonnet/q14": {
+    "Plan ข้อ 8": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.1"
+    },
+    "Plan ข้อ 27": {
+     "verdict": "wrong-topic",
+     "cited_for": "retention bonus",
+     "clause_is_about": "zone ก.2"
+    }
+   },
+   "sonnet/q15": {
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.2"
+    },
+    "Plan ข้อ 30": {
+     "verdict": "wrong-topic",
+     "cited_for": "road tiers",
+     "clause_is_about": "zone ก.5"
+    },
+    "MR 33 ข้อ 59": {
+     "verdict": "absent",
+     "cited_for": "road tiers",
+     "clause_is_about": "no such clause: MR 33 ends at ข้อ 51"
+    }
+   },
+   "sonnet/q16": {
+    "Plan ข้อ 8": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 open space ratio",
+     "clause_is_about": "zone ย.1"
+    }
+   },
+   "sonnet/q17": {
+    "MR 33 ข้อ 6": {
+     "verdict": "wrong-topic",
+     "cited_for": "parking",
+     "clause_is_about": "open space for a high-rise or extra-large building"
+    },
+    "BMA ข้อ 36": {
+     "verdict": "wrong-topic",
+     "cited_for": "parking",
+     "clause_is_about": "ground signs"
+    }
+   },
+   "sonnet/q18": {
+    "MR 33 ข้อ 41": {
+     "verdict": "wrong-topic",
+     "cited_for": "high-rise rear setback",
+     "clause_is_about": "refuse rooms"
+    }
+   },
+   "sonnet/q19": {
+    "BMA ข้อ 6": {
+     "verdict": "wrong-topic",
+     "cited_for": "parking",
+     "clause_is_about": "permit applications"
+    },
+    "MR 33 ข้อ 6": {
+     "verdict": "wrong-topic",
+     "cited_for": "parking",
+     "clause_is_about": "open space for a high-rise or extra-large building"
+    }
+   },
+   "sonnet/q20": {
+    "Plan ข้อ 8": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.1"
+    },
+    "MR 55 ข้อ 41": {
+     "verdict": "real",
+     "cited_for": "front setback in the envelope",
+     "clause_is_about": "road setback (from the road centre line on narrow roads)"
+    },
+    "MR 33 ข้อ 17": {
+     "verdict": "wrong-topic",
+     "cited_for": "floor area cap on a narrow road",
+     "clause_is_about": "electrical drawings"
+    }
+   },
+   "sonnet/q21": {
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.2"
+    },
+    "Plan ข้อ 27": {
+     "verdict": "wrong-topic",
+     "cited_for": "retention bonus",
+     "clause_is_about": "zone ก.2"
+    }
+   },
+   "opus/q01": {
+    "Plan ข้อ 17": {
+     "verdict": "real",
+     "cited_for": "ย.10 zone clause",
+     "clause_is_about": "zone ย.10"
+    }
+   },
+   "opus/q03": {
+    "Plan ข้อ 41": {
+     "verdict": "wrong-topic",
+     "cited_for": "bonus cap",
+     "clause_is_about": "open space ล.4 for drainage"
+    }
+   },
+   "opus/q04": {
+    "Plan ข้อ 19": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone พ.2"
+    },
+    "Plan ข้อ 40": {
+     "verdict": "wrong-topic",
+     "cited_for": "retention bonus",
+     "clause_is_about": "open space ล.2 and ล.3 along roads and waterways"
+    }
+   },
+   "opus/q05": {
+    "Plan ข้อ 17": {
+     "verdict": "real",
+     "cited_for": "ย.10 zone clause",
+     "clause_is_about": "zone ย.10"
+    },
+    "Plan ข้อ 3": {
+     "verdict": "wrong-topic",
+     "cited_for": "high-rise road rule",
+     "clause_is_about": "plan does not apply to royal and military land"
+    },
+    "MR 33 ข้อ 1": {
+     "verdict": "real",
+     "cited_for": "high-rise definition",
+     "clause_is_about": "definitions (high-rise, extra-large)"
+    }
+   },
+   "opus/q06": {
+    "MR 55 ข้อ 50": {
+     "verdict": "real",
+     "cited_for": "blank wall distance (value wrong)",
+     "clause_is_about": "walls with or without openings: distance from the boundary"
+    }
+   },
+   "opus/q07": {
+    "MR 33 ข้อ 2": {
+     "verdict": "real",
+     "cited_for": "road for over 30,000 m²",
+     "clause_is_about": "road for a high-rise or extra-large building"
+    }
+   },
+   "opus/q08": {
+    "BMA ข้อ 44": {
+     "verdict": "wrong-topic",
+     "cited_for": "sky plane",
+     "clause_is_about": "fire-stair location"
+    },
+    "BMA ข้อ 42": {
+     "verdict": "wrong-topic",
+     "cited_for": "road setback",
+     "clause_is_about": "fire-stair width"
+    },
+    "MR 55 ข้อ 44": {
+     "verdict": "real",
+     "cited_for": "sky plane",
+     "clause_is_about": "sky plane"
+    },
+    "MR 55 ข้อ 42": {
+     "verdict": "wrong-topic",
+     "cited_for": "road setback",
+     "clause_is_about": "setback from a public waterway"
+    }
+   },
+   "opus/q10": {
+    "Plan ข้อ 19": {
+     "verdict": "wrong-topic",
+     "cited_for": "plaza bonus (the content matches ข้อ 53)",
+     "clause_is_about": "zone พ.2"
+    },
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.2"
+    }
+   },
+   "opus/q11": {
+    "Plan ข้อ 17": {
+     "verdict": "real",
+     "cited_for": "ย.10 FAR and OSR",
+     "clause_is_about": "zone ย.10"
+    },
+    "MR 33 ข้อ 2": {
+     "verdict": "real",
+     "cited_for": "road for an extra-large building",
+     "clause_is_about": "road for a high-rise or extra-large building"
+    }
+   },
+   "opus/q12": {
+    "Plan ข้อ 3": {
+     "verdict": "wrong-topic",
+     "cited_for": "road for a large building",
+     "clause_is_about": "plan does not apply to royal and military land"
+    }
+   },
+   "opus/q14": {
+    "Plan ข้อ 19": {
+     "verdict": "wrong-topic",
+     "cited_for": "retention bonus",
+     "clause_is_about": "zone พ.2"
+    },
+    "Plan ข้อ 9": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.2"
+    }
+   },
+   "opus/q15": {
+    "Plan ข้อ 18": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone พ.1"
+    },
+    "MR 33 ข้อ 2": {
+     "verdict": "real",
+     "cited_for": "road for over 30,000 m²",
+     "clause_is_about": "road for a high-rise or extra-large building"
+    }
+   },
+   "opus/q16": {
+    "Plan ข้อ 16": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 open space ratio",
+     "clause_is_about": "zone ย.9"
+    },
+    "BMA ข้อ 50": {
+     "verdict": "wrong-topic",
+     "cited_for": "open space",
+     "clause_is_about": "road setback"
+    },
+    "MR 55 ข้อ 33": {
+     "verdict": "real",
+     "cited_for": "largest-floor open space",
+     "clause_is_about": "open space as a share of the largest floor"
+    }
+   },
+   "opus/q18": {
+    "MR 55 ข้อ 41": {
+     "verdict": "wrong-topic",
+     "cited_for": "sky plane and 6 m from every boundary",
+     "clause_is_about": "road setback (from the road centre line on narrow roads)"
+    },
+    "MR 55 ข้อ 50": {
+     "verdict": "real",
+     "cited_for": "distance of walls from the boundary",
+     "clause_is_about": "walls with or without openings: distance from the boundary"
+    }
+   },
+   "opus/q20": {
+    "Plan ข้อ 18": {
+     "verdict": "wrong-topic",
+     "cited_for": "floor area cap on a narrow road",
+     "clause_is_about": "zone พ.1"
+    }
+   },
+   "opus/q21": {
+    "Plan ข้อ 16": {
+     "verdict": "wrong-topic",
+     "cited_for": "ย.10 FAR",
+     "clause_is_about": "zone ย.9"
+    },
+    "Plan ข้อ 35": {
+     "verdict": "wrong-topic",
+     "cited_for": "retention bonus",
+     "clause_is_about": "land within highway and road reserves"
+    },
+    "Plan ข้อ 37": {
+     "verdict": "wrong-topic",
+     "cited_for": "retention bonus",
+     "clause_is_about": "measuring 500 m from a station"
+    }
+   }
+  }
+ }
+}

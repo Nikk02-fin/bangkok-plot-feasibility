@@ -1,0 +1,1 @@
+{"value": 16000, "binding_rule": "FAR 8:1 base; 39 m³ is below the 40 m³ retention threshold, so the bonus earns nothing", "citations": ["Plan ข้อ 17 para 3 (1)", "Plan ข้อ 55", "Plan ข้อ 57"], "missing": [], "assumptions": "Retention threshold is 1 m³ per 50 m² of plot (40 m³ for 2,000 m²), and the rules file says less than the threshold earns nothing, so no bonus applies."}
