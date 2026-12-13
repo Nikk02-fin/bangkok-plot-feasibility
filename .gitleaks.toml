@@ -1,0 +1,11 @@
+# gitleaks: every default rule, plus one allowlist. The raw session logs in transcripts/ record each API request's
+# beta feature list ("oauth-2025-04-20", "context-management-2025-06-27", ...); the generic-api-key rule reads the
+# word "oauth" followed by the next feature name as a key. Only matches containing that literal feature name are
+# allowed: the transcripts are still scanned for real secrets by every rule.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "API beta feature names in the raw session logs, not secrets"
+regexTarget = "match"
+regexes = ['''oauth-2025-04-20''']

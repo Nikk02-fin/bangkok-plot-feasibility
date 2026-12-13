@@ -23,9 +23,9 @@ npm ci
 npm run dev                    # http://localhost:5173
 npm run build                  # typecheck, then a static build into dist/
 npm run preview                # serves dist/ with its security policy: http://localhost:4173
-npm test                       # 1,260 unit tests, then 7 timing tests (Vitest)
+npm test                       # 1,265 unit tests, then 7 timing tests (Vitest)
 npx playwright install chromium
-npm run e2e                    # 54 browser tests (Playwright, its own server on port 4317)
+npm run e2e                    # 58 browser tests (Playwright, its own server on port 4317)
 npm run check                  # everything CI runs: typecheck, lint, unit, e2e, npm audit
 ```
 
