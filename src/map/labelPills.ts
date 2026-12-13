@@ -7,8 +7,10 @@ import type { LabelKind, PlotLabels } from './labels';
 
 const PRIORITY: Record<LabelKind, number> = { road: 0, edge: 1 };
 const GAP_PX = 4;
+/** Pill metrics at 11 px Geist (app.css .plot-label): average character width, line height, padding and border. */
+const CHAR_PX = 6.1, LINE_PX = 14.3, PAD_X_PX = 16, PAD_Y_PX = 6;
 
-interface Pill { marker: maplibregl.Marker; el: HTMLElement; kind: LabelKind; w: number; h: number; lngLat: [number, number]; shown: boolean }
+interface Pill { marker: maplibregl.Marker; el: HTMLElement; kind: LabelKind; text: string; w: number; h: number; lngLat: [number, number]; shown: boolean }
 
 export function attachLabelPills(map: maplibregl.Map) {
   let pills: Pill[] = [];
@@ -28,21 +30,32 @@ export function attachLabelPills(map: maplibregl.Map) {
     }
   };
 
+  /** Size from the text, not from layout: reading offsetWidth on every drag frame forced a reflow per frame. */
+  const sizeOf = (lines: string[]) => ({ w: Math.max(...lines.map((l) => l.length)) * CHAR_PX + PAD_X_PX, h: lines.length * LINE_PX + PAD_Y_PX });
+
+  const fill = (el: HTMLElement, lines: string[]) => {
+    el.replaceChildren(...lines.map((line, k) => Object.assign(document.createElement('span'), { className: k === 0 ? 'plot-label-main' : 'plot-label-sub', textContent: line })));
+  };
+
+  /** Update the pills in place: a corner drag changes the text and position every frame, never the set of pills. */
   const set = (data: PlotLabels) => {
-    for (const p of pills) p.marker.remove();
-    pills = data.features
-      .map((f) => {
+    const feats = [...data.features].sort((a, b) => PRIORITY[a.properties.kind] - PRIORITY[b.properties.kind]);
+    while (pills.length > feats.length) pills.pop()!.marker.remove();
+    feats.forEach((f, k) => {
+      const lines = f.properties.text.split('\n');
+      const lngLat = f.geometry.coordinates as [number, number];
+      let p = pills[k];
+      if (!p) {
         const el = document.createElement('div');
-        el.className = `plot-label plot-label-${f.properties.kind}`;
         el.setAttribute('aria-hidden', 'true'); // the same numbers are in the memo, as text a screen reader reads
-        const [first, ...rest] = f.properties.text.split('\n');
-        el.append(Object.assign(document.createElement('span'), { className: 'plot-label-main', textContent: first }));
-        for (const line of rest) el.append(Object.assign(document.createElement('span'), { className: 'plot-label-sub', textContent: line }));
-        const lngLat = f.geometry.coordinates as [number, number];
         const marker = new maplibregl.Marker({ element: el, anchor: 'center', pitchAlignment: 'viewport', rotationAlignment: 'viewport' }).setLngLat(lngLat).addTo(map);
-        return { marker, el, kind: f.properties.kind, w: el.offsetWidth, h: el.offsetHeight, lngLat, shown: true };
-      })
-      .sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind]);
+        p = { marker, el, kind: f.properties.kind, text: '', w: 0, h: 0, lngLat, shown: true };
+        pills.push(p);
+      }
+      if (p.kind !== f.properties.kind || !p.el.className) { p.kind = f.properties.kind; p.el.className = `plot-label plot-label-${p.kind}`; }
+      if (p.text !== f.properties.text) { fill(p.el, lines); p.text = f.properties.text; Object.assign(p, sizeOf(lines)); }
+      if (p.lngLat[0] !== lngLat[0] || p.lngLat[1] !== lngLat[1]) { p.marker.setLngLat(lngLat); p.lngLat = lngLat; }
+    });
     layout();
   };
 
