@@ -43,7 +43,7 @@ test('every headline figure opens its popover beside the panel: the sum, the rul
     await expect(fig, id!).toBeFocused();
   }
   await row(page, 'Floor area').click();
-  await expect(page.getByTestId('why-formula')).toHaveText('8 × 2,400 m² = 19,200 m².');
+  await expect(page.getByTestId('why-formula')).toHaveText('FAR 8 (zone ย.10) × 2,400 m² plot = 19,200 m².');
   await expect(why(page)).toContainText('Limiting rule for this plot.');
   await expect(why(page).getByRole('link', { name: 'Open page 37 (PDF)' })).toHaveAttribute('href', 'https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf#page=37');
   await expect(why(page)).toContainText('Bangkok Comprehensive Plan 2556, Plan ข้อ 17 para 3 (1).');
@@ -77,11 +77,11 @@ test('192 m³ of rainwater retention raises the floor area to 23,040 m²; "Try" 
   await openTab(page, 'More');
   const vol = page.getByRole('spinbutton', { name: 'Retention volume (m³)' });
   await vol.fill('47');
-  await expect(page.getByTestId('bonus-line')).toHaveText('Under 48 m³: no bonus on this plot.');
+  await expect(page.getByTestId('bonus-line')).toHaveText('Under 48 m³ (1 m³ per 50 m² of plot, zone ย.10): no bonus on this plot.');
   await vol.fill('192');
-  await expect(page.getByTestId('bonus-line')).toHaveText('+20 %: +3,840 m² of floor area (cap +20 %).');
+  await expect(page.getByTestId('bonus-line')).toHaveText('+20 % (zone ย.10 bonus) × 19,200 m² floor area = +3,840 m² (cap +20 %).');
   await vol.fill('500');
-  await expect(page.getByTestId('bonus-line')).toHaveText('+20 %: +3,840 m² of floor area (cap +20 %, reached).');
+  await expect(page.getByTestId('bonus-line')).toHaveText('+20 % (zone ย.10 bonus) × 19,200 m² floor area = +3,840 m² (cap +20 %, reached).');
   await openTab(page, 'Answer');
   expect(await rowValue(page, 'Floor area')).toBe('23,040 m²');
   await expect(page.locator('.more-note')).toContainText('rainwater 500 m³');
@@ -101,7 +101,7 @@ test('the parking what-if marks the verdict and what it moves', async ({ page })
   await openTab(page, 'Answer');
   await expect(verdict).toHaveText(/^What-if: up to \d+ storeys/);
   await expect(page.getByTestId('verdict-line')).toContainText('Parking not counted.');
-  await expect(page.getByTestId('fig-sellable')).toContainText('of 24,000 m² built');
+  await expect(page.getByTestId('fig-sellable')).toContainText('× 24,000 m² built');
   await row(page, 'Floor area').click();
   await expect(why(page)).toContainText('"If parking didn\'t count" is on');
 });
@@ -117,7 +117,7 @@ test('a land price shows the land cost per sellable m²; the sale fields carry t
   await openTab(page, 'Answer');
   expect(await rowValue(page, 'Land cost per sellable m²')).toBe('125,000 baht');
   await row(page, 'Land cost per sellable m²').click();
-  await expect(page.getByTestId('why-formula')).toContainText('2,000,000 baht per sq wah / 4 = 500,000 baht per m²; × 2,400 m² = 1,200,000,000 baht; / 9,600 m² sellable = 125,000 baht.');
+  await expect(page.getByTestId('why-formula')).toContainText('2,000,000 baht per sq wah (your input) / 4 m² per sq wah = 500,000 baht per m²; × 2,400 m² plot = 1,200,000,000 baht; / 9,600 m² sellable = 125,000 baht.');
 });
 
 test('none of it navigates: one navigation, one history entry', async ({ page }) => {

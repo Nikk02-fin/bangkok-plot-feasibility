@@ -36,6 +36,6 @@ describe('bma.park15road6', () => {
     const KX = 111320 * Math.cos((O[1] * Math.PI) / 180);
     const ring = ([[0, 0], [40, 0], [40, 60], [0, 60]] as [number, number][]).map(([x, y]) => [O[0] + x / KX, O[1] + y / 110574] as [number, number]);
     const i: AppInput = { ringLngLat: ring, frontageEdge: 0, roadWidthM: 5.9, type: 'condo', withinStation500m: false, options: DEFAULT_OPTIONS, chosenClass: 'auto' };
-    expect(verdictLine(compute(i), i)).toMatch(/^Condo low-rise[a-z ]*\. Limited by road under 6 m: car park under 15 spaces, up to 2,000 m²\.$/);
+    expect(verdictLine(compute(i), i)).toMatch(/^Condo low-rise[a-z ]*\. Limited by road width: under 6 m \(BMA rule\), so a car park under 15 spaces, max 2,000 m² floor area\.$/);
   });
 });

@@ -13,42 +13,84 @@ const ready = async (page: Page) => {
 };
 const SKV = '#v=1&p=100.5771814,13.7253555;100.5767599,13.7260317;100.5768192,13.7262659;100.5777663,13.7260511;100.5776086,13.7250728&f=4&w=30&t=condo&c=auto';
 
+/** Where an input comes from: the zone, a law, the plan, our assumption, or the user. */
+const SOURCE = /zone ย\.10|BMA rule|MR 33 rule|MR 55 rule|2013 plan|our assumption|your input/;
+/** A number with its unit or name after it ("19,200 m²", "18 floors", "50 %"), after FAR or OSR, or in a fraction. */
+const NAMED_AFTER = /^\s?(m²|m³|m\b|%|floors?|spaces?|units?|storeys?|baht|steps?|parking floors?|\/\d)/;
+function namedInputs(line: string) {
+  expect(line, `a source named in: ${line}`).toMatch(SOURCE);
+  for (const m of line.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
+    const end = m.index! + m[0].length;
+    const before = line.slice(Math.max(0, m.index! - 4), m.index!);
+    // Names, not inputs: the zone "ย.10", a clause "ข้อ 17", "MR 33", "the 2013 plan".
+    const isName = /ย\.$|ข้อ $|MR $/.test(before) || line.slice(end, end + 5).startsWith(' plan');
+    const ok = isName || NAMED_AFTER.test(line.slice(end, end + 16)) || /(FAR|OSR) $/.test(before) || line[m.index! - 1] === '/';
+    expect(ok, `"${m[0]}" is named in: ${line}`).toBe(true);
+  }
+}
+
 async function checkProducts(page: Page, stripM2 = 0) {
+  // Every calculation line on screen names its inputs and their sources.
+  const lines = [
+    ...(await page.locator('.row-calc').allInnerTexts()),
+    ...(await page.locator('.hero-s').allInnerTexts()),
+    (await page.getByTestId('verdict-line').innerText()).replace(/^.*?(Limited by)/, '$1').replace(/ Low-rise option.*$/, ''),
+  ];
+  for (const line of lines) namedInputs(line);
+
   const plot = num(await page.getByTestId('fig-plot-area').innerText());
   const calc = await rowCalc(page, 'Floor area');
-  const m = /^(\d+) × ([\d,]+) m² plot/.exec(calc)!;
+  const m = /^FAR (\d+) \(zone ย\.10\) × ([\d,]+) m² plot[^=]*= ([\d,]+) m²/.exec(calc)!;
   expect(m, calc).not.toBeNull();
-  const [far, area] = [Number(m[1]), num(m[2]!)];
+  const [far, area, product] = [Number(m[1]), num(m[2]!), num(m[3]!)];
   expect(area, 'the ratio area is the plot less the strip').toBe(plot - stripM2);
-  const base = far * area;
+  expect(far * area).toBe(product);
+  const base = product;
   const floor = num(await rowValue(page, 'Floor area'));
   const cap = /capped at ([\d,]+) m²/.exec(calc);
-  const bonus = / \+ ([\d.]+) % rainwater bonus/.exec(calc);
-  const allowed = cap ? num(cap[1]!) : base + (bonus ? Math.floor((base * Number(bonus[1])) / 100 + 1e-9) : 0);
+  const bonus = / \+ ([\d.]+) % rainwater bonus \(zone ย\.10\) = ([\d,]+) m²/.exec(calc);
+  if (bonus) expect(base + Math.floor((base * Number(bonus[1])) / 100 + 1e-9)).toBe(num(bonus[2]!));
+  const allowed = cap ? num(cap[1]!) : bonus ? num(bonus[2]!) : base;
   expect(floor).toBeLessThanOrEqual(allowed);
   if (await row(page, 'Floor area').locator('.tag-limit').count()) expect(floor, 'a limited floor area is the allowance').toBe(allowed);
 
-  const h = /^(\d+) floors? × ([\d.]+) m$/.exec(await rowCalc(page, 'Height'))!;
+  // Floors: floor area above ground ÷ floor plate, rounded up.
+  const fc = await rowCalc(page, 'Floors');
+  const f = /([\d,]+) m² of (?:homes|offices)(?: \(([\d,]+) m² floor area − ([\d,]+) m² parking below ground\))? ÷ ([\d,]+) m² per floor .*= ([\d.]+) floors, rounded up: (\d+) floors?/.exec(fc);
+  if (f) {
+    const homes = num(f[1]!);
+    if (f[2]) expect(num(f[2]) - num(f[3]!)).toBe(homes);
+    if (f[2]) expect(num(f[2])).toBe(floor);
+    expect(Math.abs(homes / num(f[4]!) - Number(f[5]))).toBeLessThan(0.051);
+    expect(Math.ceil(Number(f[5]) - 1e-9)).toBe(Number(f[6]));
+    expect(num(await rowValue(page, 'Floors'))).toBe(Number(f[6]));
+  }
+
+  const h = /^(\d+) floors? × ([\d.]+) m floor to floor \(our assumption\)/.exec(await rowCalc(page, 'Height'))!;
   expect(Math.round(Number(h[1]) * Number(h[2]) * 10) / 10).toBe(num(await rowValue(page, 'Height')));
 
-  const parkCalc = await rowCalc(page, 'Parking');
-  if (parkCalc.startsWith('1 space per 120 m²')) expect(num(await rowValue(page, 'Parking'))).toBe(Math.ceil(floor / 120));
+  const p120 = /^([\d,]+) m² floor area ÷ 120 m² per space \(BMA rule\)/.exec(await rowCalc(page, 'Parking'));
+  if (p120) { expect(num(p120[1]!)).toBe(floor); expect(num(await rowValue(page, 'Parking'))).toBe(Math.ceil(floor / 120)); }
 
   const os = await rowCalc(page, 'Open space');
   const osValue = num(await rowValue(page, 'Open space'));
-  if (os === '4 % of floor area') expect(osValue).toBe(Math.ceil(floor * 0.04 - 1e-9));
-  if (os === '30 % of plot') expect(osValue).toBe(Math.ceil(area * 0.3 - 1e-9));
+  const osr = /^OSR (\d+) % \(zone ย\.10\) × ([\d,]+) m² floor area/.exec(os);
+  const law = /^(\d+) % \(BMA rule\) × ([\d,]+) m² plot/.exec(os);
+  if (osr) expect(osValue).toBe(Math.ceil((num(osr[2]!) * Number(osr[1])) / 100 - 1e-9));
+  if (law) expect(osValue).toBe(Math.ceil((num(law[2]!) * Number(law[1])) / 100 - 1e-9));
+  expect(osr || law, os).toBeTruthy();
 
   const sellCell = page.getByTestId('fig-sellable');
   const sellable = num(await sellCell.locator('.hero-v').innerText());
   const sub = await sellCell.locator('.hero-s').innerText();
-  const share = /^(\d+) % of (?:floor area|([\d,]+) m² built)$/.exec(sub)!;
+  const share = /^(\d+) % (?:sellable|lettable) \(our assumption\) × ([\d,]+) m² (?:floor area|built)/.exec(sub)!;
   expect(share, sub).not.toBeNull();
-  expect(sellable).toBe(Math.floor(((share[2] ? num(share[2]) : floor) * Number(share[1])) / 100));
+  expect(sellable).toBe(Math.floor((num(share[2]!) * Number(share[1])) / 100));
   const units = page.getByTestId('fig-units');
   if (await units.count()) {
-    const u = /at ([\d,.]+) m² each/.exec(await units.locator('.hero-s').innerText())!;
-    expect(num(await units.locator('.hero-v').innerText())).toBe(Math.floor(sellable / Number(u[1])));
+    const u = /^([\d,]+) m² ÷ ([\d,.]+) m² per unit \(our assumption\)$/.exec(await units.locator('.hero-s').innerText())!;
+    expect(num(u[1]!)).toBe(sellable);
+    expect(num(await units.locator('.hero-v').innerText())).toBe(Math.floor(sellable / Number(u[2])));
   }
   return { far, area, base, floor };
 }
@@ -89,9 +131,11 @@ test('the rainwater bonus reproduces: + x % of the allowance = + extra, in the c
     const { base } = await checkProducts(page);
     await openTab(page, 'More');
     const line = await page.getByTestId('bonus-line').innerText();
-    const m = /^\+([\d.]+) %: \+([\d,]+) m² of floor area/.exec(line)!;
+    namedInputs(line);
+    const m = /^\+([\d.]+) % \(zone ย\.10 bonus\) × ([\d,]+) m² floor area = \+([\d,]+) m²/.exec(line)!;
     expect(m, line).not.toBeNull();
-    expect(Math.floor((base * Number(m[1])) / 100 + 1e-9), `${rt} m³`).toBe(num(m[2]!));
+    expect(num(m[2]!)).toBe(base);
+    expect(Math.floor((base * Number(m[1])) / 100 + 1e-9), `${rt} m³`).toBe(num(m[3]!));
   }
 });
 
@@ -100,6 +144,8 @@ test('the land cost reproduces: price / 4 × plot area / sellable area', async (
   await ready(page);
   const plot = num(await page.getByTestId('fig-plot-area').innerText());
   const sellable = num(await page.getByTestId('fig-sellable').locator('.hero-v').innerText());
-  const price = num(/^([\d,]+) baht per sq wah$/.exec(await rowCalc(page, 'Land cost per sellable m²'))![1]!);
+  const lc = await rowCalc(page, 'Land cost per sellable m²');
+  namedInputs(lc);
+  const price = num(/^([\d,]+) baht per sq wah \(your input\)/.exec(lc)![1]!);
   expect(num(await rowValue(page, 'Land cost per sellable m²'))).toBe(Math.round(((price / 4) * plot) / sellable));
 });

@@ -15,11 +15,11 @@ const line = (i: AppInput) => verdictLine(compute(i), i);
 describe('verdict', () => {
   it('16 m road: the tower with the most floor area leads; FAR limits it; the low-rise option follows', () => {
     expect(v(base)).toBe('Up to 18 storeys, 57.6 m');
-    expect(line(base)).toMatch(/^Condo tower\. Limited by floor area ratio \(FAR 8\)\. Low-rise option, under 23 m: \d+ storeys\.$/);
+    expect(line(base)).toMatch(/^Condo tower\. Limited by floor area ratio: FAR 8 \(zone ย\.10\)\. Low-rise option, under 23 m: \d+ storeys\.$/);
   });
   it('8 m road: the threshold, named', () => {
     expect(v({ ...base, roadWidthM: 8 })).toBe('Up to 5 storeys, 16 m');
-    expect(line({ ...base, roadWidthM: 8 })).toBe('Condo low-rise block. Limited by road under 10 m: under 23 m and 10,000 m².');
+    expect(line({ ...base, roadWidthM: 8 })).toBe('Condo low-rise block. Limited by road width: under 10 m (MR 33 rule), so under 23 m high and under 10,000 m² floor area.');
   });
   it('office', () => {
     expect(line({ ...base, type: 'office' })).toMatch(/^Office [a-z +-]+\. Limited by /);

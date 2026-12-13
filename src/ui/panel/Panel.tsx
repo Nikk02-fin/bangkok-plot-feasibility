@@ -62,6 +62,7 @@ function PlotHeader() {
         </p>
         <p className="plot-area" data-testid="fig-plot-area">{r.plotAreaM2 > 0 && !drawing ? <><span className="num">{n0(r.plotAreaM2)}</span><span className="u"> m²</span></> : <span className="plot-none">No plot yet</span>}</p>
         <p className="plot-meta">{meta.map((m, k) => <span key={k}>{k > 0 && ' · '}{m}</span>)}</p>
+        {r.plotAreaM2 > 0 && !drawing && <p className="plot-note">Floor area counts every floor, so it can be several times the plot area</p>}
       </div>
     </header>
   );
