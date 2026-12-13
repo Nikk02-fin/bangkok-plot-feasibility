@@ -138,3 +138,16 @@ Open for M7's perf rerun: the click-to-envelope time grew tenfold with the desig
 |---|---|
 | compute(), 12-vertex plot, alone | 4.54 ms median, p95 5.78 ms (unchanged: derivations are built only while a popover is open, memoised per result) |
 | compute() plus the answers, three examples | 1.10 to 1.91 ms median |
+
+## M7 step 3: perf rerun on mains, 2026-12-13 (after the M7.1 panel)
+
+Mains power, Low Power Mode off (the run at 13:43 IST on 3 % battery capped every frame at 30 fps and was discarded).
+
+| Measure | Value |
+|---|---|
+| Orbit, headed GPU (Apple M5), full app with the panel, labels and the navigation pad | 600 frames, median 59.9 fps, p95 17.4 ms, max 32.5 ms (plan floor: 50 fps). The cap is the display's refresh: 60 Hz now, 120 Hz at M5.1 |
+| Live envelope updates during the orbit | 300 frames, median 59.9 fps, 301 drawn |
+| Road to 16 m, click on the option to the new envelope, headed | 15.9, 16.9, 18.1 ms (budget 100 ms; 62 ms at M5, before the label pills were updated in place) |
+| 2 s corner drag, headed | 122 frames (60 fps); 115 to 119 frames changed the outline, every one with a new envelope |
+| compute(), 12-vertex plot, alone | 2.45 ms median, p95 2.93 ms |
+| CI (SwiftShader, 4 x budget) | compute() 8.68 ms median at M6; e2e road click within the 400 ms CI budget |
