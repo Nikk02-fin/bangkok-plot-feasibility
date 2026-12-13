@@ -13,6 +13,7 @@ import { attachLabelPills } from './labelPills';
 import { plotLabels } from './labels';
 import { RESET_BEARING, RESET_PITCH } from './nav';
 import { NavControls } from './NavControls';
+import { registerMap } from './snapshot';
 import { designMesh } from '../geo/mesh';
 import type { EnvelopeMesh } from './mesh-types';
 import { createThreeLayer, type ThreeLayer } from './threeLayer';
@@ -107,6 +108,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       maxPitch: 75, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true },
     });
     setMapRef(map);
+    registerMap(map);
     map.getCanvas().setAttribute('aria-label', '3D map of the plot and the space the law allows. Arrow keys move, Shift and arrow keys rotate and tilt, plus and minus zoom.');
     const three = createThreeLayer('envelope', {
       envelope: t.envelope, envelopeOpacity: t.envelopeOpacity, envelopeEdge: t.envelopeEdge, design: t.measured,
@@ -278,7 +280,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         screen: (p) => { const q = map.project(p); const r = map.getCanvas().getBoundingClientRect(); return [r.left + q.x, r.top + q.y]; },
       };
     });
-    return () => { cleanups.forEach((c) => c()); map.remove(); };
+    return () => { cleanups.forEach((c) => c()); registerMap(null); map.remove(); };
     // The map is built once; later state reaches it through the store subscriptions above.
     // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);

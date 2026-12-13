@@ -53,12 +53,14 @@ export interface UiState {
   why: FigureId | null;
   /** The panel tab on screen (in the share link when it is not Answer). */
   tab: TabId;
+  /** The printed report while it is being printed: when it was asked for, and the 3D picture (null: none). */
+  report: { at: number; img: string | null } | null;
 }
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
   modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false, designId: null,
   plannedSource: link.kind === 'ok' && link.plannedTyped ? 'typed' : null, plannedMatch: null,
-  why: null, tab: link.kind === 'ok' ? link.tab : 'answer',
+  why: null, tab: link.kind === 'ok' ? link.tab : 'answer', report: null,
 }));
 
 /** Fly the camera back to the plot, framed, pitch 60. */

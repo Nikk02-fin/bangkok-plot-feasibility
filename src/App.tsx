@@ -3,6 +3,8 @@ import { workedExampleWedge } from './map/wedge';
 import { BLOCK_NAME } from './site/zone';
 import { syncLink, syncPlannedPreset, ui, useApp, useUi } from './state/app';
 import { CopyLink } from './ui/CopyLink';
+import { PrintReport } from './ui/report/PrintReport';
+import { ReportButton } from './ui/report/ReportButton';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Report } from './ui/layout/Report';
 import { zoneText } from './ui/messages';
@@ -35,12 +37,14 @@ export function App() {
   useEffect(() => syncPlannedPreset(), []);
   useEffect(() => { window.__wedge = workedExampleWedge; }, []); // perf hook (tests/perf/orbit.spec.ts)
   return (
+    <>
     <div className="app">
       <header className="bar">
         <span className="brand">Plot feasibility</span>
         <span data-testid="zone-badge" className="chip">{BLOCK_NAME} (approximate)</span>
         <span className="bar-plot">Bangkok</span>
         <span className="bar-end">
+          <ReportButton />
           <CopyLink />
           <span data-testid="commit" className="commit">Build {COMMIT.slice(0, 7)}</span>
         </span>
@@ -54,5 +58,7 @@ export function App() {
         </ErrorBoundary>
       </main>
     </div>
+    <PrintReport />
+    </>
   );
 }
