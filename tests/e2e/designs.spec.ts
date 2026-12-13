@@ -12,7 +12,7 @@ const ready = (page: Page) => page.waitForFunction(() => window.__feasibility?.r
 const screen = (page: Page, p: LngLat) => page.evaluate((q) => window.__feasibility!.screen(q), p);
 const designs = (page: Page) => page.getByRole('group', { name: 'Designs that fit' }).getByRole('button');
 
-for (const name of ['Car park off Thong Lo', 'L-shaped car park near Khlong Saen Saep', 'Sukhumvit 53 corner site']) {
+for (const name of ['Car park off Thong Lo', 'L-shaped site on Sukhumvit, near Soi 53/1', 'Sukhumvit 53 corner site']) {
   test(`${name}: designs with checklists and floor tables that sum to their header`, async ({ page }) => {
     await page.goto('./');
     await ready(page);

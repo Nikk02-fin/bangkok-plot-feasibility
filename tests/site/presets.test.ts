@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { compute } from '../../src/compute';
 import { DEFAULT_OPTIONS } from '../../src/engine/assumptions';
 import { PRESETS } from '../../src/site/presets';
+import { streetFaced } from '../../src/site/streets';
 
 describe('example plots', () => {
   it('there are three: a rectangle, an L shape and an irregular corner plot', () => {
@@ -19,14 +20,25 @@ describe('example plots', () => {
       expect(p.osm).toMatch(/^https:\/\/www\.openstreetmap\.org\/way\/\d+$/);
     });
   }
-  it('the L shape is concave (one reflex corner) and the corner plot fronts the wider road', () => {
+  it('the L shape is concave and fronts a public road; the corner plot fronts the wider road', () => {
     const l = PRESETS.find((p) => p.shape === 'l-shape')!;
     const turns = l.ring.map((a, i) => {
       const b = l.ring[(i + 1) % l.ring.length]!, c = l.ring[(i + 2) % l.ring.length]!;
       return Math.sign((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]));
     });
     expect(new Set(turns).size).toBe(2);
+    expect(l.roadName).toBe('Sukhumvit Road');
+    expect(streetFaced(l.ring, l.frontageEdge)).toBe('Sukhumvit Road');
     const corner = PRESETS.find((p) => p.shape === 'corner')!;
     expect(corner.roadName).toBe('Sukhumvit Road');
+  });
+});
+
+describe('the examples\' road widths (followup-research.md section 7.6)', () => {
+  it('Thong Lo car park: 6 m on an unnamed lane, the stricter fit to about 5.2 m paved; every note names the district office', () => {
+    const t = PRESETS.find((p) => p.id === 'thonglo-car-park')!;
+    expect(t.roadEstimateM).toBe(6);
+    expect(streetFaced(t.ring, t.frontageEdge)).toBe('unnamed lane');
+    for (const p of PRESETS) expect(p.note).toContain('certified per plot by the Watthana district office');
   });
 });

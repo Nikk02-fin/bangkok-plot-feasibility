@@ -14,6 +14,11 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 const m = (n: number) => `${Math.round(n * 10) / 10} m`;
 const ok = (b: boolean): CheckStatus => (b ? 'pass' : 'fail');
 const SLACK_M2 = 0.5;
+/**
+ * Heights and distances agree within a millimetre: the floor plates come out of polygon clipping, whose arithmetic
+ * leaves a corner up to about a micrometre past the line it was cut on (found on the L-shaped Sukhumvit example).
+ */
+const TOL_M = 1e-3;
 
 function convex(ring: Ring): boolean {
   let sign = 0;
@@ -58,7 +63,7 @@ export function checkDesign(d: Design, r: Result, i: AppInput): CheckItem[] {
     if (gap < worst) { worst = gap; worstLevel = f.level; }
   }
   add('bma.skyplane', 'Sky plane from the road', 'every floor under 2 x (distance from the road + road width)',
-    worst >= -1e-6 ? `clears it by ${m(worst)} at its tightest` : `floor ${worstLevel} is ${m(-worst)} over it`, ok(worst >= -1e-6));
+    worst >= -TOL_M ? `clears it by ${m(Math.max(0, worst))} at its tightest` : `floor ${worstLevel} is ${m(-worst)} over it`, ok(worst >= -TOL_M));
   const top = above.at(-1);
   const roofOk = !!top && rooftopFits(env, top.plate, top.topM, d.rooftopM);
   add('bma.rooftop', 'Rooftop structures under the sky plane', `room for ${m(d.rooftopM)} of rooftop rooms (our assumption) under the sky plane`,
@@ -73,7 +78,7 @@ export function checkDesign(d: Design, r: Result, i: AppInput): CheckItem[] {
   if (limits.stripDepthM > 0) {
     const inStrip = Math.max(0, ...d.floors.map((f) => f.plate.flat(2).reduce((lo, p) => Math.min(lo, env.dAt(p)), Infinity)));
     add('plan.roadstrip', 'Clear of the planned road strip', `nothing within ${m(limits.stripDepthM)} of today's road edge`,
-      `nearest floor ${m(inStrip)} back`, ok(d.floors.every((f) => f.plate.flat(2).every((p) => env.dAt(p) >= limits.stripDepthM - 1e-6))));
+      `nearest floor ${m(inStrip)} back`, ok(d.floors.every((f) => f.plate.flat(2).every((p) => env.dAt(p) >= limits.stripDepthM - TOL_M))));
   }
 
   // Open space and planted ground.

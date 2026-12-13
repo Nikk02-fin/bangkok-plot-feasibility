@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Planned roads in block ย.10-4 (Plan 2556 transport annex p. 12; docs/research/followup-research.md §1.3):
 //   ข 38: Soi Sukhumvit 39, its whole length, planned 16 m.
-//   ข 41: Soi Sukhumvit 49/11, Soi 49 between its junctions with 49/11 and 49/4, and Soi 49/4, planned 16 m.
+//   ข 41: Soi Sukhumvit 49/11, Soi 49 between its junctions with 49/11 and 49/4, and Soi 49/4, planned 16 m. OSM
+//   splits the 49/4 leg: its east 237 m, on to Thong Lo, is named Soi Thong Lo 13 (347 + 237 = 584 m, the annex's
+//   600 m; the planning office's statement on the draft names Soi Thong Lo 13: followup-research.md section 7.7).
 // Centre lines from the committed site file (OpenStreetMap, ODbL). Writes data/site/planned-roads.json.
 // Usage: node scripts/build_planned_roads.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -18,8 +20,9 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const soi39 = lines('Soi Sukhumvit 39');
 const s4911 = lines('Soi Sukhumvit 49/11');
 const s494 = lines('Soi Sukhumvit 49/4');
+const tl13 = lines('Soi Thong Lo 13');
 const soi49 = lines('Soi Sukhumvit 49');
-if (!soi39.length || !s4911.length || !s494.length || !soi49.length) { console.error('A planned street is missing from public/data/site.geojson'); process.exit(1); }
+if (!soi39.length || !s4911.length || !s494.length || !soi49.length || !tl13.length) { console.error('A planned street is missing from public/data/site.geojson'); process.exit(1); }
 
 /** The Soi 49 vertex closest to any end of a side street: the junction. */
 function junction(side) {
@@ -47,8 +50,8 @@ const out = {
   snapM: 20,
   roads: [
     { id: 'ข 38', street: 'Soi Sukhumvit 39', plannedWidthM: 16, draftNote: 'Status in the draft plan: not confirmed.', lines: clean(soi39) },
-    { id: 'ข 41', street: 'Soi Sukhumvit 49/11, 49 and 49/4', plannedWidthM: 16, draftNote: 'The draft plan (April 2026 version) cancels this widening. It is in force until a new plan takes effect.', lines: clean([...s4911, ...between, ...s494]) },
+    { id: 'ข 41', street: 'Soi Sukhumvit 49/11, 49, 49/4 and Soi Thong Lo 13', plannedWidthM: 16, draftNote: 'The draft plan (April 2026 version) cancels this widening. It is in force until a new plan takes effect.', lines: clean([...s4911, ...between, ...s494, ...tl13]) },
   ],
 };
 writeFileSync(join(root, 'data/site/planned-roads.json'), `${JSON.stringify(out)}\n`);
-console.log(`ข 38: ${soi39.length} lines; ข 41: ${s4911.length} + ${between.length} Soi 49 segments + ${s494.length} lines`);
+console.log(`ข 38: ${soi39.length} lines; ข 41: ${s4911.length} + ${between.length} Soi 49 segments + ${s494.length} + ${tl13.length} (Soi Thong Lo 13) lines`);

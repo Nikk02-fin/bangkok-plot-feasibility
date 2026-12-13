@@ -26,6 +26,9 @@ describe('plannedRoadFor', () => {
   it('a frontage on Soi 49/4 gets road ข 41', () => {
     expect(plannedRoadFor(edgeNear(pointOn('Soi Sukhumvit 49/4'), 6), 0, R)).toMatchObject({ id: 'ข 41', plannedWidthM: 16 });
   });
+  it('a frontage on Soi Thong Lo 13, the east end of the same leg, gets road ข 41 too', () => {
+    expect(plannedRoadFor(edgeNear(pointOn('Soi Thong Lo 13'), 6), 0, R)).toMatchObject({ id: 'ข 41', plannedWidthM: 16, street: 'Soi Sukhumvit 49/11, 49, 49/4 and Soi Thong Lo 13' });
+  });
   it('a frontage on Soi Sukhumvit 53 gets nothing', () => {
     expect(plannedRoadFor(edgeNear(pointOn('Soi Sukhumvit 53'), 6), 0, R)).toBeNull();
   });

@@ -53,7 +53,7 @@ async function checkProducts(page: Page, stripM2 = 0) {
   return { far, area, base, floor };
 }
 
-for (const name of ['Car park off Thong Lo', 'L-shaped car park near Khlong Saen Saep', 'Sukhumvit 53 corner site']) {
+for (const name of ['Car park off Thong Lo', 'L-shaped site on Sukhumvit, near Soi 53/1', 'Sukhumvit 53 corner site']) {
   test(`${name}: every product on screen reproduces from its inputs`, async ({ page }) => {
     await page.goto('./');
     await ready(page);

@@ -321,3 +321,131 @@ Developer side:
 - Low-confidence items read as search snippets only: land broker's feasibility post (efficiency by height), Liberator Securities post (margin and cost shares), Dot Property land guide (construction cost).
 
 Not reached: the Bangkok planning office's own 2013 guide to the plan, the text of ministry letter มท 0710/598, and one Bangkok Facebook post on planned road widths (fetch failed).
+
+---
+
+## 7. Building heights and the example plots' road widths (added 2026-12-13)
+
+Research only, about 20 minutes from 13:38 IST. No code, no other file edited, nothing committed, no subagents. Web: 10 searches, 3 pages read, 3 Internet Archive copies read, 6 fetches that failed (listed in 7.3).
+
+### 7.1 Answers in one screen
+
+| # | Question | Answer | Confidence |
+|---|---|---|---|
+| 1 | Which Bangkok dataset has building heights or storeys? | The planning department's building survey: layer 0 "การใช้ประโยชน์อาคาร" of the map service `CPUD_MapService/Landuse_Building`. It carries storey counts, not heights | Medium. The service was read in a 2022 archive copy. The field names are a lead, not read by us |
+| 2 | Reachable from outside Thailand? | No. Every Bangkok map host reset or refused the connection on 13 Dec, from two networks | High for today |
+| 3 | Licence? | None stated. The service shows a copyright line naming the department and no terms of reuse | Medium |
+| 4 | Usable by us? | Only as a one-off snapshot taken on a Thai network and committed as a static file with credit. That is the route you ruled out for zone polygons on 12 Dec | Your call |
+| 5 | Right-of-way widths of the roads the 3 example plots face? | Unknown for all of them. No legal width was found. Lane counts were found for 3 of the 4 roads, and a lane width for 1 | See 7.6 |
+
+### 7.2 The dataset
+
+| Item | Value |
+|---|---|
+| Owner | สำนักการวางผังและพัฒนาเมือง กรุงเทพมหานคร (Bangkok City Planning and Urban Development Department). This is the "BMA City Planning" credit |
+| Service | https://cityplangis.bangkok.go.th/arcgis/rest/services/CPUD_MapService/Landuse_Building/MapServer |
+| Layer with the buildings | `.../Landuse_Building/MapServer/0`, named "การใช้ประโยชน์อาคาร" (building use). Layer 1 is "การใช้ประโยชน์ที่ดินปัจจุบันโดยรวม" (current land use) |
+| Format | Esri ArcGIS Server map service, read over REST. A query returns JSON or GeoJSON, 1,000 records per request. Coordinates are EPSG:32647 (UTM zone 47N). The service page also offers WMS |
+| What it is, in the service's own words | "แผนที่การใช้ประโยชน์ที่ดิน และอาคารในปัจจุบัน จัดทำโดยโครงการจัดเก็บข้อมูลอาคารในพื้นที่ กรุงเทพมหานคร เพื่อการปรับปรุงแผนที่การใช้ประโยชน์ที่ดิน มาตราส่วน 1:4000 ในระบบสารสนเทศภูมิศาสตร์ พ.ศ. 2551 และปรับปรุงล่าสุดเมื่อ พ.ศ. 2562". In short: the city's building survey for the 1:4,000 land use map, made in 2008, last updated in 2019 |
+| Copyright text on the service | "สำนักการวางผังและพัฒนาเมือง กรุงเทพมหานคร" |
+
+Everything in the table was read by us in the Internet Archive copy of 3 Aug 2022: http://web.archive.org/web/20220803074334/https://cityplangis.bangkok.go.th/arcgis/rest/services/CPUD_MapService/Landuse_Building/MapServer
+
+**Lead, not verified by us.** The archive holds no copy of layer 0's field list, so these come only from the other public attempt's docs:
+
+1. Fields: `BL_NSTOREY` (storeys), `BL_TYPE` (use), `BL_HEIGHT` (always 0 in his sample). So height is storeys times an assumed floor height.
+2. Fill rate: 757 of 812 buildings (93 %) within 600 m of his test site had a valid storey count. Values 9998, 0 and null mean missing.
+3. Privacy: the layer also carries owner, tax ID, resident count and address fields. A pull must name the fields it wants and take nothing else.
+
+**The query that would fetch our block** (not run, needs a Thai network; the field names are from the lead):
+
+```
+https://cityplangis.bangkok.go.th/arcgis/rest/services/CPUD_MapService/Landuse_Building/MapServer/0/query?where=1%3D1&geometry=<xmin,ymin,xmax,ymax>&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&outFields=OBJECTID,BL_NSTOREY,BL_TYPE&resultOffset=0&f=geojson
+```
+
+Our site file has 4,838 buildings, so about 5 pages of 1,000.
+
+**Name trap.** `LanduseMonitor/Landuse_Building` on the same server is a different service: points for building permits and house-number registrations, not footprints (archive copy of 5 Aug 2022).
+
+### 7.3 Reachability, tested 13 Dec 13:40 to 13:47 IST
+
+| Host | From this machine (India) | From a hosted page reader outside Thailand |
+|---|---|---|
+| `cityplangis.bangkok.go.th` (203.155.220.60), the buildings service | TLS connection reset after 10 s | Timed out |
+| `cpudgiapp.bangkok.go.th` (203.155.220.243) | Reset after 10 s | Timed out |
+| `bmagis.bangkok.go.th` (203.155.220.62) | Reset after 10 s | Timed out |
+| `cpudgiportal.bangkok.go.th`, the BangkokRoad app | Reset after 10 s | Failed |
+| `data.bangkok.go.th`, the open data catalogue | Reset | Not tried |
+| `webportal.bangkok.go.th`, the department's site | HTTP 403 | Failed |
+
+1. The other attempt's docs record the same failure from an Indian IP and say the service answered over a Thai VPN.
+2. The Internet Archive read the service in Aug 2022, so the block is newer than that or does not apply to every network. It is not uniform across city hosts either: `traffic.bangkok.go.th` reset from this machine, yet the hosted reader could read a PDF on it.
+3. The department's page "ข้อมูลอาคารใน กทม.และผังเมืองรวม กทม. (Dashboard)" (https://webportal.bangkok.go.th/cpud/page/sub/27872) is still unopened: 403 from here, and no archive copy exists.
+
+### 7.4 Licence
+
+1. The service states no licence and no terms of reuse. It carries the copyright line in 7.2 (High, archive copy).
+2. The department's site footer says its data, maps and content are provided for the user's convenience and cannot stand in for official documents (archive copy of the BangkokRoad page, 20 Jan 2024; the sentence was cut short in our read) (Medium).
+3. A commenter in a QGIS Thailand Facebook thread, who writes as city staff, says the plan data is open under Bangkok's open data policy. That is a comment, not a licence (Low): https://www.facebook.com/groups/qgisthailand/posts/25128005026798533
+4. `site-data.md` already notes that most datasets on the city's open data catalogue show "License not specified".
+
+So: government data, published openly inside Thailand, credited by convention, with no written grant of reuse.
+
+### 7.5 Is it usable for us?
+
+1. **Not at runtime.** The server is closed to visitors outside Thailand, so the app could never call it. Static snapshot only.
+2. **A snapshot needs a Thai network once.** You ruled out a VPN for the zone polygons on 12 Dec ("no vpn, no unlicensed extract"). This is the same route, so by that rule the answer is "not usable", and the 9 m guess stays on 4,410 of our 4,838 buildings (91 %; 232 use OSM levels, 196 use an OSM height).
+3. **If you allow it for this one layer:** about 5 requests with the three named fields, committed as static GeoJSON with a sha256, credited as "Building storeys: Bangkok City Planning and Urban Development Department, building survey 2008, updated 2019".
+4. **Limits even then.** Storeys times 3.2 m is still an estimate, so it needs its own label, separate from the 9 m guess. The data stops at 2019, so an OSM height or level tag should win where OSM has one.
+5. **We do not use the other attempt's committed snapshot.** It is his extract of his test area and comes with no licence.
+
+Sources of height that need no Thai network (Google Open Buildings 2.5D, Microsoft, Overture) were set aside in `site-data.md` on 12 Dec and were not re-opened here.
+
+**Credit.** The service name and the field names came from `prayushkale/general-machines-assignment`: `README.md` line 16, `docs/research/tech/TECH_RESEARCH.md` section 3.6 and `docs/ASSUMPTIONS.md` (PK-50). Only his README and docs were read; `src` was not opened. This is likely the app you saw. A credit row in `decisions.md` is owed. It was not added because this task was limited to this file.
+
+### 7.6 Road widths for the 3 example plots
+
+Which road each plot faces was worked out from our own site file (`public/data/site.geojson`): the nearest road to the frontage edge and its bearing. OpenStreetMap has no name on the two side lanes, so those names are inferred.
+
+| Plot | Road at the frontage | Estimate in the app now | What a source says | What the map geometry implies (derived, not a source) | Right-of-way width |
+|---|---|---|---|---|---|
+| Car park off Thong Lo | An unnamed lane 5.6 m east of the plot edge (OSM way 453713992). Inferred to be Soi Pai Di Ma Di, the 250 m link from Soi Thong Lo 9 to Soi Thong Lo 13 | 8 m | Asphalt, 2 lanes of 2.60 m each, no footpath, mostly shoulder. So about 5.2 m of carriageway | Twice 5.6 m is 11.2 m, but the outline is a mapped car park, not a title boundary | **Unknown.** Somewhere from about 6 m to about 11 m. The 8 m has no source |
+| L-shaped car park near Khlong Saen Saep | An unnamed lane at the north end of Soi Sukhumvit 31 (Soi Sawatdi). A ditch mapped as "Soi Sawatdi Ditch" lies 6.3 m west of the plot edge, and the lane's centreline is 9.9 m west, beyond the ditch | 6 m | Soi Sukhumvit 31 is described as 6 m wide today. This is the main soi, not necessarily the lane at the plot | None usable | **Unknown** |
+| Sukhumvit 53 corner, front | Sukhumvit Road, 2 carriageways 10.5 m and 22.8 m from the plot edge | 30 m | 6 lanes, asphalt. No right-of-way figure found in 2 searches | 33 m if the road is symmetric about its centre | **Unknown.** 30 m is consistent with both, and unsourced |
+| Sukhumvit 53 corner, side | Soi Sukhumvit 53, centreline 4.4 m east of the plot edge | Not in the app | Asphalt, 2 lanes, usable footpath 2.7 m wide | 8.8 m if symmetric | **Unknown.** About 9 m, which is under the 10 m high-rise test |
+
+Sources for the "source says" column:
+
+1. Lanes, lane widths and footpaths: Bangkok Traffic and Transport Department, walking and cycling master plan 2024 to 2032, Phrom Phong station area: road condition table (from p. 40) and route notes (pp. 47 to 48 and 56 to 57), page numbers read from the footers in the extracted text (Medium: a city survey of what is on the ground, not of the legal width): https://traffic.bangkok.go.th/project/Bike/003.pdf
+2. Soi Sukhumvit 31 at 6 m: a Thai PBS post about the draft plan ("ขยายถนนสุขุมวิท 31 จาก 6 เมตร เป็น 12 เมตร"), read as a search snippet only (Low).
+
+**How the legal width is actually fixed.** For a high-rise or extra-large building permit the city uses a letter from the district office that certifies the right-of-way width ("หนังสือตรวจสอบความกว้างของเขตทางจากสำนักงานเขตพื้นที่"), as stated by the Public Works director (Medium, press report): https://www.thaipr.net/general/3350353 . So the number that counts is issued per plot by the Watthana district office. The city's BangkokRoad viewer shows a right-of-way width per road, but it runs on `cpudgiportal.bangkok.go.th`, which is closed from here (7.3). This supports keeping the width as a user input with a visible "estimate" label.
+
+**Planned widening.** None of the 4 roads is a planned road in the 2013 plan (section 1.3). In the draft plan, road ก 22 "Soi Sukhumvit 31 to Soi Mi Suk" (12 m) was proposed and then cancelled in the April 2026 version, along with ข 25 (already in the Sources list: Prachachat via LINE Today).
+
+**Suggested changes to the presets (not edited, candidate's call):**
+
+1. Car park off Thong Lo: show the road as "Soi Pai Di Ma Di (inferred)". Under the stricter-reading policy the estimate would drop from 8 m to 6 m, which fits a 5.2 m carriageway with no footpath.
+2. L-shaped car park: 6 m matches the only number found. Add a note that a ditch may lie between the plot and the lane.
+3. Sukhumvit 53 corner: keep 30 m. If the engine can take a second road edge, Soi Sukhumvit 53 is about 9 m.
+
+### 7.7 Unsure
+
+1. **The field names and the 93 % fill rate.** Unverified lead. Coverage in our block may differ from his test site.
+2. **Whether the Thong Lo car park fronts Soi Pai Di Ma Di.** Inferred from the route lengths in the city's master plan (Soi Sukhumvit 53 is 750 m, Soi Thong Lo 9 is 170 m, Soi Pai Di Ma Di is 250 m) laid over our coordinates. That document itself names the lane two ways: "ซอยทองหล่อ 17 (ไปดีมาดี)" and "ซอยไปดีมาดี (สุขุมวิท 17)".
+3. **Whether the L-shaped plot touches a public road at all.** If the ditch is public and unbridged, the frontage rules need a different reading. OpenStreetMap is the only evidence, and no satellite check was done.
+4. **Soi Thong Lo 13 and road ข 41.** The planning office's statement on the draft plan lists Soi Thong Lo 13 with Soi 49/4 on the renumbered ข 41 (naewna, in the Sources list). The 2013 annex names only Soi 49/4 (600 m) for that leg, ending at Thong Lo. On the ground the east end of that leg is probably signposted Soi Thong Lo 13, so the M5 preset should match that name as well (Medium to Low). By our geometry the car park sits roughly 80 to 120 m south of that lane and does not front it (derived).
+5. **Symmetry.** Every "if symmetric" width assumes the road is centred between the two property lines and that the OSM outline is the title boundary. Neither is checked.
+
+### 7.8 Sources for this section
+
+- Buildings service, archive copy 3 Aug 2022: http://web.archive.org/web/20220803074334/https://cityplangis.bangkok.go.th/arcgis/rest/services/CPUD_MapService/Landuse_Building/MapServer
+- Permit-points service of the same name, archive copy 5 Aug 2022: http://web.archive.org/web/20220805133757/https://cityplangis.bangkok.go.th/arcgis/rest/services/LanduseMonitor/Landuse_Building/MapServer
+- BangkokRoad page, archive copy 20 Jan 2024: http://web.archive.org/web/20240120215538/https://webportal.bangkok.go.th/cpud/page/sub/24994/BangkokRoad . The app it links to: https://cpudgiportal.bangkok.go.th/portal/apps/experiencebuilder/experience/?draft=true&id=f63e667566ef4ce3b5ea42d7d567f7dc&page=home&views=view_2
+- Lead (docs only): https://github.com/prayushkale/general-machines-assignment
+- Walking and cycling master plan, Phrom Phong station area: https://traffic.bangkok.go.th/project/Bike/003.pdf
+- District office width letter: https://www.thaipr.net/general/3350353
+- Thai PBS Facebook post on Soi Sukhumvit 31, post id 832036848972073 (snippet only; this short link form was not opened): https://www.facebook.com/ThaiPBS/posts/832036848972073
+- Planning office statement naming Soi Thong Lo 13: https://www.naewna.com/local/846271
+
+Not reached: layer 0's field list, the department's buildings dashboard page, the BangkokRoad app, the city's open data catalogue, and a named road for the two side lanes (three OpenStreetMap query servers failed or timed out).
