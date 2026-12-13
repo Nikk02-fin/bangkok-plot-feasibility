@@ -1,0 +1,64 @@
+# 2026-12-13 rc1: docs/caught.md removed from every commit (git filter-branch --index-filter). Every commit hash changed; nothing else did.
+# Hashes quoted in trace/buildtrace.jsonl, docs/decisions.md and docs/plan.md before this point are the old ones: look them up here.
+# old	new	subject
+06bb2cd8bd0bc780d6013742e30e8f93a0e75813	1a0c8904f53c077c3aac35901fcd7ec9011ddec1	pre-start setup
+92237ecca977cc0b5be1c69eb1d6ce8afca08110	6b4503cc6374c25c806726d904330da923a6876d	intake: brief, requirements, ambiguity calls
+8154c2ba258ddb57e9770829db716c94649c0179	c74aa77ee4244e5142fd8f0893ac303271301d4f	research: primary sources, researcher findings, worked example (owner answers, before verifier)
+16c3ebc01553e7cefabb824f31127dc577c8b622	4aa60dcc2b3c0940b3124e3ce17a43ec7112ed09	research: zone pick (ย.10), rules table, plan status; verifier run did not complete
+056baa51c978dfeeb9244c2ed1c96a3057262f81	3f8ccc27eff239301029f56cf5b54149805a925b	research: close 3 gaps (FAR floor area, large-building access, traced block ย.10-4)
+e2e43979056fa6325d2bf39cb5d48e3709da2d4a	07ed5be3a4999a991be073dfaddf36f1a57f11f9	plan: modules, interfaces, milestones with checks, sessions
+9df2e6c8b52f6082aa70503ef6d6c70eecfdcb4f	f75e3b6deea3e6120e460cfff35e68eb2de46e4b	plan: engine-built wedge in M2, design direction step in M4
+a1a467cb8985c477216301491340e1862fb78362	4c56be1d5aa425ac49ef572464974c46d9f0fd02	scaffold and pages deploy
+7a3513bb8fb831bce8a8ac89a99d7ba4646f4632	a7a176e7a1d6fefeef245f24fdcd769f000a7b67	rules engine passing verifier fixtures
+fea6c350457383b783ee262177f527253c14b89b	17f7ac06fc1f85f48d2e7efb99953a4225ac6695	permeable: half of the ground left open; verifier read fence
+77fc1ca048e085c8e477f4cef7d46ac63f7d6c4f	25550165c659d4c9157d8934f63c9cb4f866958a	site data: OSM buildings, roads, water within the block plus 300 m
+ea7710a80c31b9a375645bde40d363dcf598d8fd	877582341f0ffe490f79400e7b54bd3abf1aca2c	map, three layer, measured fps
+afda447edeb0afe3e65c969d04558f27eb4cbce8	a7ea797ae1d6969db0098a6b1dc9254bf430730b	basemap: read the pmtiles extract whole; Pages gzips range responses
+7d727b6d21b785ee3bc9a4b241d8a0c3a4b9954c	bc1ce4bea5604f61cb6a48e03a1c12f3b63158d7	perf: rerun after basemap fix, live and local, DPR 1 and 2
+a537714c897295647169f7cd876ef9ee168dd5f1	d360836745030cbcd4bd1aa66905be733d422767	design: three directions on the real map, labels over massing, plot framing
+c48ceff2cd14fdd113f67ee355044263dac10dd2	9ee0e28dcc58b26923f49f8b6c6d2190527040f8	design A: tokens, status marks, height card leads with reachable height
+d5245f4189f13f2d051da1e9c1126e64a3509061	7994c075716c51b261305a6fef58db07f6b796c9	perf: design A on mains power, local and live
+4025c6436ca7a707a356a148b4a78ae811186056	0680f7b55461a64eaf1e32723c290addbb1bc710	per-edge inset, sky-plane envelope, floor plates
+c2bcf11745795e8449f44f30f6536ff9c3f26fae	1470c392949b186a80994810f356ef44ff9355ad	ci: blocking gates (typecheck, lint, unit, e2e, build, gitleaks, audit), SHA-pinned actions, CSP, dependabot
+ff72cb8ef32e5d8d1b9ab00db6869494e40bf551	821222b2cde9a71fa0f328f91eec7be2576d092e	drawing, zone check, live compute; heights measured, 3D-GloBFP behind a switch; deploy skips while private
+711adf38653ec8f5221e5aefbdeeb2ca34563752	873238b181b80f6cf0fbab257bb527f224fa59b2	M4 check: latency waits for the first envelope after the click; 4x latency budget in CI
+e98de82340456862946fda4eb985caf4e51a19db	cb2d13760f36fd9c6f6e63ea686e599a655eafcd	docs: decisions as date, decision, why, evidence; caught.md; heights stay off by default
+efc44f03330c9a4323a90df75cdb07a6e1bed1cd	118b850445b72b48b935d930219d5b4b70a44492	plan: share link, never lose the plot, two layouts; post-pick order M5 to M8 and AI eval stretch
+94f50eb1680c80d716a40959d3cb97966d5ddc1b	52ffb21f79b154d0c6831f45121fde6ed80606dc	share link: full state, schema, copy button
+fd64b9a5ea75e6481b71a5d0e869668ed60ac638	7920fdb64813b8eddb42a6e738c464193d7aeae0	never lose the plot: pin and back button
+19db85a8e897c0f43ba2fcc367459a9d2fa29b04	a46d14e66f4ec2a44737e90ee33589df5c5aac00	DESIGN.md from shipped design A (impeccable document)
+9fb2d49f0d4b0c0de05b2ffa3273292e1792d631	76be4569dca8ceb555aa18768752a4763b97678a	plan: recheck rules R1 to R4, R6, R7 after the pick; follow-up research and recheck
+6eaf786c955961b1567d808f5848f1bd70e1c759	518bd670c18b544cfa00f584500f8826882d8e10	two layout options (hero, report), critique fixes, research-based sale defaults
+8b8f377fa5aade18b2f169e79a9b4d3ed87bacb1	db95cdd0dcd8f9d6aa466d708d07ab57bc4feb40	research: recheck part 4 (parking counts toward FAR); layout pick: report
+0af4e7f5ff3425d2a944b196365992dabd386386	f52f5f854503e0440c64b2ce58e13411528f62c2	report layout only: hero stripped; sale defaults labelled conservative with their sourced ranges
+e8f8b99f9f3fff3c6ef69579ef9a6a05be93acd8	e2048c602e5d53c6168bf3c6573234c43857935d	DESIGN.md: report layout
+a061f2baf2bdfd6824619d6d81f661ce8ecde740	948d840293c5a6b314fc77d5b4033768186d5445	docs/caught.md out of the repo: private notes, git-ignored
+4040e0383a743536627e6351cd14204b902cdf04	203140384065b1c30a28530c358933d9016a941a	plan: sale defaults 50 / 60 % and 35 m² (conservative); log the supersession
+4effdb5783baccec2e20515ecbeb00f58991b085	869637a319fd2b4d3d55200c5a110c93cb58cd7d	taste gate: phone layout, verdict as h1, main landmark, flat compass; gate open on marketing-only rules
+b762c57de6679c79a6f1a1abbdd3f857f194dda2	278709c08720578d2e3f17a50d27bda69e1b5298	engine: car park road rule (BKK ข้อ 90), planned road widening (Plan ข้อ 36, 45), openings regression
+f9dbf7aa774dac24c7901925b49a26c74b825985	baf6ec64fe50501603a3165d764d801f33c6392e	designs: tower, podium + tower, low-rise; parking placed; independent checklists with R2 and R3; floor tables; also considered; water edges
+600e825e1556ebbca0ea6a89fe9f39c358092f0c	b9a8e0d93213b37eeda856bbee18ce40cb7e0208	M5: planned road preset and strip, design section with checklists and floor tables, envelope follows the design on screen; M5 check
+61ebc5ef565bdcf164830e4dbf3539df2781f5f5	e31d382e2d4f4ce3d1de9ae9848c559052666551	verdict leads with the design reaching the most floor area; whole-metre plot areas so every product on screen reproduces; products e2e
+6d504834c6ecadefb6946fafde2dfc5fd04aafdb	0123228c274566a9c577a3c0dd65e23412856270	M5.1: on-screen 3D navigation (zoom, rotate, tilt, compass, reset, gesture list), first-visit tip, phone attribution icon
+0b6000689baf986674385d03404f55f160aef4a7	4f7b81bd8589bbc1e17a01e629360c12f0fb5252	M6: why this number on every figure, rule toggles in the popovers, retention bonus (Plan ข้อ 55, 57), parking what-if, sale split with sources, land cost; facts follow the lead design; M6 check
+e09dbf89114fdc5c7bbcb00baa3c4fed13dfdcc2	04231ceb8e8a33bcf23fc1bbebe2b8ebe19dec19	trace: phase build-m6, commit log
+557bdc4d4a98284822ceb66904d8d456ddc63087	445f5aac3c8af54df4a8960353a5015497226fe3	every headline figure: README, plan and comments say what why-this-number covers; log the M6 calls
+fa47401f3a04523f03a28e8de47f49fce63929e5	a70962258672a0003097533b36e07c4928a44ccf	M7: 3D labels (edge lengths and setbacks, road edge with the planned strip and the sky plane), from zoom 15
+43b8a43b57ac3f7167f90c8f00944a9c7ca0a0d0	c89508e9599e1e1beba14891394d735684d059db	M7: impeccable audit (15/20) and polish: no-building and pending headings, outside-block what-if, contrast, reduced motion, quiet live verdict, phone summaries, status washes as tokens
+496d5b7cb919b8c16d711ce6b0ec1a94463bb1ce	d74cca31d5773fa35c037013b7449474c3051ac7	AI eval: 21 zoning questions with engine truths, Haiku, Sonnet and Opus open-book on rules.md, over-promise and invented-clause scoring, docs/eval.md
+02835ba86a4cf3d347e2ad31907704dfef8e4e59	6f21782259e7cd79ec69f2a40c6e8b5e95cd954b	labels: update pills in place, size from text (no layout read per drag frame)
+1f30519db2e0fa6537a116470a63ab9c6b7914d5	eb8bfc72079f1c805d1ce14b44d019335082725c	labels: fix pill classes (MapLibre adds its own), measure changed pills once per update
+c40b3f9052170b7657f36b6d17bf03b6429ffdac	242a6a9500008d2dd3fe77d9384bf9f61c5a3c29	AI eval: closed-book run (13 of 63 answers over-promise, 66 of 82 checkable clause numbers invented), rules.md retention and ข้อ 51 fixes, open-book re-run on the fixed file (0 of 63); docs/eval.md one table across the three runs
+ee6438a4affe80951eff3e3f54938e9dc20abed7	38d08b857552de69c86c962723081c05b475f573	M7.1: the panel restructured to the candidate's mockup: plot header, two dropdowns, Answer / Designs / Rules / More tabs in the link, rows with why, limits and meters; IBM Plex Sans Thai and Plex Mono self-hosted; plain labels everywhere; no dividers
+3ceb1edbc698a8a51e68d2c1771048d0461c1986	f1d8e40a5446513fe615e2dca8e8dbe3ecfc86a9	M7.1 audit (17/20): row unit size, designs heading, phone attribution, documented sizes and radii; tabs e2e (roles, keys, panels, no tab switch on a road change, 1280 x 720 above the fold)
+5251a9afa163cd2491f02fa02ab3554f1f67fa03	c5dd10cb00c87d5ace798bdda6b9c0b94b7032b5	data fixes: heights share counted on what is drawn (91 %), Thong Lo example at 6 m, L-shaped example replaced by a plot that fronts a public road, Soi Thong Lo 13 on road ข 41, street lookup over every public road, known limits, credit; checklist tolerance 1 mm; followup-research section 7
+734a3f05367af10b41b125936b4d6bf5795aed3f	a1b34fc4db0838a8739994d7e78982a1aa120d2c	M7 check: perf rerun on mains (orbit 59.9 fps, road click 16 to 18 ms, every dragged frame updated), screens at 1440 x 900 and 1280 x 720
+7611b36ea034a7d95b6ceb4276a250c492327b20	94fa5432f506064af88c8d44ad88a549cb53c47b	M8 harden: the panel survives no WebGL and a map failure, road width takes a comma and rejects text plainly; overflow and extreme values checked; known limit for 200-corner outlines
+faed0623f90173e63cddd0e49ca871c41c7ada0b	c2f5cb72fa1e183d62cacf3008ac645e3453d3c0	M8 review fixes: floor-area check counts the bonus, large building by height parks, station switch, sky plane locked on, a cleared planned width survives the link
+8c13f8a81a55f21bf8b8ff4184281714947ec541	f972dab0d1a1d993864b2ef75a9f3b16f08ad8ca	M8 break-it: collinear road sides merged, frontage to the millimetre, office parking from 300 m², switched-off rules not checked; verifier attack fixtures (115 cases) and a full rule-off sweep
+10731bb3d003f8025c4d29b160061b7dd3712c36	3575424eba0c77e490e74b017ae3aa9a08a7c4e2	trace: commit log through M8
+ebf9a05cc83f9d9e7a3e279c161d5fd91d943fbe	78022414898638d1dea1aa827d88cbd637ad71ea	sky plane switch unlocked: with it off the space is drawn flat up to the tallest design, top dashed, labelled No height rule
+f677ceaf38dcd29e1da0e70e3652d165670bb831	b6849d2622ed3bb07c09175772fa01ccecd3748e	named inputs: every calculation names each input and its source (zone, law, plan, our assumption, your input), a Floors row, the verdict's limit with its rule, the plot note; products e2e checks sources and bare numbers
+5a5f1b3973d30be3ce8c44262b73fe4d0530199a	ce5bb912618d0ddd9bf7821202b6516711fd6607	Download report (PDF): one A4 print with the 3D picture, the answer rows, the design's checklist and floors, every rule with its calculation, assumptions and known limits; e2e checks every panel number on 3 examples
+3c464bb8b6196d11f5dc4c8af4675cc0e2e15c94	bc71f11451f9c6b8dcb17bf70269bf4ba095fa88	README final pass: what it does, run and test, architecture, the eval in two lines, known limits, data sources and licences
+d1b87bca3e532b50848318cbf90a461cc416af93	2996b5f19c498f248ddfa63f9f130881c60ae59d	trace: through the report and the README
