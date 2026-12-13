@@ -86,3 +86,41 @@ test('the open tab travels in the link: a copied link on Rules opens on Rules', 
   await openTab(page, 'Answer');
   await expect(page).not.toHaveURL(/tab=/);
 });
+
+test('"No planned road" survives a copied link: the preset does not come back', async ({ page, context, browser }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const p = [100.572441, 13.738314];
+  const KX = 111320 * Math.cos((p[1]! * Math.PI) / 180), KY = 110574;
+  const at = (x: number, y: number) => `${(p[0]! + x / KX).toFixed(7)},${(p[1]! + y / KY).toFixed(7)}`;
+  await page.goto(`./#v=1&p=${[at(8, -15), at(48, -15), at(48, 15), at(8, 15)].join(';')}&f=3&w=10&t=condo&c=auto`);
+  await ready(page);
+  await openTab(page, 'More');
+  await expect(page.getByLabel('Planned width (m)')).toHaveValue('16');
+  await page.getByRole('button', { name: 'No planned road' }).click();
+  await expect(page).toHaveURL(/pw=none/);
+  const before = await page.evaluate(() => window.__feasibility!.app.getState().result.ratioPlotAreaM2);
+  await page.getByRole('button', { name: 'Copy link' }).click();
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  const fresh = await browser.newContext();
+  const other = await fresh.newPage();
+  await other.goto(url);
+  await ready(other);
+  expect(await other.evaluate(() => window.__feasibility!.app.getState().input.plannedWidthM)).toBeNull();
+  expect(await other.evaluate(() => window.__feasibility!.app.getState().result.ratioPlotAreaM2)).toBe(before);
+  await fresh.close();
+});
+
+test('within 500 m of a station, set in More: an office on a 10 m road goes from 10,000 m² to the full 19,200 m²', async ({ page }) => {
+  const O = [100.5724, 13.7363];
+  const KX = 111320 * Math.cos((O[1]! * Math.PI) / 180);
+  const at = (x: number, y: number) => `${(O[0]! + x / KX).toFixed(7)},${(O[1]! + y / 110574).toFixed(7)}`;
+  await page.goto(`./#v=1&p=${[at(0, 0), at(40, 0), at(40, 60), at(0, 60)].join(';')}&f=0&w=10&t=office&c=auto`);
+  await ready(page);
+  await expect.poll(() => page.locator('[data-row="Floor area"] .row-v').innerText()).toBe('10,000 m²');
+  await openTab(page, 'More');
+  await page.getByRole('switch', { name: /Within 500 m of a mass-transit station/ }).check();
+  await openTab(page, 'Answer');
+  await expect.poll(() => page.locator('[data-row="Floor area"] .row-v').innerText()).toBe('19,200 m²');
+  await expect(page.locator('.more-note')).toContainText('within 500 m of a station');
+  await expect(page).toHaveURL(/&s=1/);
+});

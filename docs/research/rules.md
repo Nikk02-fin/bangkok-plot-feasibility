@@ -82,7 +82,7 @@ W = right-of-way (เขตทาง) of the road the plot faces, boundary to bo
 |---|---|---|---|---|
 | Condo | 1 space per unit | Listed for units of 60 m² or more: see U8 | BMA ข้อ 83 (3), ข้อ 84 (3) | High |
 | Office | 1 space per 60 m² of floor area | Office work-room area 300 m² or more | BMA ข้อ 83 (6), ข้อ 84 (6) | High |
-| Large building | 1 space per 120 m², or the by-use total, whichever is more | Over 2,000 m² | BMA ข้อ 84 (16) | High |
+| Large building | 1 space per 120 m², or the by-use total, whichever is more | A large building (BMA ข้อ 5 (101)): over 2,000 m², or 15 m and higher with over 1,000 m². The height is the design's, once its floors are stacked (M8 review: the height limb was missing) | BMA ข้อ 84 (16) | High |
 | Road for the car park | A car park of 15 or more spaces connects to a public road ≥ 6 m wide | On a narrower road the building stays at the floor area whose parking is under 15 spaces (2,000 m² for a condo with small units) | BMA ข้อ 90 | High |
 | Rounding | Any fraction counts as one space, per use | | BMA ข้อ 85 | High |
 | Stall size | 2.40 × 5.00 m | Perpendicular parking | BMA ข้อ 86 (1) | High |

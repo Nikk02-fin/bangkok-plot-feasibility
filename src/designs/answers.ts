@@ -47,7 +47,7 @@ function answersOf(r: Result, i: AppInput): Answers | null {
   const env = r.envelopes[lead.sizeClass === 'low' ? 0 : 1];
   const range = env ? heightRange({ ...r, envelope: env }) : null;
   const eng = { plotAreaM2: r.ratioPlotAreaM2, roadWidthM: i.roadWidthM, plannedWidthM: r.plannedWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
-  const sale = parkingFor(eng, lead.gfaM2, lead.sizeClass, i.sale);
+  const sale = parkingFor(eng, lead.gfaM2, lead.sizeClass, i.sale, lead.heightM);
   const { sharePct, avgUnitM2, defaultSharePct } = saleFor(lead.sizeClass, i.sale);
   const far = rule('plan.far').value;
   return {

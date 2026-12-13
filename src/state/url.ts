@@ -40,7 +40,7 @@ const LinkSchema = z.strictObject({
   eh: z.optional(z.number().check(z.gt(0), z.lte(100))),
   el: z.optional(z.number().check(z.gt(0), z.lte(100))),
   lp: z.optional(z.number().check(z.gt(0), z.lte(1_000_000_000))),
-  pw: z.optional(z.number().check(z.gt(0), z.lte(1000))),
+  pw: z.optional(z.union([z.number().check(z.gt(0), z.lte(1000)), z.literal('none')])),
   wt: z.optional(z.array(z.tuple([z.int().check(z.gte(0), z.lt(MAX_POINTS)), z.enum(['w', 'n'])])).check(z.maxLength(MAX_POINTS))),
   sp: flag,
   rf: z.optional(z.number().check(z.gte(0), z.lte(12))),
@@ -51,11 +51,12 @@ const LinkSchema = z.strictObject({
 export const TABS = ['answer', 'designs', 'rules', 'more'] as const;
 export type TabId = (typeof TABS)[number];
 
-export type LinkRead = { kind: 'none' } | { kind: 'ok'; input: AppInput; tab: TabId } | { kind: 'bad' };
+/** plannedTyped: the link fixes the planned width (a number, or "none" for "No planned road"), so the preset does not refill it. */
+export type LinkRead = { kind: 'none' } | { kind: 'ok'; input: AppInput; tab: TabId; plannedTyped: boolean } | { kind: 'bad' };
 
 const coord = (n: number) => String(Number(n.toFixed(7)));
 
-export function encodeHash(i: AppInput, tab: TabId = 'answer'): string {
+export function encodeHash(i: AppInput, tab: TabId = 'answer', plannedTyped = false): string {
   const q = new URLSearchParams();
   q.set('v', VERSION);
   q.set('p', i.ringLngLat.map(([lng, lat]) => `${coord(lng)},${coord(lat)}`).join(';'));
@@ -73,6 +74,7 @@ export function encodeHash(i: AppInput, tab: TabId = 'answer'): string {
   if (o.retentionM3 !== d.retentionM3) q.set('rt', String(o.retentionM3));
   if (o.stripInPlotArea !== d.stripInPlotArea) q.set('sp', o.stripInPlotArea ? '1' : '0');
   if (i.plannedWidthM !== undefined && i.plannedWidthM !== null) q.set('pw', String(i.plannedWidthM));
+  else if (plannedTyped) q.set('pw', 'none');
   if (i.rooftopM !== undefined) q.set('rf', String(i.rooftopM));
   if (i.waterEdges?.length) q.set('wt', i.waterEdges.map((w) => `${w.edge}${w.wide ? 'w' : 'n'}`).join(','));
   if (i.sale?.highRisePct !== undefined) q.set('eh', String(i.sale.highRisePct));
@@ -102,7 +104,8 @@ export function readLink(hash: string): LinkRead {
       if (key === 'p') fields.p = v.split(';').map((pair) => pair.split(',').map((x) => num(x)));
       else if (key === 'off') fields.off = v.split(',');
       else if (key === 'wt') fields.wt = v.split(',').map((e) => { const m = /^(\d{1,3})([wn])$/.exec(e); return m ? [Number(m[1]), m[2]] : [Number.NaN, e]; });
-      else if (['f', 'w', 'ff', 'rt', 'eh', 'el', 'au', 'lp', 'pw', 'rf'].includes(key)) fields[key] = num(v);
+      else if (key === 'pw') fields.pw = v === 'none' ? 'none' : num(v);
+      else if (['f', 'w', 'ff', 'rt', 'eh', 'el', 'au', 'lp', 'rf'].includes(key)) fields[key] = num(v);
       else fields[key] = v;
     }
     const parsed = LinkSchema.safeParse(fields);
@@ -112,6 +115,7 @@ export function readLink(hash: string): LinkRead {
     return {
       kind: 'ok',
       tab: l.tab ?? 'answer',
+      plannedTyped: l.pw !== undefined,
       input: {
         ringLngLat: l.p.map(([lng, lat]) => [lng, lat]),
         frontageEdge: l.f ?? null,
@@ -128,7 +132,7 @@ export function readLink(hash: string): LinkRead {
           retentionM3: l.rt ?? DEFAULT_OPTIONS.retentionM3,
           stripInPlotArea: l.sp === undefined ? DEFAULT_OPTIONS.stripInPlotArea : l.sp === '1',
         },
-        ...(l.pw !== undefined ? { plannedWidthM: l.pw } : {}),
+        ...(l.pw !== undefined ? { plannedWidthM: l.pw === 'none' ? null : l.pw } : {}),
         ...(l.rf !== undefined ? { rooftopM: l.rf } : {}),
         ...(l.wt !== undefined ? { waterEdges: l.wt.map(([edge, k]) => ({ edge, wide: k === 'w' })) } : {}),
         ...(l.eh !== undefined || l.el !== undefined || l.au !== undefined

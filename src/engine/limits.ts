@@ -7,6 +7,11 @@ import type { ClassLimits, EngineInput, InputProblem, RuleId, RuleRow } from './
 
 /** Definitions of the size classes. They cannot be switched off. */
 export const FIXED_RULES: readonly RuleId[] = ['bma.highrise', 'bma.xl'];
+/**
+ * Rules that stay on whatever the switches say: with the sky plane off a high-rise has no height limit at all, and
+ * the allowed space has no top to draw (M8 review). It is still listed with the rules.
+ */
+export const LOCKED_RULES: readonly RuleId[] = ['bma.skyplane'];
 
 const EPS = 1e-9;
 /** Whole square metres or spaces, rounded up: a requirement is never rounded in the owner's favour. */
@@ -15,7 +20,7 @@ const ceilWhole = (x: number) => Math.max(0, Math.ceil(x - EPS));
 const floorWhole = (x: number) => Math.max(0, Math.floor(x + EPS));
 
 export function isOn(i: EngineInput, id: RuleId): boolean {
-  return FIXED_RULES.includes(id) || !i.options.disabledRules.includes(id);
+  return FIXED_RULES.includes(id) || LOCKED_RULES.includes(id) || !i.options.disabledRules.includes(id);
 }
 
 export function validRoad(w: number | null): w is number {
@@ -203,20 +208,25 @@ export function permeableMin(i: EngineInput, openLeftM2: number, gfaM2: number):
   return { m2: ceilWhole(open * rule('plan.permeable').value), base };
 }
 
-export function parkingMin(i: EngineInput, gfaM2: number, units60: number): { spaces: number; binding: RuleId } {
+/**
+ * Minimum parking (BMA ข้อ 83, ข้อ 84). The 1 per 120 m² rule is for a large building (BMA ข้อ 5 (101)): over
+ * 2,000 m², or `heightM` of 15 m and higher with over 1,000 m². Height is the building's, once its floors are stacked.
+ */
+export function parkingMin(i: EngineInput, gfaM2: number, units60: number, heightM = 0): { spaces: number; binding: RuleId } {
   const gfa = safeArea(gfaM2);
   const units = Number.isFinite(units60) && units60 > 0 ? Math.floor(units60) : 0;
   const useId = i.type === 'condo' ? 'bma.parkUnit' : 'bma.park60';
   let byUse = 0;
   if (isOn(i, useId)) byUse = i.type === 'condo' ? units * rule(useId).value : ceilWhole(gfa / rule(useId).value);
-  const large = isOn(i, 'bma.park120') && gfa > param('bma.park120', 'areaM2') ? ceilWhole(gfa / rule('bma.park120').value) : 0;
+  const isLarge = gfa > param('bma.park120', 'areaM2') || (heightM >= param('bma.park120', 'tallM') && gfa > param('bma.park120', 'tallAreaM2'));
+  const large = isOn(i, 'bma.park120') && isLarge ? ceilWhole(gfa / rule('bma.park120').value) : 0;
   return large > byUse ? { spaces: large, binding: 'bma.park120' } : { spaces: byUse, binding: useId };
 }
 
-export function areaBreakdown(i: EngineInput, gfaM2: number, units60: number):
+export function areaBreakdown(i: EngineInput, gfaM2: number, units60: number, heightM = 0):
   { farGfaM2: number; parkingSpaces: number; parkingAreaM2: number; usableM2: number; totalBuiltM2: number } {
   const gfa = safeArea(gfaM2);
-  const parkingSpaces = parkingMin(i, gfa, units60).spaces;
+  const parkingSpaces = parkingMin(i, gfa, units60, heightM).spaces;
   const parkingAreaM2 = parkingSpaces * PARKING_M2_PER_SPACE;
   if (i.options.parkingCountsInFar) {
     return { farGfaM2: gfa, parkingSpaces, parkingAreaM2, usableM2: Math.max(0, gfa - parkingAreaM2), totalBuiltM2: gfa };

@@ -135,7 +135,7 @@ export function groups(r: Result, i: AppInput): Group[] {
   const env = r.envelopes[lead.sizeClass === 'low' ? 0 : 1];
   const range = env ? heightRange({ ...r, envelope: env }) : null;
   const heightOf = lead.sizeClass === 'low' ? HIGH_RISE_M : range?.backM ?? null;
-  const park = parkingMin(eng, lead.gfaM2, a.big.avgUnitM2 >= 60 && a.big.units !== null ? a.big.units : 0);
+  const park = parkingMin(eng, lead.gfaM2, a.big.avgUnitM2 >= 60 && a.big.units !== null ? a.big.units : 0, lead.heightM);
   const parkCalc = park.binding === 'bma.park120' ? `1 space per ${rule('bma.park120').value} m²`
     : park.binding === 'bma.park60' ? `1 space per ${rule('bma.park60').value} m² of office`
       : '1 space per unit of 60 m² or more';
@@ -192,6 +192,7 @@ export function changedInMore(i: AppInput, plannedFromPreset: boolean): string[]
   const o = i.options, out: string[] = [];
   if (i.plannedWidthM !== undefined && i.plannedWidthM !== null) out.push(`planned width ${i.plannedWidthM} m${plannedFromPreset ? ' (preset)' : ''}`);
   if (i.waterEdges?.length) out.push(plural(i.waterEdges.length, 'canal edge'));
+  if (i.withinStation500m) out.push('within 500 m of a station');
   if (o.retentionM3 > 0) out.push(`rainwater ${n0(o.retentionM3)} m³`);
   if (!o.parkingCountsInFar) out.push('parking not counted');
   if (i.sale && Object.values(i.sale).some((v) => v !== undefined)) out.push('sale assumptions');

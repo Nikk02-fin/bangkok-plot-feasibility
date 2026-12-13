@@ -320,10 +320,12 @@
       "value": 120,
       "unit": "m2 per space",
       "params": {
-        "areaM2": 2000
+        "areaM2": 2000,
+        "tallM": 15,
+        "tallAreaM2": 1000
       },
       "display": "1 space per 120 m², or the by-use total, whichever is more",
-      "condition": "Over 2,000 m² (U11: base is total floor area, stricter)",
+      "condition": "A large building (BMA ข้อ 5 (101)): over 2,000 m², or 15 m and higher with over 1,000 m² (U11: base is total floor area, stricter)",
       "clause": "BMA ข้อ 84 (16)",
       "source": "bma p. 28",
       "confidence": "high"

@@ -1,10 +1,11 @@
 // The More tab (M7.1): every option that moves the answer and is off by default. Planned road width, canal edges,
-// the rainwater bonus, the parking what-if, our sale assumptions, the land price, and any rule switched off.
+// a station within 500 m, the rainwater bonus, the parking what-if, our sale assumptions, the land price, and any
+// rule switched off.
 // Plain labels; each option names its source or says it is our assumption.
 import { useState, type ReactNode } from 'react';
 import { SALE_DEFAULTS, SALE_SOURCE_URL, SALE_SOURCES, type Sale } from '../../designs/sale';
 import { RETENTION_M2_PER_M3, bonusM2, shownPct } from '../../engine/bonus';
-import { farBonus } from '../../engine/limits';
+import { LOCKED_RULES, farBonus } from '../../engine/limits';
 import { rule } from '../../engine/rules';
 import { app, useApp } from '../../state/app';
 import { PlannedWidth } from '../Inputs';
@@ -58,6 +59,18 @@ function Retention() {
   );
 }
 
+function Station() {
+  const on = useApp((s) => s.input.withinStation500m);
+  return (
+    <Section title="Mass transit">
+      <label className="whatif">
+        <input type="checkbox" role="switch" aria-checked={on} checked={on} onChange={(e) => app.getState().setInput({ withinStation500m: e.target.checked })} />
+        <span>Within 500 m of a mass-transit station <span className="whatif-help">Measured from the station platform (Plan ข้อ 37). An office over 10,000 m² may then stand on a road under 12 m (Plan ข้อ 17 para 2 (10)).</span></span>
+      </label>
+    </Section>
+  );
+}
+
 function Parking() {
   const o = useApp((s) => s.input.options);
   return (
@@ -99,11 +112,12 @@ function LandPrice() {
 
 function RulesOff() {
   const o = useApp((s) => s.input.options);
-  if (!o.disabledRules.length) return null;
+  const off = o.disabledRules.filter((id) => !LOCKED_RULES.includes(id));
+  if (!off.length) return null;
   return (
     <Section title="Rules switched off">
       <ul className="more-list">
-        {o.disabledRules.map((id) => (
+        {off.map((id) => (
           <li key={id}>
             {rule(id).label} <span className="more-note-text">{rule(id).clause}</span>
             <button type="button" className="btn btn-quiet" onClick={() => app.getState().setInput({ options: { ...o, disabledRules: o.disabledRules.filter((x) => x !== id) } })}>Turn on</button>
@@ -119,6 +133,7 @@ export function MoreTab() {
     <div className="more">
       <Section title="Planned road"><PlannedWidth /></Section>
       <Section title="Canal or river edges"><WaterEdges /></Section>
+      <Station />
       <Retention />
       <Parking />
       <Assumptions />

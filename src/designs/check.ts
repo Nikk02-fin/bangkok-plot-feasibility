@@ -2,7 +2,8 @@
 // generator. Each item names its rule, what the rule requires and what the design has, as ✓ pass, ✕ fail or
 // ! to confirm (a requirement the tool cannot prove from the geometry; never shown as a pass).
 import type { AppInput, Result } from '../compute';
-import { openSpaceMin, parkingMin, permeableMin, skyPlaneHeightM } from '../engine/limits';
+import { shownPct } from '../engine/bonus';
+import { farBonus, farCapM2, openSpaceMin, parkingMin, permeableMin, skyPlaneHeightM } from '../engine/limits';
 import { param, rule } from '../engine/rules';
 import { buildEnvelope } from '../geo/envelope';
 import { clip } from '../geo/clip';
@@ -43,17 +44,19 @@ export function checkDesign(d: Design, r: Result, i: AppInput): CheckItem[] {
   if (!r.plot) return [];
   const env = buildEnvelope(r.plot, limits);
   const W = r.plot.roadWidthM;
-  const engine = { plotAreaM2: r.ratioPlotAreaM2, roadWidthM: i.roadWidthM, plannedWidthM: r.plannedWidthM, frontageM: r.frontageM, type: i.type, withinStation500m: i.withinStation500m, options: i.options };
+  const engine = r.engine;
   const above = d.floors.filter((f) => f.level > 0);
   const below = d.floors.filter((f) => f.level < 0);
   const items: CheckItem[] = [];
   const add = (id: string, label: string, required: string, actual: string, status: CheckStatus, note?: string) =>
     items.push({ rule: id, label, required, actual, status, clause: rule(id).clause, ...(note ? { note } : {}) });
 
-  // Floor area: the zone's ratio, then the class's own cap when it binds tighter.
+  // Floor area: the zone's ratio with any rainwater bonus (Plan ข้อ 55, ข้อ 57), then the class's own cap.
   const far = rule('plan.far').value;
-  const farCap = Math.floor(r.ratioPlotAreaM2 * far + 1e-9);
-  add('plan.far', 'Floor area ratio', `≤ ${far} : 1 (${fmt(farCap)} m²)`, `${(d.gfaM2 / r.ratioPlotAreaM2).toFixed(2)} : 1`, ok(d.gfaM2 <= farCap));
+  const farCap = farCapM2(engine);
+  const base = Math.floor(r.ratioPlotAreaM2 * far + 1e-9);
+  const bonus = farBonus(engine).pct;
+  add('plan.far', 'Floor area ratio', `≤ ${far} : 1${bonus > 0 ? ` + ${shownPct(base, bonus)} % bonus` : ''} (${fmt(farCap)} m²)`, `${(d.gfaM2 / r.ratioPlotAreaM2).toFixed(2)} : 1`, ok(d.gfaM2 <= farCap));
   if (limits.gfaBinding !== 'plan.far') add(limits.gfaBinding, rule(limits.gfaBinding).label, `≤ ${fmt(limits.maxGfaM2)} m²`, `${fmt(d.gfaM2)} m²`, ok(d.gfaM2 <= limits.maxGfaM2));
 
   // Sky plane: every corner of every floor above ground under 2 x (d + W).
@@ -91,7 +94,7 @@ export function checkDesign(d: Design, r: Result, i: AppInput): CheckItem[] {
   add('plan.permeable', 'Planted, permeable ground', `≥ ${fmt(perm.m2)} m² planted`, `${fmt(soil)} m² of open ground with no basement under it`, ok(soil + 1e-6 >= perm.m2));
 
   // Parking.
-  const need = parkingMin(engine, d.gfaM2, d.units !== null && (i.sale?.avgUnitM2 ?? 0) >= 60 ? d.units : 0);
+  const need = parkingMin(engine, d.gfaM2, d.units !== null && (i.sale?.avgUnitM2 ?? 0) >= 60 ? d.units : 0, d.heightM);
   add(need.binding, 'Parking', `≥ ${need.spaces} spaces`, `${d.parking.spaces} spaces (${d.parking.placement})`, ok(d.parking.spaces >= need.spaces));
   if (d.parking.spaces >= param('bma.park15road6', 'spaces')) {
     add('bma.park15road6', 'Road for the car park', `≥ ${m(rule('bma.park15road6').value)} road for ${param('bma.park15road6', 'spaces')} or more spaces`, m(W), ok(W >= rule('bma.park15road6').value));

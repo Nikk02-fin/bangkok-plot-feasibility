@@ -8,15 +8,16 @@ import { saleFor, type Sale } from './sale';
 const UNIT_PARKING_M2 = 60;
 
 /** Spaces, sellable area and units for a building of `gfaM2`. Units only for a condo. */
-export function parkingFor(eng: EngineInput, gfaM2: number, sizeClass: SizeClass, sale?: Sale) {
+/** Spaces, sellable area and units for a building of `gfaM2` and `heightM` (height decides a large building too). */
+export function parkingFor(eng: EngineInput, gfaM2: number, sizeClass: SizeClass, sale?: Sale, heightM = 0) {
   const { sharePct, avgUnitM2 } = saleFor(sizeClass, sale);
   const bigUnits = eng.type === 'condo' && avgUnitM2 >= UNIT_PARKING_M2;
   const unitsFor = (b: { totalBuiltM2: number }) => Math.floor(Math.floor(b.totalBuiltM2 * (sharePct / 100)) / avgUnitM2);
-  let b = areaBreakdown(eng, gfaM2, 0);
+  let b = areaBreakdown(eng, gfaM2, 0, heightM);
   let units = unitsFor(b);
   for (let k = 0; k < 50; k++) {
     if (!bigUnits) break;
-    b = areaBreakdown(eng, gfaM2, units);
+    b = areaBreakdown(eng, gfaM2, units, heightM);
     const next = unitsFor(b);
     if (next === units) break;
     units = next;

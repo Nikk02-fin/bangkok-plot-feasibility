@@ -57,7 +57,7 @@ export interface UiState {
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
   modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false, designId: null,
-  plannedSource: fromLink?.plannedWidthM !== undefined && fromLink?.plannedWidthM !== null ? 'typed' : null, plannedMatch: null,
+  plannedSource: link.kind === 'ok' && link.plannedTyped ? 'typed' : null, plannedMatch: null,
   why: null, tab: link.kind === 'ok' ? link.tab : 'answer',
 }));
 
@@ -84,12 +84,12 @@ export function syncLink(): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const write = () => {
     timer = null;
-    const h = encodeHash(app.getState().input, ui.getState().tab);
+    const h = encodeHash(app.getState().input, ui.getState().tab, ui.getState().plannedSource === 'typed');
     if (h !== location.hash) history.replaceState(null, '', h);
   };
   if (ui.getState().linkNote) write(); // an unreadable link is replaced, so a reload or a copy does not repeat it
   const unsub = app.subscribe((s, prev) => { if (s.input !== prev.input && timer === null) timer = setTimeout(write, 400); });
-  const unsubUi = ui.subscribe((s, prev) => { if (s.tab !== prev.tab && timer === null) timer = setTimeout(write, 400); });
+  const unsubUi = ui.subscribe((s, prev) => { if ((s.tab !== prev.tab || s.plannedSource !== prev.plannedSource) && timer === null) timer = setTimeout(write, 400); });
   return () => { unsub(); unsubUi(); if (timer) clearTimeout(timer); };
 }
 

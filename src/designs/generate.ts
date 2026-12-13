@@ -127,8 +127,11 @@ function build(ctx: Ctx, env: Envelope, limits: ClassLimits, shape: Shape): Desi
   let floors: Floor[] = [];
   let spaces = 0;
   let exact = false;
-  for (let pass = 0; pass < 5; pass++) {
-    spaces = parkingFor(ctx.engine, target, shape.sizeClass, i.sale).spaces;
+  // The height the parking is counted for: a building of 15 m and more with over 1,000 m² is a large building
+  // (BMA ข้อ 5 (101)) and parks 1 per 120 m²; the height is known only once the floors are stacked.
+  let parkHeightM = 0;
+  for (let pass = 0; pass < 6; pass++) {
+    spaces = parkingFor(ctx.engine, target, shape.sizeClass, i.sale, parkHeightM).spaces;
     const parkingM2 = spaces * PARKING_M2_PER_SPACE;
     const homesM2 = counts ? target - parkingM2 : target;
     if (homesM2 <= 0) return null;
@@ -149,9 +152,12 @@ function build(ctx: Ctx, env: Envelope, limits: ClassLimits, shape: Shape): Desi
     if (shape.placement === 'basement' && above[0]!.level === 1) above[0]!.use = 'lobby';
     floors = [...parking.sort((a, b) => a.level - b.level), ...above];
     const gfa = floors.reduce((s, f) => s + (counts || f.use !== 'parking' ? f.areaM2 : 0), 0);
+    const reached = above.at(-1)!.topM;
+    // Taller than the parking was counted for, and now a large building: count again for this height.
+    if (parkingFor(ctx.engine, gfa, shape.sizeClass, i.sale, Math.max(reached, parkHeightM)).spaces > spaces) { parkHeightM = Math.max(reached, parkHeightM); exact = false; continue; }
     // Height ran out before the cap: the smaller building needs less parking; settle it. Then one more pass
     // with part floors cut to size, for a design that is shown.
-    const settled = gfa >= target || parkingFor(ctx.engine, gfa, shape.sizeClass, i.sale).spaces >= spaces;
+    const settled = gfa >= target || parkingFor(ctx.engine, gfa, shape.sizeClass, i.sale, parkHeightM).spaces >= spaces;
     if (settled && (exact || shape.shown === false)) break;
     if (settled) exact = true; else target = gfa;
   }
@@ -162,7 +168,7 @@ function build(ctx: Ctx, env: Envelope, limits: ClassLimits, shape: Shape): Desi
   return {
     id: shape.id, name: shape.name, sizeClass: shape.sizeClass, floors, gfaM2,
     coverageM2: Math.max(0, ...above.map((f) => f.areaM2)), heightM: above.at(-1)?.topM ?? 0, rooftopM,
-    units: parkingFor(ctx.engine, gfaM2, shape.sizeClass, i.sale).units,
+    units: parkingFor(ctx.engine, gfaM2, shape.sizeClass, i.sale, above.at(-1)?.topM ?? 0).units,
     parking: { placement: shape.placement, spaces, areaM2: parkingAreaM2 },
   };
 }

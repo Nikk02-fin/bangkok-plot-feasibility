@@ -6,7 +6,7 @@ import type { AppInput, Result } from './compute';
 import { answers } from './designs/answers';
 import { RETENTION_M2_PER_M3, shownPct } from './engine/bonus';
 import { HIGH_RISE_M, PARKING_M2_PER_SPACE } from './engine/assumptions';
-import { FIXED_RULES, farBonus, isOn, openSpaceMin, parkingMin } from './engine/limits';
+import { FIXED_RULES, LOCKED_RULES, farBonus, isOn, openSpaceMin, parkingMin } from './engine/limits';
 import { param, rule, RULES } from './engine/rules';
 import type { ClassLimits, Options, RuleId } from './engine/types';
 import { M2_PER_SQ_WAH } from './designs/sale';
@@ -88,11 +88,11 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
   const o = i.options;
   const off = (id: RuleId) => !isOn(eng, id);
   const applies = (id: RuleId) => r.rows.some((row) => row.id === id && row.applies) || off(id);
-  const switchable = (ids: RuleId[]) => [...new Set(ids)].filter((id) => !FIXED_RULES.includes(id) && applies(id));
+  const switchable = (ids: RuleId[]) => [...new Set(ids)].filter((id) => !FIXED_RULES.includes(id) && !LOCKED_RULES.includes(id) && applies(id));
   const whatIf = !o.parkingCountsInFar;
   const of = (id: RuleId | null) => (id === null ? { clause: null, sourceUrl: null } : { clause: rule(id).clause, sourceUrl: sourceUrl(id) });
   const make = (x: Omit<Derivation, 'clause' | 'sourceUrl' | 'tag' | 'toggles' | 'options' | 'note'> & Partial<Pick<Derivation, 'tag' | 'toggles' | 'options' | 'note'>>): Derivation => ({
-    tag: null, toggles: x.ruleId && !FIXED_RULES.includes(x.ruleId) ? [x.ruleId] : [], options: [], note: null, ...of(x.ruleId), ...x,
+    tag: null, toggles: x.ruleId && !FIXED_RULES.includes(x.ruleId) && !LOCKED_RULES.includes(x.ruleId) ? [x.ruleId] : [], options: [], note: null, ...of(x.ruleId), ...x,
   });
   const out: Partial<Record<FigureId, Derivation>> = {};
 
@@ -187,7 +187,7 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
     });
   }
 
-  const park = parkingMin(eng, lead.gfaM2, a.big.avgUnitM2 >= 60 && a.big.units !== null ? a.big.units : 0);
+  const park = parkingMin(eng, lead.gfaM2, a.big.avgUnitM2 >= 60 && a.big.units !== null ? a.big.units : 0, lead.heightM);
   const parkWhy = park.binding === 'bma.park120'
     ? `1 space per ${rule('bma.park120').value} m² of floor area: ${m2(lead.gfaM2)} / ${rule('bma.park120').value} = ${n(park.spaces)} spaces`
     : park.binding === 'bma.park60'
