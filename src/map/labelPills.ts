@@ -7,8 +7,6 @@ import type { LabelKind, PlotLabels } from './labels';
 
 const PRIORITY: Record<LabelKind, number> = { road: 0, edge: 1 };
 const GAP_PX = 4;
-/** Pill metrics at 11 px Geist (app.css .plot-label): average character width, line height, padding and border. */
-const CHAR_PX = 6.1, LINE_PX = 14.3, PAD_X_PX = 16, PAD_Y_PX = 6;
 
 interface Pill { marker: maplibregl.Marker; el: HTMLElement; kind: LabelKind; text: string; w: number; h: number; lngLat: [number, number]; shown: boolean }
 
@@ -30,9 +28,6 @@ export function attachLabelPills(map: maplibregl.Map) {
     }
   };
 
-  /** Size from the text, not from layout: reading offsetWidth on every drag frame forced a reflow per frame. */
-  const sizeOf = (lines: string[]) => ({ w: Math.max(...lines.map((l) => l.length)) * CHAR_PX + PAD_X_PX, h: lines.length * LINE_PX + PAD_Y_PX });
-
   const fill = (el: HTMLElement, lines: string[]) => {
     el.replaceChildren(...lines.map((line, k) => Object.assign(document.createElement('span'), { className: k === 0 ? 'plot-label-main' : 'plot-label-sub', textContent: line })));
   };
@@ -47,15 +42,19 @@ export function attachLabelPills(map: maplibregl.Map) {
       let p = pills[k];
       if (!p) {
         const el = document.createElement('div');
+        el.classList.add('plot-label', `plot-label-${f.properties.kind}`);
         el.setAttribute('aria-hidden', 'true'); // the same numbers are in the memo, as text a screen reader reads
         const marker = new maplibregl.Marker({ element: el, anchor: 'center', pitchAlignment: 'viewport', rotationAlignment: 'viewport' }).setLngLat(lngLat).addTo(map);
         p = { marker, el, kind: f.properties.kind, text: '', w: 0, h: 0, lngLat, shown: true };
         pills.push(p);
       }
-      if (p.kind !== f.properties.kind || !p.el.className) { p.kind = f.properties.kind; p.el.className = `plot-label plot-label-${p.kind}`; }
-      if (p.text !== f.properties.text) { fill(p.el, lines); p.text = f.properties.text; Object.assign(p, sizeOf(lines)); }
+      // MapLibre puts its own classes on the element, so swap only ours.
+      if (p.kind !== f.properties.kind) { p.el.classList.replace(`plot-label-${p.kind}`, `plot-label-${f.properties.kind}`); p.kind = f.properties.kind; }
+      if (p.text !== f.properties.text) { fill(p.el, lines); p.text = f.properties.text; p.w = -1; }
       if (p.lngLat[0] !== lngLat[0] || p.lngLat[1] !== lngLat[1]) { p.marker.setLngLat(lngLat); p.lngLat = lngLat; }
     });
+    // Measure the pills whose text changed, after every write: one layout for the batch, not one per pill.
+    for (const p of pills) if (p.w < 0) { p.w = p.el.offsetWidth; p.h = p.el.offsetHeight; }
     layout();
   };
 
