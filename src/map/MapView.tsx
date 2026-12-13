@@ -156,7 +156,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       showStrip();
       map.addLayer(three); // the subject draws over the labels; context massing stays under them
       // The app's own labels on the 3D: pills over everything, upright to the viewer (DESIGN.md).
-      const pills = attachLabelPills(map);
+      const pills = attachLabelPills(map, () => (ui.getState().mode === 'drawing' ? [] : app.getState().input.ringLngLat));
       cleanups.push(pills.destroy);
       const showLabels = () => {
         const { result, input } = app.getState();

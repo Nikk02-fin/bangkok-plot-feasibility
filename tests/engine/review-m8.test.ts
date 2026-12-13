@@ -56,7 +56,7 @@ describe('4. the sky plane switch works (candidate\'s call: unlocked, drawn flat
     expect(r.mesh!.flatTopM).toBe(tallest);
     expect(Math.max(...Array.from(r.mesh!.positions).filter((_, k) => k % 3 === 2))).toBeCloseTo(tallest, 3); // Float32 vertex buffer
     expect(compute(on).mesh!.flatTopM).toBeUndefined();
-    expect(plotLabels(r, i).features[0]!.properties.text).toContain(`No height rule: shown up to ${tallest} m`);
+    expect(plotLabels(r, i).features[0]!.properties.details.join(' ')).toContain(`No height rule: shown up to ${tallest} m`);
     for (const d of r.designs) expect(checkDesign(d, r, i).filter((c) => c.status === 'fail')).toEqual([]);
   });
 });

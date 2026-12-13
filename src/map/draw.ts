@@ -160,8 +160,9 @@ export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined)
     e.preventDefault(); // no map pan while a corner is held
     dragging = hit.i;
     setCursor('grabbing');
+    map.getContainer().classList.add('is-dragging-corner'); // the 3D labels fade (labelPills.ts)
   };
-  const onUp = () => { if (dragging !== null) { dragging = null; setCursor('grab'); } };
+  const onUp = () => { if (dragging !== null) { dragging = null; setCursor('grab'); map.getContainer().classList.remove('is-dragging-corner'); } };
   const onKey = (e: KeyboardEvent) => {
     const s = ui.getState();
     if (s.mode !== 'drawing') return;
