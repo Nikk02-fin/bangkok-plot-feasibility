@@ -28,6 +28,7 @@ export function PrintReport() {
   const presetId = useUi((s) => s.presetId);
   const designId = useUi((s) => s.designId);
   const roadEstimated = useUi((s) => s.roadEstimated);
+  const roadAssumed = useUi((s) => s.roadAssumed);
   const plannedTyped = useUi((s) => s.plannedSource === 'typed');
   const content = useMemo(() => {
     if (!report) return null;
@@ -65,7 +66,7 @@ export function PrintReport() {
           <tr><th>Plot</th><td data-report="plot">{preset ? `${preset.name} (OpenStreetMap outline)` : 'Drawn by the user'}</td></tr>
           <tr><th>Plot area</th><td className="num" data-report="area">{n0(r.plotAreaM2)} m²</td></tr>
           <tr><th>Road frontage</th><td>{r.frontageM === null ? 'not set' : `${(Math.round(r.frontageM * 10) / 10).toLocaleString('en-US')} m`}{street ? `, on ${street}` : ''}</td></tr>
-          <tr><th>Road width</th><td>{i.roadWidthM === null ? 'not set' : `${i.roadWidthM} m`}{roadEstimated ? ' (the example\'s estimate)' : ' (your input)'}; the legal width is certified per plot by the district office</td></tr>
+          <tr><th>Road width</th><td>{i.roadWidthM === null ? 'not set' : `${i.roadWidthM} m`}{roadEstimated ? ' (the example\'s estimate)' : roadAssumed ? ' (assumed: not known, the strictest case)' : ' (your input)'}; the legal width is certified per plot by the district office</td></tr>
           <tr><th>Zone</th><td>{r.zone.inside === 'all' ? `ย.10, block ${BLOCK_NAME}` : r.zone.inside === 'none' ? `outside the traced block ${BLOCK_NAME}: rules shown as a what-if` : `partly outside the traced block ${BLOCK_NAME}`}</td></tr>
           <tr><th>Building</th><td>{i.type === 'condo' ? 'Condo' : 'Office'}</td></tr>
         </tbody></table>

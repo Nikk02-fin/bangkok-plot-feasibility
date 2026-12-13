@@ -47,7 +47,8 @@ function PlotHeader() {
   const edge = useApp((s) => s.input.frontageEdge);
   const presetId = useUi((s) => s.presetId);
   const drawing = useUi((s) => s.mode === 'drawing');
-  const preset = PRESETS.find((p) => p.id === presetId);
+  // While a new plot is drawn, the header names none: the old plot's name and road are not the new one's.
+  const preset = drawing ? undefined : PRESETS.find((p) => p.id === presetId);
   const street = useMemo(() => streetFaced(ring, edge), [ring, edge]);
   const zone = r.zone.inside === 'all' ? 'zone ย.10' : r.zone.inside === 'none' ? `outside ${BLOCK_NAME}` : `partly outside ${BLOCK_NAME}`;
   const meta = [r.frontageM !== null ? <span key="f"><span className="num">{(Math.round(r.frontageM * 10) / 10).toLocaleString('en-US')}</span> m road frontage</span> : 'no road edge yet', zone, street]
@@ -61,7 +62,7 @@ function PlotHeader() {
           {preset && <> · <a href={preset.osm} target="_blank" rel="noreferrer">OSM outline</a></>}
         </p>
         <p className="plot-area" data-testid="fig-plot-area">{r.plotAreaM2 > 0 && !drawing ? <><span className="num">{n0(r.plotAreaM2)}</span><span className="u"> m²</span></> : <span className="plot-none">No plot yet</span>}</p>
-        <p className="plot-meta">{meta.map((m, k) => <span key={k}>{k > 0 && ' · '}{m}</span>)}</p>
+        {!drawing && <p className="plot-meta">{meta.map((m, k) => <span key={k}>{k > 0 && ' · '}{m}</span>)}</p>}
         {r.plotAreaM2 > 0 && !drawing && <p className="plot-note">Floor area counts every floor, so it can be several times the plot area</p>}
       </div>
     </header>
@@ -72,13 +73,14 @@ const WIDTHS = [4, 6, 8, 10, 12, 16, 18, 20, 24, 30, 40];
 
 function setRoad(w: number | null) {
   app.getState().setInput({ roadWidthM: w });
-  ui.setState({ roadEstimated: false });
+  ui.setState({ roadEstimated: false, roadAssumed: false });
 }
 
 /** Road width: a combobox (ARIA APG) with the common widths, or any width typed in. */
 function RoadWidthField() {
   const w = useApp((s) => s.input.roadWidthM);
   const estimated = useUi((s) => s.roadEstimated);
+  const assumed = useUi((s) => s.roadAssumed);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
@@ -98,7 +100,7 @@ function RoadWidthField() {
   };
   return (
     <div className="sel">
-      <label className="sel-label" htmlFor={`${id}-in`}>Road width{estimated && w !== null && <span className="tag tag-estimate" title="The example's road width is a rough estimate. Check the right-of-way on the survey.">estimate</span>}</label>
+      <label className="sel-label" htmlFor={`${id}-in`}>Road width{estimated && w !== null && <span className="tag tag-estimate" title="The example's road width is a rough estimate. Check the right-of-way on the survey.">estimate</span>}{assumed && w !== null && <span className="tag tag-estimate" title="Not known: the strictest case is assumed. Check the right-of-way on the survey.">assumed</span>}</label>
       <div className={open ? 'sel-box is-open' : 'sel-box'}>
         <input ref={input} id={`${id}-in`} className="sel-input num" type="text" inputMode="decimal" autoComplete="off"
           role="combobox" aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="none" aria-describedby={`${id}-hint`}
@@ -158,7 +160,9 @@ function BuildingField() {
 
 function Fields() {
   const problems = useApp((s) => s.result.problems);
-  const roadProblem = problems.find((p) => p === 'no-road-width' || p === 'bad-road-width');
+  // While the map guides a new plot (steps 2 and 3), an empty road width is the next step, not an error.
+  const guided = useUi((s) => s.mode === 'frontage' || s.mode === 'width');
+  const roadProblem = problems.find((p) => p === 'bad-road-width' || (p === 'no-road-width' && !guided));
   return (
     <>
       <div className="fields">
@@ -235,7 +239,9 @@ function AnswerTab() {
   const r = useApp((s) => s.result);
   const i = useApp((s) => s.input);
   const drawing = useUi((s) => s.mode === 'drawing');
+  const step = useUi((s) => s.mode === 'frontage' || s.mode === 'width' ? s.mode : null);
   const estimated = useUi((s) => s.roadEstimated);
+  const assumed = useUi((s) => s.roadAssumed);
   const plannedFromPreset = useUi((s) => s.plannedSource === 'preset');
   const v = verdict(r, i);
   const line = verdictLine(r, i);
@@ -244,9 +250,10 @@ function AnswerTab() {
   const changed = changedInMore(i, plannedFromPreset);
   return (
     <div className={drawing ? 'answer answers-dimmed' : 'answer'} aria-busy={drawing}>
-      <Verdict className="verdict" text={drawing ? 'Drawing a new plot.' : v ?? verdictPending(r)} />
+      <Verdict className="verdict" text={drawing ? 'Drawing a new plot.' : step === 'frontage' ? 'Pick the road side on the map.' : step === 'width' ? 'Pick the road width on the map.' : v ?? verdictPending(r)} />
       {line && !drawing && <p className="verdict-line" data-testid="verdict-line">{line}</p>}
       {v && estimated && !drawing && !r.noBuilding && <p className="verdict-caveat">Road width: the example&apos;s estimate. Set it to confirm.</p>}
+      {v && assumed && !drawing && <p className="verdict-caveat" data-testid="road-assumed">Road width: {i.roadWidthM} m assumed, the strictest case, because it was not known. Set the real width to confirm.</p>}
       {pair.length > 0 && !drawing && (
         <div className="hero">
           {pair.map((h) => (

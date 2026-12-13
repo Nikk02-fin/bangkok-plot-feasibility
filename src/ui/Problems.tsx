@@ -8,9 +8,10 @@ export function Problems() {
   const corners = useApp((s) => s.input.ringLngLat.length);
   const mode = useUi((s) => s.mode);
   if (mode === 'drawing' || problems.length === 0) return null;
-  // The frontage prompt already shows in the toolbar while the user is picking the edge.
-  // Road problems show at the road field; the frontage prompt shows in the toolbar while picking the edge.
-  const shown = problems.filter((p) => p !== 'no-road-width' && p !== 'bad-road-width' && !(mode === 'frontage' && p === 'no-frontage'));
+  // Road problems show at the road field; while the map guides a new plot (steps 2 and 3), the step card asks for
+  // the road side and width instead.
+  const guided = mode === 'frontage' || mode === 'width';
+  const shown = problems.filter((p) => p !== 'no-road-width' && p !== 'bad-road-width' && !(guided && p === 'no-frontage'));
   if (shown.length === 0) return null;
   return (
     <div className="problems">

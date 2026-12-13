@@ -26,13 +26,18 @@ const first = PRESETS[0]!;
 
 export const app = createAppStore(fromLink ?? presetInput(first));
 
-export type DrawMode = 'idle' | 'drawing' | 'frontage';
+/** idle; drawing (step 1 of a new plot); frontage and width: steps 2 and 3, the road side and its width (map/guide.ts). */
+export type DrawMode = 'idle' | 'drawing' | 'frontage' | 'width';
 export interface UiState {
   mode: DrawMode;
   /** Corners placed so far while drawing a new plot. */
   draft: [number, number][];
   /** True while the road width is the example's estimate and the user has not set it. */
   roadEstimated: boolean;
+  /** True while the road width is the "I don't know" width (map/guide.ts UNKNOWN_ROAD_M). */
+  roadAssumed: boolean;
+  /** The edge highlighted while the road side is being picked (hover, or the step card's arrows). */
+  highlightEdge: number | null;
   /** Example on screen, until the user edits the outline. */
   presetId: string | null;
   /** Context massing: 3D-GloBFP modelled heights instead of the 9 m default (off by default, see decisions). */
@@ -59,7 +64,7 @@ export interface UiState {
   report: { at: number; img: string | null } | null;
 }
 export const ui = createStore<UiState>()(() => ({
-  mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
+  mode: 'idle', draft: [], roadEstimated: fromLink === null, roadAssumed: false, highlightEdge: null, presetId: fromLink === null ? first.id : null,
   modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false, designId: null,
   plannedSource: link.kind === 'ok' && link.plannedTyped ? 'typed' : null, plannedMatch: null,
   why: null, tab: link.kind === 'ok' ? link.tab : 'answer', view: link.kind === 'ok' ? link.view : '3d', report: null,
@@ -74,7 +79,7 @@ export function pickPreset(p: Preset) {
   const i = app.getState().input;
   ui.setState({ plannedSource: null, plannedMatch: null, designId: null });
   app.getState().replaceInput(presetInput(p, i));
-  ui.setState((s) => ({ mode: 'idle', draft: [], roadEstimated: true, presetId: p.id, frameRequest: s.frameRequest + 1 }));
+  ui.setState((s) => ({ mode: 'idle', draft: [], roadEstimated: true, roadAssumed: false, highlightEdge: null, presetId: p.id, frameRequest: s.frameRequest + 1 }));
 }
 
 export const useApp = <T,>(select: (s: AppState) => T): T => useStore(app, select);
@@ -122,3 +127,16 @@ export function setPlannedWidth(w: number | null) {
   app.getState().setInput({ plannedWidthM: w });
   ui.setState({ plannedSource: 'typed', plannedMatch: null });
 }
+
+/**
+ * Steps 2 and 3 end however the road side and width get set (the map, the step card, or the panel's road width
+ * field): when the plot is waiting on neither, the guide closes.
+ */
+app.subscribe((s, prev) => {
+  if (s.input === prev.input) return;
+  const { mode } = ui.getState();
+  if (mode !== 'frontage' && mode !== 'width') return;
+  const i = s.input;
+  const next = i.ringLngLat.length < 3 ? 'idle' : i.frontageEdge === null ? 'frontage' : i.roadWidthM === null ? 'width' : 'idle';
+  if (next !== mode) ui.setState({ mode: next, highlightEdge: null });
+});

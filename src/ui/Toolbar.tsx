@@ -11,7 +11,8 @@ export function DrawingCard() {
   const area = draft.length >= 3 ? areaM2([[toLocal(draft).ring]]) : 0;
   return (
     <section className="toolbar toolbar-drawing" aria-label="Drawing a plot">
-      <p className="tool-title">Drawing a plot</p>
+      <p className="guide-step">Step 1 of 3</p>
+      <p className="tool-title">Draw the plot</p>
       <p className="tool-hint">
         {draft.length === 0 ? 'Click on the map to place the first corner.'
           : draft.length < 3 ? 'Keep clicking to place corners. A plot needs at least 3.'
@@ -48,8 +49,7 @@ export function Toolbar() {
     <section className="toolbar" aria-label="Plot">
       <button type="button" className="btn btn-primary" onClick={startDrawing}>Draw a plot</button>
       <Examples />
-      {mode === 'frontage' && <output className="tool-prompt">Click the edge that faces the road.</output>}
-      {mode === 'idle' && <p className="tool-tip">Drag a corner to reshape the plot. Click an edge to make it the road side.</p>}
+      {mode !== 'frontage' && mode !== 'width' && <p className="tool-tip">Drag a corner to reshape the plot. Click an edge to make it the road side.</p>}
     </section>
   );
 }

@@ -122,8 +122,8 @@ test('Review Focus 3: a plot drawn at Asok shows the what-if banner and still ge
   await page.evaluate((c) => window.__feasibility!.map.jumpTo({ center: c, zoom: 17, pitch: 0, bearing: 0 }), asok);
   await page.waitForFunction(() => !window.__feasibility!.map.isMoving());
   await drawPlot(page, ll(asok, [[-20, -30], [20, -30], [20, 30], [-20, 30]]));
-  await expect(page.locator('.toolbar').getByText('Click the edge that faces the road')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Road edge: click it on the map.');
+  await expect(page.getByTestId('guide')).toContainText('Click the side that faces the road');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pick the road side on the map.');
   const [ex, ey] = await screen(page, ll(asok, [[0, -30]])[0]!);
   await page.mouse.click(ex, ey);
   await pickRoad(page, 16);

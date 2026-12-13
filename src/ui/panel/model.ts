@@ -84,8 +84,8 @@ export function verdictPending(r: Result): string {
   const p = new Set<string>(r.problems);
   if (p.has('self-intersecting') || p.has('zero-area')) return 'Outline crosses itself: drag a corner back.';
   if (p.has('too-few-points')) return 'Draw a plot, or pick an example.';
-  if (p.has('no-frontage')) return 'Road edge: click it on the map.';
-  if (p.has('no-road-width') || p.has('bad-road-width')) return 'Road width: set it above.';
+  if (p.has('no-frontage')) return 'Pick the road side on the map.';
+  if (p.has('no-road-width') || p.has('bad-road-width')) return 'Road width: pick it on the map, or set it above.';
   return 'Plot and road: set them.';
 }
 

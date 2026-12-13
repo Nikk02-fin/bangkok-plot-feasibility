@@ -2,7 +2,7 @@
 
 Live: https://nikk02-fin.github.io/bangkok-plot-feasibility/
 
-Draw a plot in zone ย.10 of Bangkok (Bangkok Comprehensive Plan B.E. 2556), click the edge that faces the road, set the road width and pick condo or office. The tool answers how much can be built there:
+Draw a plot in zone ย.10 of Bangkok (Bangkok Comprehensive Plan B.E. 2556), and the map walks you through the rest where you are looking: click the side that faces the road, then pick the road width. Pick condo or office. The tool answers how much can be built there:
 
 - **Answer:** the most floors and height, the sellable area and units, then floor area, floors, height, parking, open space, setbacks and the rainwater bonus. Each calculation names its inputs and where each comes from: the zone, a law, or our assumption.
 - **3D and 2D:** the space the law allows, drawn on the real street in 3D with the neighbouring buildings and the sky plane, or as a true plan view from straight above. Each edge carries its length, the way a drawing is dimensioned; the setback is drawn once, as the dashed building line with its value on it.
@@ -25,7 +25,7 @@ npm run build                  # typecheck, then a static build into dist/
 npm run preview                # serves dist/ with its security policy: http://localhost:4173
 npm test                       # 1,267 unit tests, then 7 timing tests (Vitest)
 npx playwright install chromium
-npm run e2e                    # 59 browser tests (Playwright, its own server on port 4317)
+npm run e2e                    # 62 browser tests (Playwright, its own server on port 4317)
 npm run check                  # everything CI runs: typecheck, lint, unit, e2e, npm audit
 ```
 

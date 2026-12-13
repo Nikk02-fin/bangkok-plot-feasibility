@@ -6,6 +6,7 @@
 import type { GeoJSONSource, Map as MlMap, MapMouseEvent } from 'maplibre-gl';
 import type { Feature, FeatureCollection } from 'geojson';
 import { app, ui } from '../state/app';
+import { guideBack, pickRoadSide, stepFor } from './guide';
 import type { MapTokens } from '../ui/tokens';
 
 type LngLat = [number, number];
@@ -75,6 +76,9 @@ export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined,
     id: DRAW_LAYERS.frontage, type: 'line', source: SRC.edges, filter: ['==', ['get', 'front'], true],
     layout: { 'line-cap': 'round' }, paint: { 'line-color': t.envelopeEdge, 'line-width': 6 },
   });
+  // Step 2: the edge under the pointer (or picked with the step card's arrows), lit before it is chosen.
+  map.addSource('edge-hover', { type: 'geojson', data: empty });
+  map.addLayer({ id: 'edge-hover', type: 'line', source: 'edge-hover', layout: { 'line-cap': 'round' }, paint: { 'line-color': t.envelopeEdge, 'line-width': 7, 'line-opacity': 0.75 } });
   map.addLayer({
     id: DRAW_LAYERS.vertices, type: 'circle', source: SRC.vertices,
     paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': t.plotLine, 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' },
@@ -133,8 +137,8 @@ export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined,
     if (dragging !== null) return;
     const hit = under(e);
     if (hit?.kind === 'edge') {
-      app.getState().setInput({ frontageEdge: hit.i });
-      if (s.mode === 'frontage') ui.setState({ mode: 'idle' });
+      if (s.mode === 'frontage' || s.mode === 'width') pickRoadSide(hit.i);
+      else app.getState().setInput({ frontageEdge: hit.i });
     }
   };
   const onDblClick = (e: MapMouseEvent) => {
@@ -154,6 +158,11 @@ export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined,
     const hit = under(e);
     setCursor(hit?.kind === 'vertex' ? 'grab' : hit ? 'pointer' : '');
     onEdgeHover?.(hit?.kind === 'edge' ? hit.i : null);
+    // Step 2: the edge under the pointer lights up.
+    if (s.mode === 'frontage') {
+      const h = hit?.kind === 'edge' ? hit.i : null;
+      if (h !== s.highlightEdge) ui.setState({ highlightEdge: h });
+    }
   };
   const onDown = (e: MapMouseEvent) => {
     const hit = under(e);
@@ -166,6 +175,7 @@ export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined,
   const onUp = () => { if (dragging !== null) { dragging = null; setCursor('grab'); map.getContainer().classList.remove('is-dragging-corner'); } };
   const onKey = (e: KeyboardEvent) => {
     const s = ui.getState();
+    if ((s.mode === 'frontage' || s.mode === 'width') && e.key === 'Escape' && !e.defaultPrevented) { guideBack(); return; }
     if (s.mode !== 'drawing') return;
     if (e.key === 'Escape') cancel();
     else if (e.key === 'Enter') finish();
@@ -180,13 +190,24 @@ export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined,
   window.addEventListener('mouseup', onUp);
   window.addEventListener('keydown', onKey);
 
-  const unsubApp = app.subscribe(renderPlot);
+  let lit: string | null = null;
+  const renderHighlight = () => {
+    const { mode, highlightEdge: h } = ui.getState();
+    const ring = app.getState().input.ringLngLat;
+    const on = mode === 'frontage' && h !== null && h < ring.length;
+    const key = on ? `${h}:${ring.length}:${ring[h]!.join()}` : '';
+    if (key === lit) return;
+    lit = key;
+    src('edge-hover')?.setData(on ? fc([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [ring[h]!, ring[(h + 1) % ring.length]!] } }]) : empty);
+  };
+  const unsubApp = app.subscribe(() => { renderPlot(); renderHighlight(); });
   const unsubUi = ui.subscribe((s, prev) => {
     if (s.mode !== prev.mode) {
       if (s.mode === 'drawing') { map.doubleClickZoom.disable(); setCursor('crosshair'); } else { map.doubleClickZoom.enable(); setCursor(''); cursor = null; }
     }
     renderPlot();
     renderDraft();
+    renderHighlight();
   });
   renderPlot();
 
@@ -208,14 +229,15 @@ export function finishDrawing() {
   if (s.mode !== 'drawing' || s.draft.length < 3) return;
   const input = app.getState().input;
   ui.setState({ plannedSource: null, plannedMatch: null, designId: null });
-  // A road width the user set carries over to the new plot; an example's estimate does not.
-  app.getState().replaceInput({ ...input, ringLngLat: s.draft, frontageEdge: null, roadWidthM: s.roadEstimated ? null : input.roadWidthM, plannedWidthM: null, waterEdges: [], chosenClass: 'auto' });
-  ui.setState({ mode: 'frontage', draft: [], presetId: null, roadEstimated: false });
+  // A new plot asks for its own road side and road width (steps 2 and 3, on the map): nothing carries over, so the
+  // panel never shows the previous plot's numbers.
+  app.getState().replaceInput({ ...input, ringLngLat: s.draft, frontageEdge: null, roadWidthM: null, plannedWidthM: null, waterEdges: [], chosenClass: 'auto' });
+  ui.setState({ mode: 'frontage', draft: [], presetId: null, roadEstimated: false, roadAssumed: false, highlightEdge: null });
 }
 
-/** Stop drawing; the previous plot comes back as it was. */
+/** Stop drawing; the previous plot comes back as it was, and with it the step it was waiting on, if any. */
 export function cancelDrawing() {
-  ui.setState({ mode: 'idle', draft: [] });
+  ui.setState({ mode: stepFor(app.getState().input), draft: [] });
 }
 
 export function undoCorner() {

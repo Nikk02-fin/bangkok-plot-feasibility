@@ -154,6 +154,8 @@ export function attachDims(map: MapLibreMap) {
   };
 
   const set = (next: PlotDims) => {
+    // A new plot (no dimensions before): an edge hovered earlier is not this plot's.
+    if (dims.edges.length === 0 && next.edges.length > 0) { hovered = null; pinned = null; }
     dims = next;
     const f0 = font();
     while (edges.length > next.edges.length) edges.pop()!.el.remove();

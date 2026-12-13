@@ -53,8 +53,8 @@ describe('the heading in every other state', () => {
   });
   it('before there is a verdict, the heading names the next step', () => {
     expect(verdictPending(compute({ ...base, ringLngLat: ll([[0, 0], [40, 40], [40, 0], [0, 40]]) }))).toBe('Outline crosses itself: drag a corner back.');
-    expect(verdictPending(compute({ ...base, roadWidthM: null }))).toBe('Road width: set it above.');
-    expect(verdictPending(compute({ ...base, frontageEdge: null }))).toBe('Road edge: click it on the map.');
+    expect(verdictPending(compute({ ...base, roadWidthM: null }))).toBe('Road width: pick it on the map, or set it above.');
+    expect(verdictPending(compute({ ...base, frontageEdge: null }))).toBe('Pick the road side on the map.');
     expect(verdictPending(compute({ ...base, ringLngLat: [] }))).toBe('Draw a plot, or pick an example.');
   });
 });

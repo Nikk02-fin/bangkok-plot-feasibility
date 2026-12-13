@@ -14,6 +14,7 @@ import { NO_DIMS, plotDims } from './labels';
 import { PITCH_MAX, RESET_BEARING, RESET_PITCH } from './nav';
 import { toLngLat } from '../compute';
 import { areaM2 } from '../geo/project';
+import { MapGuide } from './MapGuide';
 import { NavControls } from './NavControls';
 import { registerMap } from './snapshot';
 import { designMesh } from '../geo/mesh';
@@ -336,6 +337,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         {noGl && <output className="map-off">3D map unavailable: this browser has WebGL switched off. Every number in the panel still works.</output>}
       </div>
       {mapRef && <NavControls map={mapRef} onReset={() => resetRef.current()} />}
+      {mapRef && <MapGuide map={mapRef} />}
     </>
   );
 }
