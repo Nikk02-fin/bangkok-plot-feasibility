@@ -9,6 +9,8 @@ import type { MapTokens } from '../ui/tokens';
 import { BASEMAP_SOURCE, basemapStyle, dataUrl, registerPmtiles } from './basemap';
 import { attachDraw } from './draw';
 import { needsBack, PIN_BELOW_ZOOM, pinAt } from './finder';
+import { attachLabelPills } from './labelPills';
+import { plotLabels } from './labels';
 import { RESET_BEARING, RESET_PITCH } from './nav';
 import { NavControls } from './NavControls';
 import { designMesh } from '../geo/mesh';
@@ -138,6 +140,16 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       cleanups.push(app.subscribe(showStrip));
       showStrip();
       map.addLayer(three); // the subject draws over the labels; context massing stays under them
+      // The app's own labels on the 3D: pills over everything, upright to the viewer (DESIGN.md).
+      const pills = attachLabelPills(map);
+      cleanups.push(pills.destroy);
+      const showLabels = () => {
+        const { result, input } = app.getState();
+        const { mode, designId } = ui.getState();
+        const picked = result.designs.find((x) => x.id === designId) ?? result.designs[0];
+        const data = mode === 'drawing' ? { type: 'FeatureCollection' as const, features: [] } : plotLabels(result, input, picked?.sizeClass);
+        pills.set(data);
+      };
       cleanups.push(attachDraw(map, t, firstLabel));
 
       // Envelope: a new mesh per result. Hidden while a new outline is being drawn.
@@ -215,12 +227,12 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         three.setDesign(d && result.origin ? [designMesh(d.floors, result.origin)] : null);
       };
       const onResult = (s: AppState, prev: AppState) => {
-        if (s.result !== prev.result) { showEnvelope(); clearUnderPlot(); showDesign(); }
+        if (s.result !== prev.result) { showEnvelope(); clearUnderPlot(); showDesign(); showLabels(); }
         if (s.input.ringLngLat !== prev.input.ringLngLat) updateFinder();
       };
       const onUi = (s: UiState, prev: UiState) => {
-        if (s.mode !== prev.mode) { showEnvelope(); clearUnderPlot(); updateFinder(); showDesign(); }
-        if (s.designId !== prev.designId) { showDesign(); showEnvelope(); }
+        if (s.mode !== prev.mode) { showEnvelope(); clearUnderPlot(); updateFinder(); showDesign(); showLabels(); }
+        if (s.designId !== prev.designId) { showDesign(); showEnvelope(); showLabels(); }
         if (s.frameRequest !== prev.frameRequest) frame(1200);
         if (s.modelledHeights !== prev.modelledHeights) map.setPaintProperty('site-estimated', 'fill-extrusion-height', s.modelledHeights ? HEIGHT_MODELLED : HEIGHT_DEFAULT);
       };
@@ -228,6 +240,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       resetRef.current = () => frame(900, RESET_BEARING);
       showEnvelope();
       showDesign();
+      showLabels();
       frame(0);
       updateFinder();
 

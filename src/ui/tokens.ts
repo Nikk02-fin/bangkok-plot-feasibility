@@ -21,6 +21,8 @@ export interface MapTokens {
   plotFillOpacity: number;
   label: string;
   labelHalo: string;
+  /** The app's own labels on the 3D (edges, setbacks, sky plane): Graphite, darker than the street names. */
+  plotLabel: string;
 }
 
 export const ACCENT = '#0d7480';
@@ -65,5 +67,5 @@ export const MAP: MapTokens = {
   measured: '#fbfcfd', estimated: '#e7ecee', measuredOpacity: 1, estimatedOpacity: 0.72,
   light: { color: '#ffffff', intensity: 0.22, azimuth: 200, polar: 50 },
   envelope: ACCENT, envelopeOpacity: 0.55, envelopeEdge: '#06464e', plotLine: ACCENT, plotFillOpacity: 0.12,
-  label: '#4d5d64', labelHalo: '#f7f9fa',
+  label: '#4d5d64', labelHalo: '#f7f9fa', plotLabel: '#1f3038',
 };

@@ -76,7 +76,7 @@ export interface Result {
 
 const same = (a: Pt, b: Pt) => a[0] === b[0] && a[1] === b[1];
 /** Local metres back to lng/lat, the inverse of toLocal for its origin. */
-function toLngLat(ring: Ring, origin: [number, number]): [number, number][] {
+export function toLngLat(ring: Ring, origin: [number, number]): [number, number][] {
   const kx = 111320 * Math.cos((origin[1] * Math.PI) / 180);
   return ring.map(([x, y]) => [origin[0] + x / kx, origin[1] + y / 110574]);
 }
