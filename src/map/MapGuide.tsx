@@ -166,7 +166,8 @@ export function MapGuide({ map }: { map: MapLibreMap }) {
     if (!step) { focusedFor.current = null; return; }
     if (!at || focusedFor.current === step) return;
     focusedFor.current = step;
-    card.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    // preventScroll: focusing would scroll the map's container to the card and shift the whole map under the user.
+    card.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
   }, [step, at]);
   if (!step) return null;
   return (

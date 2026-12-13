@@ -210,7 +210,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         map.setFilter('site-measured', ['all', building, ['!=', ['get', 'height_source'], 'estimate'], keep] as never);
         map.setFilter('site-flat', ['all', building, keep] as never);
       };
-      const frame = (duration: number, bearing = map.getBearing()) => {
+      const frame = (duration: number, bearing = map.getBearing(), pitch = ui.getState().view === '2d' ? 0 : RESET_PITCH) => {
         const ring = app.getState().input.ringLngLat;
         if (ring.length < 2) return;
         const [a, b, c, d] = bbox(ring);
@@ -219,12 +219,12 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         const { clientWidth: w, clientHeight: h } = map.getContainer();
         const cam = map.cameraForBounds([[a, b], [c, d]], {
           padding: { top: Math.round(h * framing.headroom), bottom: Math.round(h * 0.14) + framing.bottomPx, left: Math.round(w * 0.3), right: Math.round(w * 0.18) },
-          pitch: ui.getState().view === '2d' ? 0 : RESET_PITCH, bearing, maxZoom: 17.6,
+          pitch, bearing, maxZoom: 17.6,
         });
         if (!cam) return;
         const top = envelopeTopM(app.getState().result.mesh);
         const zoom = (cam.zoom ?? 16) - (top > TALL_M ? Math.log2(top / TALL_M) * 0.4 : 0);
-        const target = { center: cam.center, zoom, pitch: ui.getState().view === '2d' ? 0 : RESET_PITCH, bearing };
+        const target = { center: cam.center, zoom, pitch, bearing };
         // Reduced motion: the camera cuts to the plot instead of flying (the state change is the same).
         const still = duration === 0 || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
         if (still) map.jumpTo(target); else map.flyTo({ ...target, duration, essential: true });
@@ -282,20 +282,28 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       // 2D / 3D (candidate's call, 13 Dec). 2D is a true plan view: pitch 0 and the pitch locked at 0, so no gesture,
       // key or button can tilt it (rotation still works); buildings and the design lie flat, the envelope is hidden.
       // 3D brings back the last 3D camera.
-      let last3d: maplibregl.CameraOptions | null = null;
-      const applyView = (view: '2d' | '3d') => {
+      // A switch keeps the centre, zoom and bearing; only the pitch changes (3D: the last 3D pitch, or 60; 2D: 0).
+      // The plot is framed only when it is not fully on screen after the switch (candidate's rule, 13 Dec).
+      let last3dPitch = RESET_PITCH;
+      const plotOnScreen = () => {
+        const ring = app.getState().input.ringLngLat;
+        const { clientWidth: w, clientHeight: h } = map.getCanvas();
+        return ring.length < 3 || ring.every((p) => { const q = map.project(p); return q.x >= 0 && q.y >= 0 && q.x <= w && q.y <= h; });
+      };
+      const applyView = (view: '2d' | '3d', initial = false) => {
         const flat = view === '2d';
         for (const id of ['site-estimated', 'site-measured', three.id]) map.setLayoutProperty(id, 'visibility', flat ? 'none' : 'visible');
         for (const id of ['site-flat', 'design-footprint']) map.setLayoutProperty(id, 'visibility', flat ? 'visible' : 'none');
         if (flat) {
-          if (map.getMaxPitch() > 0) last3d = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+          if (map.getMaxPitch() > 0 && !initial) last3dPitch = map.getPitch();
           map.stop();
           map.setMaxPitch(0);
         } else {
           map.setMaxPitch(PITCH_MAX);
-          if (last3d) map.jumpTo(last3d); else frame(0);
+          map.jumpTo({ pitch: last3dPitch });
         }
         map.getContainer().classList.toggle('is-plan', flat);
+        if (!initial && !plotOnScreen()) frame(600, map.getBearing(), flat ? 0 : last3dPitch);
       };
       const onView = (s: UiState, prev: UiState) => { if (s.view !== prev.view) applyView(s.view); };
       cleanups.push(app.subscribe(onResult), ui.subscribe(onUi), ui.subscribe(onView));
@@ -303,8 +311,8 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       showEnvelope();
       showDesign();
       showLabels();
+      if (ui.getState().view === '2d') applyView('2d', true); // a 2D link opens flat, framed flat
       frame(0);
-      if (ui.getState().view === '2d') applyView('2d'); // a 2D link: the framed 3D camera is kept for the way back
       updateFinder();
 
       fetch(dataUrl('site.geojson'))

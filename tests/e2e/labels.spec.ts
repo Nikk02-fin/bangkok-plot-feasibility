@@ -1,8 +1,8 @@
 // Dimensions on the map (candidate's call, 13 Dec), the way an architect dimensions a drawing: lengths along the edges,
 // no boxes and no leader lines, never over a corner handle or each other (3 examples, zoom 16 to 19); the setback
 // written once on the dashed building line; the detail on hover; nothing below zoom 16; fading while a corner is
-// dragged; gone while drawing. 2D / 3D: a true plan view that no gesture can tilt, and the way back to the last 3D
-// camera, in the link.
+// dragged; gone while drawing. 2D / 3D: a true plan view that no gesture can tilt, back to the last 3D pitch where the
+// map is, in the link.
 import { expect, test, type Page } from '@playwright/test';
 import { LIVE_DOWN_MESSAGE, liveDown } from './live';
 import { openTab, rowValue } from './panel';
@@ -127,7 +127,7 @@ test('dimensions fade while a corner is dragged, and come back after', async ({ 
   await expect.poll(() => layer.evaluate((e) => Number(getComputedStyle(e).opacity))).toBe(1);
 });
 
-test('2D is a true plan view: ctrl-drag, shift+arrows and the tilt buttons leave the pitch at 0; rotation still works; 3D brings the last camera back; the mode is in the link', async ({ page }) => {
+test('2D is a true plan view: ctrl-drag, shift+arrows and the tilt buttons leave the pitch at 0; rotation still works; 3D returns to the last 3D pitch where the map is; the mode is in the link', async ({ page }) => {
   await example(page, 'L-shaped site on Sukhumvit, near Soi 53/1');
   const cam = () => page.evaluate(() => { const m = window.__feasibility!.map; return { pitch: m.getPitch(), bearing: m.getBearing(), zoom: m.getZoom() }; });
   // Ctrl-drag from open ground (a dimension's text takes its own pointer events), first in 3D: it tilts there.
@@ -171,12 +171,14 @@ test('2D is a true plan view: ctrl-drag, shift+arrows and the tilt buttons leave
   await expect(page.getByRole('button', { name: /^Tilt up/ })).toHaveAttribute('aria-disabled', 'true');
   await page.getByRole('button', { name: /^Tilt up/ }).click({ force: true }); // aria-disabled: Playwright would wait for it
   expect((await cam()).pitch, 'tilt button').toBe(0);
-  // 3D brings back the last 3D camera.
+  // Back to 3D: the last 3D pitch; the bearing and zoom stay as they were in 2D (the candidate's rule, 13 Dec).
+  const flat = await cam();
   await page.getByRole('button', { name: '3D view', exact: true }).click();
+  await page.waitForFunction(() => !window.__feasibility!.map.isMoving());
   const back = await cam();
   expect(back.pitch).toBeCloseTo(before.pitch, 1);
-  expect(back.bearing).toBeCloseTo(before.bearing, 1);
-  expect(back.zoom).toBeCloseTo(before.zoom, 2);
+  expect(back.bearing).toBeCloseTo(flat.bearing, 1);
+  expect(back.zoom).toBeCloseTo(flat.zoom, 2);
   await expect(page).not.toHaveURL(/m=2d/);
   // A 2D link opens in 2D.
   const link = `${page.url().split('#')[0]}${WORKED}&m=2d`;
