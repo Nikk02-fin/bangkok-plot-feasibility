@@ -8,7 +8,7 @@ export type ThreeLayer = maplibregl.CustomLayerInterface & {
   setEnvelope(m: EnvelopeMesh | null): void;
   setDesign(floors: EnvelopeMesh[] | null): void;
   /** For tests: triangles in the envelope, frames drawn, envelope updates and when the last one arrived. */
-  stats(): { envelopeTriangles: number; frames: number; envelopeSets: number; lastEnvelopeAt: number };
+  stats(): { envelopeTriangles: number; frames: number; envelopeSets: number; lastEnvelopeAt: number; dashedTopSegments: number };
 };
 
 
@@ -51,6 +51,10 @@ export function createThreeLayer(id: string, c: ThreeColours): ThreeLayer {
 
   const envMat = new THREE.MeshLambertMaterial({ color: c.envelope, transparent: true, opacity: c.envelopeOpacity, depthWrite: false, side: THREE.DoubleSide });
   const edgeMat = new THREE.LineBasicMaterial({ color: c.envelopeEdge });
+  // A space with no height rule is drawn flat at the tallest design: its top outline is dashed, so it never reads
+  // as a limit (the candidate's call, 13 Dec).
+  const dashMat = new THREE.LineDashedMaterial({ color: c.envelopeEdge, dashSize: 2, gapSize: 1.4 });
+  let topEdges: THREE.LineSegments | null = null;
   const designMat = new THREE.MeshLambertMaterial({ color: c.design });
   let envelope: THREE.Mesh | null = null;
   let edges: THREE.LineSegments | null = null;
@@ -90,7 +94,7 @@ export function createThreeLayer(id: string, c: ThreeColours): ThreeLayer {
       frames++;
     },
     stats() {
-      return { envelopeTriangles: envelope ? (envelope.geometry.getIndex()?.count ?? 0) / 3 : 0, frames, envelopeSets, lastEnvelopeAt };
+      return { envelopeTriangles: envelope ? (envelope.geometry.getIndex()?.count ?? 0) / 3 : 0, frames, envelopeSets, lastEnvelopeAt, dashedTopSegments: topEdges ? topEdges.geometry.getAttribute('position').count / 2 : 0 };
     },
     setEnvelope(m) {
       envelopeSets++;
@@ -98,12 +102,31 @@ export function createThreeLayer(id: string, c: ThreeColours): ThreeLayer {
       if (!m || m.indices.length === 0) {
         if (envelope) { group.remove(envelope); envelope.geometry.dispose(); envelope = null; }
         if (edges) { group.remove(edges); edges.geometry.dispose(); edges = null; }
+        if (topEdges) { group.remove(topEdges); topEdges.geometry.dispose(); topEdges = null; }
       } else {
         if (!origin || origin[0] !== m.origin[0] || origin[1] !== m.origin[1]) { origin = m.origin; updateModel(origin); }
         if (envelope) toGeometry(m, envelope.geometry);
         else { envelope = new THREE.Mesh(toGeometry(m), envMat); envelope.renderOrder = 2; group.add(envelope); }
         if (edges) { group.remove(edges); edges.geometry.dispose(); }
-        edges = new THREE.LineSegments(new THREE.EdgesGeometry(envelope.geometry, 20), edgeMat);
+        if (topEdges) { group.remove(topEdges); topEdges.geometry.dispose(); topEdges = null; }
+        const all = new THREE.EdgesGeometry(envelope.geometry, 20);
+        if (m.flatTopM === undefined) {
+          edges = new THREE.LineSegments(all, edgeMat);
+        } else {
+          // Split the outline: segments along the flat top dashed, the rest solid.
+          const p = all.getAttribute('position').array as Float32Array;
+          const solid: number[] = [], dashed: number[] = [];
+          for (let k = 0; k < p.length; k += 6) {
+            const onTop = Math.abs(p[k + 2]! - m.flatTopM) < 1e-3 && Math.abs(p[k + 5]! - m.flatTopM) < 1e-3;
+            (onTop ? dashed : solid).push(...p.subarray(k, k + 6));
+          }
+          all.dispose();
+          const geo = (a: number[]) => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(a, 3));
+          edges = new THREE.LineSegments(geo(solid), edgeMat);
+          topEdges = new THREE.LineSegments(geo(dashed), dashMat);
+          topEdges.computeLineDistances();
+          group.add(topEdges);
+        }
         group.add(edges);
       }
       map?.triggerRepaint();

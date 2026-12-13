@@ -9,7 +9,11 @@ import { dForHeight, type Envelope } from './envelope';
 import type { Pt, Ring } from './project';
 
 /** Triangle mesh in metres: x east, y north, z up, relative to origin [lng, lat]. */
-export interface EnvelopeMesh { positions: Float32Array; indices: Uint32Array; origin: [number, number] }
+export interface EnvelopeMesh {
+  positions: Float32Array; indices: Uint32Array; origin: [number, number];
+  /** Set when the space has no height rule and is drawn flat at this height: the 3D dashes its top outline. */
+  flatTopM?: number;
+}
 
 /** Points this close to the crease (metres) count as on it. */
 const ON_CREASE_M = 1e-9;
@@ -30,11 +34,14 @@ function withCrease(ring: Ring, env: Envelope, dc: number | null): Ring {
   return out;
 }
 
-export function envelopeMesh(env: Envelope, origin: [number, number]): EnvelopeMesh {
+export function envelopeMesh(env: Envelope, origin: [number, number], topM?: number): EnvelopeMesh {
   const pos: number[] = [];
   const idx: number[] = [];
   const vert = (x: number, y: number, z: number) => { pos.push(x, y, z); return pos.length / 3 - 1; };
-  const dc = env.capM === null ? null : dForHeight(env.capM, env.roadWidthM);
+  const dc = env.capM === null || !env.skyPlane ? null : dForHeight(env.capM, env.roadWidthM);
+  // No sky plane and no cap: the space has no top of its own; it is drawn flat at `topM` (the tallest design).
+  const noSkyPlane = !env.skyPlane;
+  const heightAt = (p: Pt) => Math.min(env.heightAtM(p), topM ?? Infinity);
 
   for (const poly of env.footprint) {
     const rings = poly.map((r) => withCrease(r, env, dc));
@@ -48,7 +55,7 @@ export function envelopeMesh(env: Envelope, origin: [number, number]): EnvelopeM
       for (const p of ring) { xy.push(p); flat.push(p[0], p[1]); }
     });
     const bottom = xy.map(([x, y]) => vert(x, y, 0));
-    const top = xy.map((p) => vert(p[0], p[1], env.heightAtM(p)));
+    const top = xy.map((p) => vert(p[0], p[1], heightAt(p)));
     const side = xy.map((p) => {
       if (dc === null) return 0;
       const s = env.dAt(p) - dc;
@@ -66,7 +73,7 @@ export function envelopeMesh(env: Envelope, origin: [number, number]): EnvelopeM
         const sa = env.dAt(pa) - dc!, sb = env.dAt(pb) - dc!;
         const t = sa / (sa - sb);
         const p: Pt = [pa[0] + t * (pb[0] - pa[0]), pa[1] + t * (pb[1] - pa[1])];
-        v = vert(p[0], p[1], env.heightAtM(p));
+        v = vert(p[0], p[1], heightAt(p));
         split.set(key, v);
       }
       return v;
@@ -114,7 +121,7 @@ export function envelopeMesh(env: Envelope, origin: [number, number]): EnvelopeM
       }
     });
   }
-  return { positions: new Float32Array(pos), indices: new Uint32Array(idx), origin };
+  return { positions: new Float32Array(pos), indices: new Uint32Array(idx), origin, ...(noSkyPlane && topM !== undefined && env.capM === null ? { flatTopM: topM } : {}) };
 }
 
 /** Gap under each floor's top, so stacked floors read as floors. */

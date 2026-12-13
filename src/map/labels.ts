@@ -33,7 +33,10 @@ export function plotLabels(r: Result, _i: AppInput, sizeClass?: SizeClass): Plot
   const add = (p: [number, number], text: string, kind: LabelKind) => out.push({ type: 'Feature', properties: { text, kind }, geometry: { type: 'Point', coordinates: at(p) } });
 
   const sky = skyPlaneHeightM(L.setbackRoadM, w);
-  const skyLine = `sky plane ${m(sky)} at the building line${L.heightCapM !== null ? `, ${L.heightCapM} m limit` : ''}`;
+  const tallest = Math.max(0, ...r.designs.filter((d) => d.sizeClass === cls).map((d) => d.heightM));
+  const skyLine = !L.skyPlane
+    ? L.heightCapM !== null ? `sky plane off, ${L.heightCapM} m limit` : `No height rule: shown up to ${m(tallest)}`
+    : `sky plane ${m(sky)} at the building line${L.heightCapM !== null ? `, ${L.heightCapM} m limit` : ''}`;
   const roadSetback = L.stripDepthM > 0
     ? `setback ${m(L.setbackRoadM)}: ${m(L.stripDepthM)} planned road (no building) + ${m(L.setbackRoadM - L.stripDepthM)}`
     : `setback ${m(L.setbackRoadM)}`;

@@ -8,10 +8,10 @@ import type { ClassLimits, EngineInput, InputProblem, RuleId, RuleRow } from './
 /** Definitions of the size classes. They cannot be switched off. */
 export const FIXED_RULES: readonly RuleId[] = ['bma.highrise', 'bma.xl'];
 /**
- * Rules that stay on whatever the switches say: with the sky plane off a high-rise has no height limit at all, and
- * the allowed space has no top to draw (M8 review). It is still listed with the rules.
+ * Rules that stay on whatever the switches say. Empty: the sky plane was locked in the M8 review, then unlocked by
+ * the candidate's call; with it off the allowed space is drawn flat up to the tallest design (src/compute.ts).
  */
-export const LOCKED_RULES: readonly RuleId[] = ['bma.skyplane'];
+export const LOCKED_RULES: readonly RuleId[] = [];
 
 const EPS = 1e-9;
 /** Whole square metres or spaces, rounded up: a requirement is never rounded in the owner's favour. */
@@ -153,7 +153,7 @@ export function classLimits(i: EngineInput): [ClassLimits, ClassLimits] {
     maxGfaM2: lowCap.m2, gfaBinding: lowCap.id,
     heightCapM: rule('bma.highrise').value,
     setbackRoadM: fromLine(road).m, setbackNeighbourM: nb.m,
-    setbackRoadRule: fromLine(road).rule, setbackNeighbourRule: nb.rule, stripDepthM: strip,
+    setbackRoadRule: fromLine(road).rule, setbackNeighbourRule: nb.rule, stripDepthM: strip, skyPlane: isOn(i, 'bma.skyplane'),
   };
 
   // High class: high-rise or extra-large (MR 33).
@@ -178,7 +178,7 @@ export function classLimits(i: EngineInput): [ClassLimits, ClassLimits] {
     maxGfaM2: roadOk ? highCap.m2 : 0, gfaBinding: roadOk ? highCap.id : 'mr33.road10',
     heightCapM: null,
     setbackRoadM: fromLine(hRoad).m, setbackNeighbourM: hNb.m,
-    setbackRoadRule: fromLine(hRoad).rule, setbackNeighbourRule: hNb.rule, stripDepthM: strip,
+    setbackRoadRule: fromLine(hRoad).rule, setbackNeighbourRule: hNb.rule, stripDepthM: strip, skyPlane: isOn(i, 'bma.skyplane'),
   };
   return [low, high];
 }

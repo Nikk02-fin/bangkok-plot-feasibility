@@ -212,8 +212,8 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
   const storeys = lead.floors.filter((f) => f.level > 0).length;
   out.height = make({
     id: 'height', label: 'Height', value: lead.heightM, unit: 'm',
-    formula: `${storeys} ${storeys === 1 ? 'floor' : 'floors'} × ${m(o.floorToFloorM)} = ${m(lead.heightM)} to the roof deck, + ${m(lead.rooftopM)} rooftop rooms (our assumption) = ${m(lead.heightM + lead.rooftopM)}. ${lead.sizeClass === 'low' ? `Low-rise limit: under ${HIGH_RISE_M} m to the roof deck.` : 'Every floor under the sky plane: 2 × (distance from the road + road width).'}`,
-    ruleId: lead.sizeClass === 'low' ? 'bma.highrise' : 'bma.skyplane', binds: !reachesCap,
+    formula: `${storeys} ${storeys === 1 ? 'floor' : 'floors'} × ${m(o.floorToFloorM)} = ${m(lead.heightM)} to the roof deck, + ${m(lead.rooftopM)} rooftop rooms (our assumption) = ${m(lead.heightM + lead.rooftopM)}. ${lead.sizeClass === 'low' ? `Low-rise limit: under ${HIGH_RISE_M} m to the roof deck.` : L.skyPlane ? 'Every floor under the sky plane: 2 × (distance from the road + road width).' : 'No height rule: the sky plane is switched off.'}`,
+    ruleId: lead.sizeClass === 'low' ? 'bma.highrise' : 'bma.skyplane', binds: !reachesCap && L.skyPlane,
     toggles: lead.sizeClass === 'high' ? switchable(['bma.skyplane']) : [],
   });
 

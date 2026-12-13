@@ -15,8 +15,12 @@ export interface Envelope {
   sizeClass: SizeClass;
   footprint: MultiPoly;
   capM: number | null;
-  /** min(sky plane, cap) at p, d measured from the frontage line. */
+  /** The sky plane shapes the space; false when the user switched it off (then only the cap limits height). */
+  skyPlane: boolean;
+  /** min(sky plane, cap) at p, d measured from the frontage line; with no sky plane and no cap, Infinity. */
   heightAtM(p: Pt): number;
+  /** Distance into the plot where the sky plane reaches height h: the cut for a floor at h. -Infinity with no sky plane. */
+  dFor(h: number): number;
   /** Signed distance from the frontage line, positive into the plot. */
   dAt(p: Pt): number;
   /** The frontage line: a point on it and the unit normal pointing into the plot. */
@@ -35,7 +39,7 @@ export function dForHeight(h: number, roadWidthM: number): number {
 }
 
 /** Envelope from explicit per-edge distances: buildEnvelope's core, also used by the fixture tests. */
-export function envelopeFromDistances(plot: PlotGeom, distM: number[], sizeClass: SizeClass, capM: number | null): Envelope {
+export function envelopeFromDistances(plot: PlotGeom, distM: number[], sizeClass: SizeClass, capM: number | null, skyPlane = true): Envelope {
   const { ring, frontageEdge, roadWidthM } = plot;
   const a = ring[frontageEdge] ?? [0, 0];
   const b = ring[(frontageEdge + 1) % Math.max(ring.length, 1)] ?? [1, 0];
@@ -47,11 +51,13 @@ export function envelopeFromDistances(plot: PlotGeom, distM: number[], sizeClass
     sizeClass,
     footprint: insetPerEdge(ring, distM),
     capM,
+    skyPlane,
     dAt,
     heightAtM: (p) => {
-      const sky = skyPlaneHeightM(dAt(p), roadWidthM);
+      const sky = skyPlane ? skyPlaneHeightM(dAt(p), roadWidthM) : Infinity;
       return capM === null ? sky : Math.min(sky, capM);
     },
+    dFor: (h) => (skyPlane ? dForHeight(h, roadWidthM) : -Infinity),
     frontage: { a, u, n },
     roadWidthM,
   };
@@ -60,5 +66,5 @@ export function envelopeFromDistances(plot: PlotGeom, distM: number[], sizeClass
 /** plot.ring must be normalised; frontageEdge indexes that ring. */
 export function buildEnvelope(plot: PlotGeom, limits: ClassLimits): Envelope {
   const distM = plot.ring.map((_, i) => Math.max(i === plot.frontageEdge ? limits.setbackRoadM : limits.setbackNeighbourM, plot.edgeMinM?.[i] ?? 0));
-  return envelopeFromDistances(plot, distM, limits.sizeClass, limits.heightCapM);
+  return envelopeFromDistances(plot, distM, limits.sizeClass, limits.heightCapM, limits.skyPlane);
 }

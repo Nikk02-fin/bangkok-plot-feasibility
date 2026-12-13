@@ -43,12 +43,21 @@ describe('2. a large building by height (BMA ข้อ 5 (101)): 15 m and higher
   });
 });
 
-describe('4. the sky plane cannot be switched off', () => {
-  it('a link that lists it is ignored, and no popover offers its switch', () => {
+describe('4. the sky plane switch works (candidate\'s call: unlocked, drawn flat up to the tallest design)', () => {
+  it('off: the switch is offered, the space has no top of its own and is drawn flat and dashed at the tallest design', async () => {
+    const { plotLabels } = await import('../../src/map/labels');
+    const on = at(16, WORKED);
+    expect(Object.values(derivations(compute(on), on)).flatMap((x) => x!.toggles)).toContain('bma.skyplane');
     const i = at(16, WORKED, { options: { ...DEFAULT_OPTIONS, disabledRules: ['bma.skyplane'] } });
-    expect(isOn(compute(i).engine, 'bma.skyplane')).toBe(true);
-    const d = derivations(compute(at(16, WORKED)), at(16, WORKED));
-    expect(Object.values(d).flatMap((x) => x!.toggles)).not.toContain('bma.skyplane');
+    const r = compute(i);
+    expect(isOn(r.engine, 'bma.skyplane')).toBe(false);
+    expect(r.limits[1].skyPlane).toBe(false);
+    const tallest = Math.max(...r.designs.filter((d) => d.sizeClass === 'high').map((d) => d.heightM));
+    expect(r.mesh!.flatTopM).toBe(tallest);
+    expect(Math.max(...Array.from(r.mesh!.positions).filter((_, k) => k % 3 === 2))).toBeCloseTo(tallest, 3); // Float32 vertex buffer
+    expect(compute(on).mesh!.flatTopM).toBeUndefined();
+    expect(plotLabels(r, i).features[0]!.properties.text).toContain(`No height rule: shown up to ${tallest} m`);
+    for (const d of r.designs) expect(checkDesign(d, r, i).filter((c) => c.status === 'fail')).toEqual([]);
   });
 });
 

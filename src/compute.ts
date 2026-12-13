@@ -146,7 +146,6 @@ export function compute(input: AppInput): Result {
   const plot: PlotGeom | null = ring && frontageEdge !== null && validRoad(input.roadWidthM)
     ? { ring, frontageEdge, roadWidthM: input.roadWidthM, ...(edgeMinM ? { edgeMinM } : {}) } : null;
   const envelope = ready && plot ? buildEnvelope(plot, chosen) : null;
-  const mesh = envelope ? envelopeMesh(envelope, origin) : null;
   // Both classes' allowed spaces for the designs (the chosen one is reused).
   const envOf = (c: ClassLimits) => (plot && c.allowed ? (c === chosen && envelope ? envelope : buildEnvelope(plot, c)) : null);
   const envelopes: [Envelope | null, Envelope | null] = plot && ready ? [envOf(limits[0]), envOf(limits[1])] : [null, null];
@@ -155,7 +154,14 @@ export function compute(input: AppInput): Result {
     : { designs: [], alsoConsidered: [], noBuilding: null };
   // The design that reaches the most floor area leads (the verdict names it); ties keep the generator's order.
   set.designs.sort((a, b) => b.gfaM2 - a.gfaM2);
-  const meshOf = (e: Envelope | null) => (e === null ? null : e === envelope ? mesh : envelopeMesh(e, origin));
+  // With the sky plane switched off a high-rise has no height rule: its space is drawn flat at the tallest design.
+  const topOf = (e: Envelope) => {
+    if (e.skyPlane || e.capM !== null) return undefined;
+    const hs = set.designs.filter((d) => d.sizeClass === e.sizeClass).map((d) => d.heightM);
+    return hs.length ? Math.max(...hs) : 3 * input.options.floorToFloorM;
+  };
+  const mesh = envelope ? envelopeMesh(envelope, origin, topOf(envelope)) : null;
+  const meshOf = (e: Envelope | null) => (e === null ? null : e === envelope ? mesh : envelopeMesh(e, origin, topOf(e)));
 
   return {
     problems, plotAreaM2, ratioPlotAreaM2, stripAreaM2, plannedWidthM, zone,

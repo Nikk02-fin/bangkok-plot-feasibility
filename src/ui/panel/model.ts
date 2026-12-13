@@ -134,7 +134,7 @@ export function groups(r: Result, i: AppInput): Group[] {
   ].join('');
   const env = r.envelopes[lead.sizeClass === 'low' ? 0 : 1];
   const range = env ? heightRange({ ...r, envelope: env }) : null;
-  const heightOf = lead.sizeClass === 'low' ? HIGH_RISE_M : range?.backM ?? null;
+  const heightOf = lead.sizeClass === 'low' ? HIGH_RISE_M : L.skyPlane ? range?.backM ?? null : null;
   const park = parkingMin(eng, lead.gfaM2, a.big.avgUnitM2 >= 60 && a.big.units !== null ? a.big.units : 0, lead.heightM);
   const parkCalc = park.binding === 'bma.park120' ? `1 space per ${rule('bma.park120').value} m²`
     : park.binding === 'bma.park60' ? `1 space per ${rule('bma.park60').value} m² of office`
@@ -144,7 +144,7 @@ export function groups(r: Result, i: AppInput): Group[] {
     rows: [
       { id: 'floorArea', label: 'Floor area', calc: floorCalc, value: m2(lead.gfaM2), limit: capped, action: 'why',
         bar: { used: lead.gfaM2, of: L.maxGfaM2, note: `${Math.round((lead.gfaM2 / Math.max(1, L.maxGfaM2)) * 100)} % of allowed` } },
-      { id: 'height', label: 'Height', calc: `${plural(n, 'floor')} × ${m1(i.options.floorToFloorM)}`, value: m1(lead.heightM), limit: !capped, action: 'why',
+      { id: 'height', label: 'Height', calc: `${plural(n, 'floor')} × ${m1(i.options.floorToFloorM)}${L.skyPlane ? '' : lead.sizeClass === 'high' ? ', no height rule (sky plane off)' : ', sky plane off'}`, value: m1(lead.heightM), limit: !capped && L.skyPlane, action: 'why',
         bar: heightOf ? { used: lead.heightM, of: heightOf, note: lead.sizeClass === 'low' ? `${HIGH_RISE_M} m limit` : `sky plane limit: ${m1(heightOf)} at rear` } : null },
       { id: 'parking', label: 'Parking', calc: `${parkCalc}, ${lead.parking.placement === 'basement' ? 'below ground' : 'in the podium'}`, value: plural(lead.parking.spaces, 'space'), limit: false, action: 'why', bar: null },
     ],

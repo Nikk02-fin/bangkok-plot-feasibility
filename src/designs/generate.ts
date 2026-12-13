@@ -9,7 +9,7 @@ import type { AppInput } from '../compute';
 import { PARKING_M2_PER_SPACE, ROOF_CORE_M2, ROOFTOP_M } from '../engine/assumptions';
 import { openSpaceMin, permeableMin } from '../engine/limits';
 import type { ClassLimits, EngineInput, RuleId, RuleRow, SizeClass } from '../engine/types';
-import { dForHeight, type Envelope, type PlotGeom } from '../geo/envelope';
+import { type Envelope, type PlotGeom } from '../geo/envelope';
 import { clipFromFrontage } from '../geo/plates';
 import { areaM2, type MultiPoly } from '../geo/project';
 import { parkingFor } from './parking';
@@ -63,7 +63,7 @@ export function cutFront(env: Envelope, mp: MultiPoly, capM2: number): MultiPoly
 
 /** Rooftop structures of `rooftopM` fit on this plate under the sky plane (BMA ข้อ 5 (7), recheck R3). */
 export function rooftopFits(env: Envelope, plate: MultiPoly, topM: number, rooftopM: number): boolean {
-  return areaM2(clipFromFrontage(env, plate, dForHeight(topM + rooftopM, env.roadWidthM))) >= ROOF_CORE_M2;
+  return areaM2(clipFromFrontage(env, plate, env.dFor(topM + rooftopM))) >= ROOF_CORE_M2;
 }
 
 interface StackSpec { fromLevel: number; needM2: number; f2f: number; use: FloorUse; plate(topM: number): MultiPoly; exact: boolean }
@@ -112,7 +112,7 @@ function build(ctx: Ctx, env: Envelope, limits: ClassLimits, shape: Shape): Desi
   // gives the same plate as cutting each floor's plate by the limit, at one clip a floor.
   const capFp = cached(ctx, `${shape.sizeClass}:cover:${maxCover}`, () => cutFront(env, env.footprint, maxCover));
   const towerFp = cached(ctx, `${shape.sizeClass}:tower:${maxCover}`, () => cutFront(env, env.footprint, Math.min(Math.floor(ctx.ratioPlotAreaM2 * TOWER_PLATE_SHARE), maxCover)));
-  const under = (fp: MultiPoly) => (top: number) => (env.capM !== null && top >= env.capM ? [] : clipFromFrontage(env, fp, dForHeight(top, env.roadWidthM)));
+  const under = (fp: MultiPoly) => (top: number) => (env.capM !== null && top >= env.capM ? [] : clipFromFrontage(env, fp, env.dFor(top)));
   const fullPlate = under(capFp);
   const upperPlate = shape.platesFor === 'tower' ? under(towerFp) : fullPlate;
   // Basements stay off enough ground for the planted, permeable share of the open space (Plan ข้อ 17 para 3

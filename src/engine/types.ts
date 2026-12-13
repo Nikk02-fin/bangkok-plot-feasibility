@@ -50,6 +50,8 @@ export interface ClassLimits {
   /** Rule ids that set the two setbacks; null when that rule is switched off. */
   setbackRoadRule: RuleId | null;
   setbackNeighbourRule: RuleId | null;
+  /** The sky plane (BMA ข้อ 49) shapes this class's space; false when the user switched it off. */
+  skyPlane: boolean;
 }
 
 export interface RuleRow {

@@ -136,3 +136,17 @@ test('none of it navigates: one navigation, one history entry', async ({ page })
   expect(page.url()).toContain('rt=120');
   expect(page.url()).toContain('tab=rules');
 });
+
+test('the sky plane switched off in the Height popover: the space goes flat, its top dashed, labelled "No height rule"', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => window.__feasibility!.map.jumpTo({ zoom: 18 }));
+  expect(await page.evaluate(() => window.__feasibility!.three.stats().dashedTopSegments)).toBe(0);
+  await row(page, 'Height').click();
+  const sw = why(page).getByRole('switch', { name: /Apply: Sky plane/ });
+  await sw.uncheck();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__feasibility!.three.stats().dashedTopSegments > 0);
+  await expect(page.locator('.plot-label-road')).toContainText(/No height rule: shown up to [\d.]+ m/);
+  await expect(page.locator('[data-row="Height"] .row-calc')).toContainText('no height rule (sky plane off)');
+  await expect(page).toHaveURL(/off=bma\.skyplane/);
+});

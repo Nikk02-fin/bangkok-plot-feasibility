@@ -1,7 +1,7 @@
 // Spec 2.4: where a floor with its top at topM is legal. Empty at or above the class cap (exclusive);
 // otherwise the footprint on the far side of the line d = topM / k - W, k the sky-plane slope.
 import { clip } from './clip';
-import { dForHeight, type Envelope } from './envelope';
+import { type Envelope } from './envelope';
 import type { MultiPoly } from './project';
 
 /** Footprint where d >= dMin (dMin in metres from the frontage line). */
@@ -27,5 +27,5 @@ export function clipFromFrontage(env: Envelope, fp: MultiPoly, dMin: number): Mu
 export function plateAt(env: Envelope, topM: number): MultiPoly {
   if (!Number.isFinite(topM)) return [];
   if (env.capM !== null && topM >= env.capM) return [];
-  return clipFromFrontage(env, env.footprint, dForHeight(topM, env.roadWidthM));
+  return clipFromFrontage(env, env.footprint, env.dFor(topM));
 }
