@@ -7,7 +7,7 @@ import { CONFIDENCE } from './tokens';
 export function RulesTable() {
   const rows = useApp((s) => s.result.rows).filter((r) => r.applies && r.enabled && r.id !== 'bma.highrise' && r.id !== 'bma.xl');
   return (
-    <>
+    <div className="rules-tab">
       <table className="rules">
         <thead><tr><th>Rule</th><th>Allowed</th><th>Clause</th></tr></thead>
         <tbody>
@@ -22,6 +22,6 @@ export function RulesTable() {
       </table>
       <p className="legend"><span><ConfidenceMark level="high" />{CONFIDENCE.high.word}</span><span><ConfidenceMark level="medium" />{CONFIDENCE.medium.word}</span></p>
       <p className="fineprint">{PLAN_NAME} Zone block traced by us, approximate.</p>
-    </>
+    </div>
   );
 }

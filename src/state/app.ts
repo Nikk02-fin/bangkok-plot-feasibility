@@ -10,7 +10,7 @@ import plannedRoads from '../../data/site/planned-roads.json';
 import { plannedRoadFor, type PlannedMatch, type PlannedRoad } from '../site/planned';
 import { PRESETS, type Preset } from '../site/presets';
 import { createAppStore, type AppState } from './store';
-import { encodeHash, readLink } from './url';
+import { encodeHash, readLink, type TabId } from './url';
 
 export function presetInput(p: Preset, keep?: Pick<AppInput, 'type' | 'options' | 'withinStation500m'>): AppInput {
   return {
@@ -51,12 +51,14 @@ export interface UiState {
   plannedMatch: PlannedMatch | null;
   /** The figure whose "why this number" popover is open. */
   why: FigureId | null;
+  /** The panel tab on screen (in the share link when it is not Answer). */
+  tab: TabId;
 }
 export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
   modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false, designId: null,
   plannedSource: fromLink?.plannedWidthM !== undefined && fromLink?.plannedWidthM !== null ? 'typed' : null, plannedMatch: null,
-  why: null,
+  why: null, tab: link.kind === 'ok' ? link.tab : 'answer',
 }));
 
 /** Fly the camera back to the plot, framed, pitch 60. */
@@ -82,12 +84,13 @@ export function syncLink(): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const write = () => {
     timer = null;
-    const h = encodeHash(app.getState().input);
+    const h = encodeHash(app.getState().input, ui.getState().tab);
     if (h !== location.hash) history.replaceState(null, '', h);
   };
   if (ui.getState().linkNote) write(); // an unreadable link is replaced, so a reload or a copy does not repeat it
   const unsub = app.subscribe((s, prev) => { if (s.input !== prev.input && timer === null) timer = setTimeout(write, 400); });
-  return () => { unsub(); if (timer) clearTimeout(timer); };
+  const unsubUi = ui.subscribe((s, prev) => { if (s.tab !== prev.tab && timer === null) timer = setTimeout(write, 400); });
+  return () => { unsub(); unsubUi(); if (timer) clearTimeout(timer); };
 }
 
 /**

@@ -1,6 +1,11 @@
-/* Design tokens: direction A, "Slate survey" (dealt palette cool-white-slate, type Geist). Picked 2026-12-12. */
-@import '@fontsource-variable/geist/index.css';
-@import '@fontsource/geist-mono/400.css';
+/* Design tokens: "The Slate Survey". Type: IBM Plex Sans Thai for text (Thai clauses in the same family), IBM Plex
+   Mono for numeric values only; self-hosted through Fontsource and bundled by Vite (no CDN: CSP font-src 'self'). */
+@import '@fontsource/ibm-plex-sans-thai/400.css';
+@import '@fontsource/ibm-plex-sans-thai/500.css';
+@import '@fontsource/ibm-plex-sans-thai/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
 
 :root {
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
@@ -9,7 +14,7 @@
 
   --bg: #f7f9fa; --surface: #ecf0f2; --panel: #ffffff; --ink: #1f3038; --muted: #5d6c73; --line: #dbe2e5;
   --accent: #0d7480; --accent-soft: #dcecee; --accent-ink: #ffffff;
-  --font-sans: 'Geist Variable', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans Thai', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --radius-s: 6px; --radius-m: 10px; --tracking-head: -0.02em; --kicker-tracking: 0.08em;
 
   /* Status: never the accent, never colour alone (pair with a glyph and a word). Mirrors STATUS in tokens.ts. */

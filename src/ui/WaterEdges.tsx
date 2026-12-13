@@ -26,8 +26,7 @@ export function WaterEdges() {
     app.getState().setInput({ waterEdges: v === 'none' ? rest : [...rest, { edge, wide: v === 'wide' }].sort((a, b) => a.edge - b.edge) });
   };
   return (
-    <details className="water">
-      <summary>Edges on a canal or river{water.length ? `: ${water.length} marked` : ''}</summary>
+    <div className="water">
       <ul className="water-list">
         {ring.map((_, k) => {
           if (k === frontage) return null;
@@ -46,7 +45,7 @@ export function WaterEdges() {
           );
         })}
       </ul>
-      <p className="field-note">MR 55 ข้อ 42. Only an edge that faces public water; the road edge is never one.</p>
-    </details>
+      <p className="more-note-text">Setback from public water: 3 m under 10 m wide, 6 m at 10 m or wider (MR 55 ข้อ 42). The road edge is never a water edge.</p>
+    </div>
   );
 }

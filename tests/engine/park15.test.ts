@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { compute, type AppInput } from '../../src/compute';
 import { DEFAULT_OPTIONS } from '../../src/engine/assumptions';
 import { classLimits, parkingMin } from '../../src/engine/limits';
-import { verdict } from '../../src/ui/verdict';
+import { verdictLine } from '../../src/ui/panel/model';
 
 const base = { plotAreaM2: 2400, frontageM: 40, type: 'condo' as const, withinStation500m: false, options: DEFAULT_OPTIONS };
 
@@ -36,6 +36,6 @@ describe('bma.park15road6', () => {
     const KX = 111320 * Math.cos((O[1] * Math.PI) / 180);
     const ring = ([[0, 0], [40, 0], [40, 60], [0, 60]] as [number, number][]).map(([x, y]) => [O[0] + x / KX, O[1] + y / 110574] as [number, number]);
     const i: AppInput = { ringLngLat: ring, frontageEdge: 0, roadWidthM: 5.9, type: 'condo', withinStation500m: false, options: DEFAULT_OPTIONS, chosenClass: 'auto' };
-    expect(verdict(compute(i), i)).toMatch(/^An? \d+-storey condo fits here, as a low-rise[a-z ]*\. Road under 6 m: a car park of 15 or more spaces is not allowed here, so it stays at or under 2,000 m²\.$/);
+    expect(verdictLine(compute(i), i)).toMatch(/^Condo low-rise[a-z ]*\. Limited by road under 6 m: car park under 15 spaces, up to 2,000 m²\.$/);
   });
 });

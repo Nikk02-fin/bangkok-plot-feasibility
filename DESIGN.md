@@ -31,46 +31,46 @@ colors:
   map-place-label: "#4d5d64"
 typography:
   headline:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
     fontSize: "28px"
     fontWeight: 500
     lineHeight: 1.15
     letterSpacing: "-0.02em"
   stat:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
     fontSize: "20px"
     fontWeight: 500
     lineHeight: 1.45
     letterSpacing: "-0.02em"
     fontFeature: "tnum"
   title:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 500
     lineHeight: 1.45
   body:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.45
   small:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
     fontSize: "12.5px"
     fontWeight: 400
     lineHeight: 1.45
   caption:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.45
   kicker:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Thai, system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 600
     lineHeight: 1.45
     letterSpacing: "0.08em"
   mono:
-    fontFamily: "Geist Mono, ui-monospace, monospace"
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.45
@@ -150,7 +150,7 @@ components:
 
 A surveyor's plate laid over the real city. The map is quiet ground: pale slate earth, white streets, every neighbouring building a soft, untextured block. On that ground one thing is coloured: the plot and the space the law allows above it, in a single slate teal. The client should read the subject first and the city second, and every number beside it should feel measured, not marketed.
 
-The mood is calm and serious, the register of a feasibility memo rather than a sales deck. Panels are white paper with hairline rules; figures are set in tabular Geist at a modest size; the only shouting is the teal envelope. Status is always spelled out (a glyph and a word), never left to colour, because a planner will screenshot this and a print or a colour-blind reader must still get "Fail".
+The mood is calm and serious, the register of a feasibility memo rather than a sales deck. The panel is white paper with one line, under its tabs; text is IBM Plex Sans Thai and numbers are tabular IBM Plex Mono; the only shouting is the teal envelope. Status is always spelled out (a glyph and a word), never left to colour, because a planner will screenshot this and a print or a colour-blind reader must still get "Fail".
 
 Rejected, by the candidate's review of the M2 site: a busy basemap full of restaurant labels in two languages, labels drawn under the 3D massing, an envelope that reads as a thin blue sliver, every building the same flat grey with no depth, and a camera that opens too far out.
 
@@ -194,24 +194,27 @@ A cool, nearly colourless slate ground with one teal subject and three status hu
 
 ## Typography
 
-**Sans:** Geist Variable (fallback system-ui). **Mono:** Geist Mono, for the build hash only.
+**Sans:** IBM Plex Sans Thai (400, 500, 600; fallback system-ui), for all text, Thai clauses included, so "ข้อ 17" sits in the same family as the English around it. **Mono:** IBM Plex Mono (400, 500, 600), for numeric values only: the plot area, the sellable area and units, each row's value, the road width, the sum in "why this number", tab counts and the build hash. A unit after a number (m², m, spaces) drops back to the sans at 62 % size. Both are self-hosted woff2 (Fontsource, bundled by Vite): no font CDN, so the CSP's `font-src 'self'` and the no-third-party rule hold (M7.1, the candidate's call).
 
-One family, set small and level. Hierarchy comes from weight 500 against 400 and from the uppercase kicker, not from big size jumps; every figure uses tabular numerals so columns of square metres line up.
+Hierarchy comes from weight 600 against 400 and from size steps between the verdict, the large figures and the rows; every number is tabular so columns of square metres line up.
 
 ### Hierarchy
-- **Headline** (500, 28px, 1.15, -0.02em): the panel title, "Zone ย.10, plot 2,203 m²".
-- **Stat** (500, 20px, tabular, -0.02em): the four headline figures (floor area, height, setback, open space).
-- **Title** (500, 16px): the road width input value.
-- **Body** (400, 14px, 1.45): panel copy, problems, toolbar text.
+- **Hero figure** (Plex Mono 600, 30px): sellable area and units, side by side on a soft grey panel.
+- **Plot area** (Plex Mono 600, 26px): the panel header.
+- **Verdict** (600, 19px, -0.01em): a plain label, "Up to 15 storeys, 48 m"; one 14px line under it in Graphite.
+- **Row** (400, 15px; value Plex Mono 600, 16px; calculation 12.5px Graphite): the Answer tab's rows.
+- **Body** (400, 14px, 1.45): problems, toolbar text, More tab notes.
 - **Small** (400, 12.5px): buttons, chips, table cells, labels.
 - **Caption** (400, 12px): labels over figures, clauses, legend lines. Multi-line notes use Small (12.5px), never smaller.
 - **Kicker** (600, 12px, uppercase, 0.08em, teal): retired from screens (an eyebrow over a heading); kept for print only.
 
 ## Layout
 
-A fixed app frame, no page scroll: the report layout (picked on 12 Dec; the hero option is kept only as `docs/screens/layout-1.png`). A 48 px header (brand as the page's h1, zone badge, place, copy link, build hash), banners stacked under it, then two columns: the map stage (60 %) and the feasibility memo (40 %, white paper, scrolls on its own). The memo reads top down: plot line, verdict (24 px, two lines reserved), plot facts between hairlines, building type and road on one row with the common widths below, then 1 How big, 2 How tall, 3 What it might look like, and the rules with their clauses last. At 1440 x 900 all three answers sit above the fold; the rules never do.
+A fixed app frame, no page scroll: the report layout (picked on 12 Dec; the hero option is kept only as `docs/screens/layout-1.png`). A 48 px header (brand, zone badge, place, copy link, build hash), banners stacked under it, then two columns: the map stage and the panel (44 %, at least 440 px, white paper, scrolls on its own). The panel (M7.1, matched to the candidate's mockup panel-v7) reads top down: "Your plot" with a small outline of the plot, its area large, then frontage · zone · the street it faces; two equal-width plain dropdowns, Building and Road width (common widths, or type your own); then the tabs Answer | Designs (count) | Rules (count) | More, equal width with a teal underline, sticky as the panel scrolls, and in the share link. Answer: the verdict label and its line, the sellable and units pair, then the rows grouped Building / Open space and setbacks / Bonus options, each row a button that opens "why this number" beside the panel, over the map, never on the numbers. At 1280 x 720 the header, both dropdowns, the tabs, the verdict and the sellable and units pair show without scrolling.
 
-Floating cards sit 16 px in from the map's edges: the plot toolbar top left (300 px), map controls top right, the neighbour-heights chip bottom left (40 px up, clear of the attribution), problems bottom centre, "Back to my plot" top centre. Spacing runs on a 4 px base (4, 8, 12, 16, 24, 32, 48); memo padding is 24 px top and 32 px sides; answer sections are separated by a hairline and 16 px. The camera frames the plot low in the view with half the height left above it, and backs off further for a tall envelope.
+**The One Line Rule.** The tab bar is the panel's only line. Rows, groups and sections are separated by spacing (18 px above a group heading, 9 px row padding), a row's hover is a Paper wash, and tables use a Paper band on alternate rows: no divider lines, no hairlines between rows or sections.
+
+Floating cards sit 16 px in from the map's edges: the plot toolbar top left (300 px), map controls top right, the neighbour-heights chip bottom left (40 px up, clear of the attribution), problems bottom centre, "Back to my plot" top centre. Spacing runs on a 4 px base (4, 8, 12, 16, 24, 32, 48); panel padding is 24 px at the sides; groups are separated by space alone. The camera frames the plot low in the view with half the height left above it, and backs off further for a tall envelope.
 
 ## Elevation & Depth
 
@@ -238,14 +241,23 @@ Quiet, compact, one primary per surface.
 - **Quiet** (no border; pressed state on Teal Wash): the example plot list.
 - Focus: 2 px teal outline, 2 px offset. Disabled: 45 % opacity.
 
-### Road chips and input
-Pills (3 x 10 px, hairline border) for 6, 8, 10, 12, 16, 18 and 30 m; pressed is solid teal. The number input beside them is 84 px wide in Title size. An example's road width carries an amber "estimate" tag until the user sets one.
+### Dropdowns
+Two plain boxes, equal width, 40 px tall, 7 px radius, a #d3d8db border and a chevron. Building is a native select. Road width is an ARIA combobox: type any width, or open the list of common widths (4 to 40 m); the value in Plex Mono with "m" after it. An example's road width carries an amber "estimate" tag beside the label until the user sets one.
 
-### Stat cards
-Plate Grey blocks (10 px radius, 12 x 16 px): Small label in Graphite, Stat figure, Caption note that names the rule or the reason.
+### Tabs
+Four equal columns; the open tab in ink 600 with a 2 px Slate Teal underline over the panel's one line; counts in a small Plate Grey pill. Arrow keys, Home and End move between tabs.
+
+### Answer rows
+A full-width button: the label (15 px) with its calculation underneath (12.5 px Graphite), the value right-aligned in Plex Mono, then a teal "Why ›". A "Limit" tag (teal on Teal Wash) marks the row whose rule limits the plot. A 4 px used-against-allowed meter where the comparison means something: floor area against the allowance, height against the sky plane or 23 m, open space required against provided; teal when full, Graphite otherwise. Hover: a Paper wash across the row.
+
+### Sellable and units
+Two cells on one Paper panel (8 px radius): label, the figure large in Plex Mono, its basis ("50 % of floor area", "at 35 m² each"), "Why ›".
+
+### Why this number
+White, 8 px radius, ambient shadow, 356 px, opened beside the panel over the map at the height of its row (a bottom sheet on a phone): the label and value, the sum on a Paper block (arithmetic in Plex Mono), the rule, "Limiting rule for this plot" in Pass Green when it binds, the source and clause with "Open page N (PDF)", then the switches.
 
 ### Rules table
-Fixed layout, hairline rules, Small text: parameter with its confidence mark, the permitted value with a teal-wash "binding" tag where it binds, the Thai clause in Caption, underlined with a hairline.
+Fixed layout, no rules between rows, alternate rows on a Paper band, Small text: parameter with its confidence mark, the permitted value with a teal-wash "binding" tag where it binds, the Thai clause in Caption.
 
 ### Map cards
 White, 10 px radius, hairline border, 12 px padding, ambient shadow: the plot toolbar (draw, examples, drawing instructions with Finish, Undo corner and Cancel) and the heights legend (translucent white at 94 %, collapsed to one line until opened). Problem cards carry a full border and a wash, never a side bar: errors on Link Error Wash (#fdecec) with its rule (#efc2be), actions on Teal Wash. Problems with the road show at the road field, not on the map.
@@ -268,3 +280,6 @@ The envelope in Slate Teal at 55 % opacity with Envelope Edge crease lines, draw
 - **Don't** put shadows on anything attached to the frame (header, banners, panel).
 - **Don't** convey pass or fail by colour alone, or in teal.
 - **Don't** use em dashes in any copy.
+- **Don't** draw divider lines in the panel: the tab bar is its only line (The One Line Rule).
+- **Don't** write narrative sentences in the interface ("fits here", "is what stops it"). Copy is plain factual labels: "Up to 15 storeys, 48 m", "Limited by floor area ratio (FAR 8)", "Required ≥ 768 m² · This design 1,560 m²". Instructions and errors name the problem and the fix in as few words. Counts agree with their number: "1 floor", "2 floors".
+- **Don't** set words in mono: Plex Mono is for numeric values only.

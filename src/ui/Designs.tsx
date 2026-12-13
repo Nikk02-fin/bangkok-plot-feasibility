@@ -10,6 +10,7 @@ import { formatArea, formatM } from './format';
 import { Fig } from './Why';
 import { areaM2 } from '../geo/project';
 import { StatusMark } from './Status';
+import { plural } from './panel/model';
 
 const KIND = { pass: 'pass', fail: 'fail', confirm: 'caution' } as const;
 const USE = { parking: 'Parking', residential: 'Homes', office: 'Offices', lobby: 'Lobby and homes' } as const;
@@ -39,7 +40,7 @@ function Checklist({ items }: { items: CheckItem[] }) {
         <li key={c.rule + c.label} className={`check check-${c.status}`}>
           <StatusMark kind={KIND[c.status]} />
           <span className="check-label">{c.label}</span>
-          <span className="check-detail">Needs {c.required}; this design: {c.actual}.{c.note ? ` ${c.note}` : ''}</span>
+          <span className="check-detail">Required {c.required} · This design {c.actual}{c.note ? `. ${c.note}` : ''}</span>
           <span className="check-clause">{c.clause}</span>
         </li>
       ))}
@@ -51,7 +52,7 @@ function FloorTable({ d }: { d: Design }) {
   const rows = d.floors.map((f, k) => ({ f, run: d.floors.slice(0, k + 1).reduce((s, x) => s + x.areaM2, 0) }));
   return (
     <details className="floor-table">
-      <summary>Floor by floor: {storeys(d)} above ground{d.floors.some((f) => f.level < 0) ? `, ${d.floors.filter((f) => f.level < 0).length} below` : ''}</summary>
+      <summary>Floor by floor: {plural(storeys(d), 'floor')} above ground{d.floors.some((f) => f.level < 0) ? `, ${d.floors.filter((f) => f.level < 0).length} below` : ''}</summary>
       <table className="rules">
         <thead><tr><th>Floor</th><th>Use</th><th>Area</th><th>Running total</th></tr></thead>
         <tbody>
@@ -72,7 +73,7 @@ function RooftopInput() {
     <label className="assume-field rooftop">Rooftop rooms
       <input type="number" className="assume-input" min={0} max={12} step={0.5} value={v} aria-label="Height of rooftop rooms above the roof deck (m)"
         onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= 0 && n <= 12) app.getState().setInput({ rooftopM: n }); }} /> m
-      <span className="assume-default"> our assumption, default {ROOFTOP_M} m; counted under the sky plane ({rule('bma.rooftop').clause})</span>
+      <span className="assume-default">Our assumption. Default {ROOFTOP_M} m; counted under the sky plane ({rule('bma.rooftop').clause}).</span>
     </label>
   );
 }
@@ -89,8 +90,7 @@ export function Designs() {
   const maxFloors = Math.max(1, ...r.designs.map(storeys));
   if (!d && !r.noBuilding) return null;
   return (
-    <section className="answer answer-memo" aria-labelledby="answer-3">
-      <h2 id="answer-3" className="answer-q"><span className="answer-n">3</span>What it might look like</h2>
+    <section className="designs-tab" aria-label="Designs that fit">
       {r.noBuilding ? (
         <output className="no-building"><StatusMark kind="fail" /> No legal building: {r.noBuilding.reason} ({rule(r.noBuilding.blockedBy).clause})</output>
       ) : d && (
@@ -101,16 +101,22 @@ export function Designs() {
               <button key={x.id} type="button" className="design-tab" aria-pressed={x.id === d.id} onClick={() => ui.setState({ designId: x.id })}>
                 <Elevation d={x} maxArea={maxArea} maxFloors={maxFloors} />
                 <span className="design-name">{x.name}</span>
-                <span className="design-fig">{storeys(x)} floors, {formatM(x.heightM)}</span>
+                <span className="design-fig"><span className="num">{storeys(x)}</span> {storeys(x) === 1 ? 'floor' : 'floors'}, <span className="num">{(Math.round(x.heightM * 10) / 10).toLocaleString('en-US')}</span> m</span>
                 <span className="design-sub">{formatArea(x.gfaM2)}, parking {x.parking.placement === 'basement' ? 'below ground' : 'in the podium'}</span>
               </button>
             ))}
           </fieldset>
           <div className="design-detail" aria-live="polite">
-            <p className="design-summary">
-              {d.name}: {formatArea(d.gfaM2)} of floor area in {storeys(d)} floors to {formatM(d.heightM)}
-              {d.units !== null ? `, about ${d.units.toLocaleString('en-US')} units` : ''}; {d.parking.spaces} parking spaces {d.parking.placement === 'basement' ? 'below ground' : 'on the lower floors'}; {formatArea(d.coverageM2)} of ground covered, of <span data-testid="fig-footprint">{d.id === r.designs[0]?.id ? <Fig id="footprint">{formatArea(inside)}</Fig> : formatArea(inside)}</span> inside the building lines.
-            </p>
+            <h2 className="gtitle design-title">{d.name}</h2>
+            <dl className="design-facts">
+              <div><dt>Floor area</dt><dd className="num">{formatArea(d.gfaM2)}</dd></div>
+              <div><dt>Floors</dt><dd><span className="num">{storeys(d)}</span> above ground{d.floors.some((f) => f.level < 0) ? <>, <span className="num">{d.floors.filter((f) => f.level < 0).length}</span> below</> : ''}</dd></div>
+              <div><dt>Height</dt><dd className="num">{formatM(d.heightM)}</dd></div>
+              {d.units !== null && <div><dt>Units</dt><dd className="num">{d.units.toLocaleString('en-US')}</dd></div>}
+              <div><dt>Parking</dt><dd><span className="num">{d.parking.spaces.toLocaleString('en-US')}</span> {d.parking.spaces === 1 ? 'space' : 'spaces'}, {d.parking.placement === 'basement' ? 'below ground' : 'in the podium'}</dd></div>
+              <div><dt>Ground covered</dt><dd className="num">{formatArea(d.coverageM2)}</dd></div>
+              <div><dt>Inside the building lines</dt><dd className="num" data-testid="fig-footprint">{d.id === r.designs[0]?.id ? <Fig id="footprint">{formatArea(inside)}</Fig> : formatArea(inside)}</dd></div>
+            </dl>
             <Checklist items={checks} />
             <RooftopInput />
             <FloorTable d={d} />
@@ -121,7 +127,7 @@ export function Designs() {
         <div className="also">
           <h3 className="also-title">Also considered</h3>
           <ul className="also-list">
-            {r.alsoConsidered.map((a) => <li key={a.id}><span className="also-name">{a.name}.</span> {a.lostBecause}</li>)}
+            {r.alsoConsidered.map((a) => <li key={a.id}><span className="also-name">{a.name}:</span> {a.lostBecause}</li>)}
           </ul>
         </div>
       )}

@@ -264,7 +264,7 @@
       "label": "Rooftop structures in the height",
       "value": 0,
       "unit": "m",
-      "display": "Height runs to the highest part: rooftop rooms stay under the sky plane",
+      "display": "Height to the highest part: rooftop rooms under the sky plane",
       "condition": "Stair, lift, pump and tank rooms on the roof. The 23 m high-rise test is measured to the roof-deck floor",
       "clause": "BMA ข้อ 5 (7)",
       "source": "bma p. 1",

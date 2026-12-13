@@ -1,8 +1,9 @@
-// Plan M6 step 8, the M6 Check: every headline figure opens "why this number"; a rule switched off in a popover moves the
-// footprint and the 3D; the retention bonus, the parking what-if and a land price each show on screen; and none of it
-// navigates. Worked example: 40 x 60 m, road edge 40 m, 16 m road, condo.
+// Plan M6 step 8, the M6 Check, on the M7.1 panel: every headline figure opens "why this number" beside the panel; a
+// rule switched off in a popover moves the footprint and the 3D; the retention bonus, the parking what-if and a land
+// price each show on screen; and none of it navigates. Worked example: 40 x 60 m, road edge 40 m, 16 m road, condo.
 import { expect, test, type Page } from '@playwright/test';
 import { LIVE_DOWN_MESSAGE, liveDown } from './live';
+import { num, openTab, row, rowValue } from './panel';
 
 test.skip(liveDown(), LIVE_DOWN_MESSAGE);
 
@@ -10,108 +11,128 @@ const O = [100.5724, 13.7363] as const;
 const KX = 111320 * Math.cos((O[1] * Math.PI) / 180);
 const at = (x: number, y: number) => `${(O[0] + x / KX).toFixed(7)},${(O[1] + y / 110574).toFixed(7)}`;
 const WORKED = `#v=1&p=${[at(0, 0), at(40, 0), at(40, 60), at(0, 60)].join(';')}&f=0&w=16&t=condo&c=auto`;
-const n = (s: string) => Number(s.replace(/[^\d.]/g, ''));
 
 async function open(page: Page, hash = WORKED) {
+  await page.addInitScript(() => localStorage.setItem('pf.navHint.v1', '1'));
   await page.goto(`./${hash}`);
   await page.waitForFunction(() => window.__feasibility?.ready === true);
-  await page.getByTestId('nav-hint').getByRole('button', { name: /^Got it/ }).click();
+  await expect(row(page, 'Floor area')).toBeVisible();
 }
-const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 50)))));
 const why = (page: Page) => page.getByTestId('why');
 
-test('every headline figure opens its popover: value, the sum, the clause and source, and Escape returns focus', async ({ page }) => {
+test('every headline figure opens its popover beside the panel: the sum, the rule, the clause and source; Escape returns focus', async ({ page }) => {
   await open(page);
+  const ids = await page.locator('[data-why]').evaluateAll((bs) => bs.map((b) => b.getAttribute('data-why')!));
+  expect(ids).toEqual(expect.arrayContaining(['sellable', 'units', 'floorArea', 'height', 'parking', 'open', 'setback']));
+  const panel = (await page.locator('.panel').boundingBox())!;
   const figs = page.locator('[data-why]');
-  const ids = await figs.evaluateAll((bs) => bs.map((b) => b.getAttribute('data-why')!));
-  expect(ids).toEqual(expect.arrayContaining(['plot', 'frontage', 'setback', 'open', 'floorArea', 'sellable', 'units', 'parking', 'height', 'footprint']));
-  for (const id of ids) {
-    const fig = page.locator(`[data-why="${id}"]`);
+  for (let k = 0; k < (await figs.count()); k++) {
+    const fig = figs.nth(k);
+    const id = await fig.getAttribute('data-why');
     await fig.scrollIntoViewIfNeeded();
     await fig.click();
-    await expect(why(page), id).toBeVisible();
+    await expect(why(page), id!).toBeVisible();
     const formula = await page.getByTestId('why-formula').innerText();
-    expect(formula.length, id).toBeGreaterThan(10);
-    expect(formula, id).not.toMatch(/NaN|undefined|Infinity/);
+    expect(formula.length, id!).toBeGreaterThan(10);
+    expect(formula, id!).not.toMatch(/NaN|undefined|Infinity/);
     const box = (await why(page).boundingBox())!;
-    const vp = page.viewportSize()!;
-    expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= vp.width && box.y + box.height <= vp.height, `${id} popover inside the window`).toBe(true);
+    expect(box.x + box.width, `${id} popover beside the panel, not on it`).toBeLessThanOrEqual(panel.x);
+    expect(box.y >= 0 && box.y + box.height <= page.viewportSize()!.height, `${id} popover inside the window`).toBe(true);
     await page.keyboard.press('Escape');
-    await expect(why(page), id).toHaveCount(0);
-    await expect(fig, id).toBeFocused();
+    await expect(why(page), id!).toHaveCount(0);
+    await expect(fig, id!).toBeFocused();
   }
-  await page.locator('[data-why="floorArea"]').click();
-  await expect(page.getByTestId('why-formula')).toHaveText('2,400 m² x 8 = 19,200 m².');
-  await expect(why(page).getByRole('link', { name: /Bangkok Comprehensive Plan 2556, page 37/ })).toHaveAttribute('href', 'https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf#page=37');
+  await row(page, 'Floor area').click();
+  await expect(page.getByTestId('why-formula')).toHaveText('8 × 2,400 m² = 19,200 m².');
+  await expect(why(page)).toContainText('Limiting rule for this plot.');
+  await expect(why(page).getByRole('link', { name: 'Open page 37 (PDF)' })).toHaveAttribute('href', 'https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf#page=37');
+  await expect(why(page)).toContainText('Bangkok Comprehensive Plan 2556, Plan ข้อ 17 para 3 (1).');
 });
 
 test('switching off MR 33 ข้อ 4 in the setback popover changes the footprint figure and the 3D', async ({ page }) => {
   await open(page);
   const mesh = () => page.evaluate(() => { const m = window.__feasibility!.app.getState().result.mesh!; return Array.from(m.positions).reduce((s, v) => s + Math.abs(v), 0); });
-  const before = { footprint: await page.getByTestId('fig-footprint').innerText(), setback: await page.getByTestId('fig-setback').innerText(), mesh: await mesh() };
-  await page.locator('[data-why="setback"]').click();
+  await openTab(page, 'Designs');
+  const before = { footprint: await page.getByTestId('fig-footprint').innerText(), mesh: await mesh() };
+  await openTab(page, 'Answer');
+  expect(await rowValue(page, 'Setback')).toBe('6 m');
+  await row(page, 'Setback').click();
   const sw = why(page).getByRole('switch', { name: /Apply: High-rise setback/ });
   await expect(sw).toBeChecked();
   await sw.uncheck();
-  await settle(page);
   await expect(sw).not.toBeChecked();
-  const after = { footprint: await page.getByTestId('fig-footprint').innerText(), setback: await page.getByTestId('fig-setback').innerText(), mesh: await mesh() };
-  expect(after.setback).not.toBe(before.setback);
-  expect(n(after.footprint)).toBeGreaterThan(n(before.footprint));
+  await page.keyboard.press('Escape');
+  await expect(row(page, 'Setback from the road')).toBeVisible();
+  expect(await rowValue(page, 'Setback from the road')).not.toBe('6 m');
+  await openTab(page, 'Designs');
+  const after = { footprint: await page.getByTestId('fig-footprint').innerText(), mesh: await mesh() };
+  expect(num(after.footprint)).toBeGreaterThan(num(before.footprint));
   expect(after.mesh).not.toBe(before.mesh);
   await expect(page).toHaveURL(/off=mr33\.setback6/); // the link is written at most every 400 ms
 });
 
-test('192 m³ of rainwater retention raises the floor area to 23,040 m²', async ({ page }) => {
+test('192 m³ of rainwater retention raises the floor area to 23,040 m²; "Try" on the bonus row applies the largest tank', async ({ page }) => {
   await open(page);
-  await page.getByText('Rainwater retention bonus:').click();
-  await page.getByRole('spinbutton', { name: 'Retention volume (m³)' }).fill('47');
-  await expect(page.getByTestId('bonus-line')).toHaveText('Under 48 m³ earns nothing on this plot.');
-  await page.getByRole('spinbutton', { name: 'Retention volume (m³)' }).fill('192');
-  await expect(page.getByTestId('fig-floor-area')).toContainText('23,040 m²');
-  await expect(page.getByTestId('bonus-line')).toHaveText('Earns +20 %: +3,840 m² of floor area (cap +20 %).');
-  await expect(page.getByTestId('far-sum')).toContainText('Rainwater bonus: + 20 % of 19,200 m² = + 3,840 m², 23,040 m² (Plan ข้อ 55).');
-  await page.getByRole('spinbutton', { name: 'Retention volume (m³)' }).fill('500');
-  await expect(page.getByTestId('bonus-line')).toHaveText('Earns +20 %: +3,840 m² of floor area (cap +20 %, reached).');
-  await expect(page.getByTestId('fig-floor-area')).toContainText('23,040 m²');
+  expect(await rowValue(page, 'Rainwater tank, 192 m³')).toBe('+3,840 m²');
+  await openTab(page, 'More');
+  const vol = page.getByRole('spinbutton', { name: 'Retention volume (m³)' });
+  await vol.fill('47');
+  await expect(page.getByTestId('bonus-line')).toHaveText('Under 48 m³: no bonus on this plot.');
+  await vol.fill('192');
+  await expect(page.getByTestId('bonus-line')).toHaveText('+20 %: +3,840 m² of floor area (cap +20 %).');
+  await vol.fill('500');
+  await expect(page.getByTestId('bonus-line')).toHaveText('+20 %: +3,840 m² of floor area (cap +20 %, reached).');
+  await openTab(page, 'Answer');
+  expect(await rowValue(page, 'Floor area')).toBe('23,040 m²');
+  await expect(page.locator('.more-note')).toContainText('rainwater 500 m³');
+  // From a fresh load (a hash-only goto would not reload), "Try" applies the largest useful tank.
+  await page.goto('about:blank');
+  await open(page);
+  await row(page, 'Rainwater tank, 192 m³').click();
+  await expect.poll(() => rowValue(page, 'Floor area')).toBe('23,040 m²');
 });
 
-test('the parking what-if tags the verdict and what it moves', async ({ page }) => {
+test('the parking what-if marks the verdict and what it moves', async ({ page }) => {
   await open(page);
   const verdict = page.getByRole('heading', { level: 1 });
   await expect(verdict).not.toContainText('What-if');
+  await openTab(page, 'More');
   await page.getByRole('switch', { name: /If parking didn't count/ }).check();
-  await expect(verdict).toContainText('What-if, parking not counted:');
-  await expect(page.locator('.answer-facts .tag-whatif')).toHaveCount(2);
-  await expect(page.getByTestId('parking-note')).toContainText('Parking adds');
-  await page.locator('[data-why="floorArea"]').click();
+  await openTab(page, 'Answer');
+  await expect(verdict).toHaveText(/^What-if: up to \d+ storeys/);
+  await expect(page.getByTestId('verdict-line')).toContainText('Parking not counted.');
+  await expect(page.getByTestId('fig-sellable')).toContainText('of 24,000 m² built');
+  await row(page, 'Floor area').click();
   await expect(why(page)).toContainText('"If parking didn\'t count" is on');
 });
 
 test('a land price shows the land cost per sellable m²; the sale fields carry their sourced defaults', async ({ page }) => {
   await open(page);
-  await expect(page.getByTestId('fig-land-cost')).toHaveCount(0);
-  await page.locator('.assume-summary', { hasText: 'Our assumptions' }).click();
+  await expect(row(page, 'Land cost per sellable m²')).toHaveCount(0);
+  await openTab(page, 'More');
   await expect(page.getByText('Default 50 %, conservative: low end of the sourced range (50 to 60 %: Thai feasibility studies, 2016 to 2023).')).toBeVisible();
   await expect(page.getByText('Default 60 %, conservative: low end of the sourced range (60 to 70 %: two samples of Bangkok low-rise condos).')).toBeVisible();
-  await expect(page.getByText(/Default 35 m²: one-bedroom units .* run 26\.5 to 57 m²/)).toBeVisible();
+  await expect(page.getByText(/Default 35 m²\. Range: 26\.5 to 57 m²/)).toBeVisible();
   await page.getByRole('spinbutton', { name: 'Land price (baht per sq wah)' }).fill('2000000');
-  await expect(page.getByTestId('fig-land-cost')).toContainText('Land cost per sellable m²: 125,000 baht');
-  await page.locator('[data-why="landCost"]').click();
-  await expect(page.getByTestId('why-formula')).toHaveText('2,000,000 baht per sq wah / 4 = 500,000 baht per m²; x 2,400 m² = 1,200,000,000 baht; / 9,600 m² sellable = 125,000 baht.');
+  await openTab(page, 'Answer');
+  expect(await rowValue(page, 'Land cost per sellable m²')).toBe('125,000 baht');
+  await row(page, 'Land cost per sellable m²').click();
+  await expect(page.getByTestId('why-formula')).toContainText('2,000,000 baht per sq wah / 4 = 500,000 baht per m²; × 2,400 m² = 1,200,000,000 baht; / 9,600 m² sellable = 125,000 baht.');
 });
 
 test('none of it navigates: one navigation, one history entry', async ({ page }) => {
   await open(page);
   const h0 = await page.evaluate(() => history.length);
-  await page.locator('[data-why="setback"]').click();
+  await row(page, 'Setback').click();
   await why(page).getByRole('switch', { name: /Apply: High-rise setback/ }).uncheck();
   await page.keyboard.press('Escape');
+  await openTab(page, 'More');
   await page.getByRole('switch', { name: /If parking didn't count/ }).check();
-  await page.getByText('Rainwater retention bonus:').click();
   await page.getByRole('spinbutton', { name: 'Retention volume (m³)' }).fill('120');
+  await openTab(page, 'Rules');
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => performance.getEntriesByType('navigation').length)).toBe(1);
   expect(await page.evaluate(() => history.length)).toBe(h0);
   expect(page.url()).toContain('rt=120');
+  expect(page.url()).toContain('tab=rules');
 });

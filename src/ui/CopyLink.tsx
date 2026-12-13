@@ -1,11 +1,11 @@
 // "Copy link": the current input as a link, written now (the address bar's hash lags by up to 400 ms).
 // If the clipboard is refused, the link is shown selected so it can be copied by hand.
 import { useEffect, useRef, useState } from 'react';
-import { app } from '../state/app';
+import { app, ui } from '../state/app';
 import { encodeHash } from '../state/url';
 
 export function shareUrl(): string {
-  return `${location.origin}${location.pathname}${encodeHash(app.getState().input)}`;
+  return `${location.origin}${location.pathname}${encodeHash(app.getState().input, ui.getState().tab)}`;
 }
 
 export function CopyLink() {

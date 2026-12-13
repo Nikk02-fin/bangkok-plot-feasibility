@@ -182,10 +182,10 @@ export function generateDesigns(ctx: Ctx): DesignSet {
   if (highOk) {
     tower = build(ctx, envHigh, high, { id: 'tower', name: 'Tower', sizeClass: 'high', placement: 'basement', platesFor: 'tower' });
     const podium = build(ctx, envHigh, high, { id: 'podium-tower', name: 'Podium + tower', sizeClass: 'high', placement: 'podium', platesFor: 'tower' });
-    if (tower) designs.push(tower); else also.push({ id: 'tower', name: 'Tower', lostBecause: 'Its basements or floors do not fit inside the allowed space on this plot.', rule: 'bma.skyplane' });
-    if (podium) designs.push(podium); else also.push({ id: 'podium-tower', name: 'Podium + tower', lostBecause: 'The parking podium does not fit under the open-space limit on this plot.', rule: 'plan.osr' });
+    if (tower) designs.push(tower); else also.push({ id: 'tower', name: 'Tower', lostBecause: 'Does not fit: basements or floors outside the allowed space.', rule: 'bma.skyplane' });
+    if (podium) designs.push(podium); else also.push({ id: 'podium-tower', name: 'Podium + tower', lostBecause: 'Does not fit: the parking podium breaks the open-space minimum.', rule: 'plan.osr' });
   } else {
-    const why = high.blockedBy ? `Not allowed here: ${label(high.blockedBy)} (${ctx.rows.find((r) => r.id === high.blockedBy)?.value ?? ''}).` : 'The high-rise class has no allowed space on this plot.';
+    const why = high.blockedBy ? `Not allowed: ${label(high.blockedBy).toLowerCase()} (${ctx.rows.find((r) => r.id === high.blockedBy)?.value ?? ''}).` : 'No allowed space for a high-rise.';
     also.push({ id: 'tower', name: 'Tower', lostBecause: why, rule: high.blockedBy });
     also.push({ id: 'podium-tower', name: 'Podium + tower', lostBecause: why, rule: high.blockedBy });
   }
@@ -200,8 +200,8 @@ export function generateDesigns(ctx: Ctx): DesignSet {
       also.push({
         id: 'low-rise-podium', name: 'Low-rise on a parking podium', rule: 'bma.highrise',
         lostBecause: lowP.gfaM2 < lowB.gfaM2
-          ? `Its parking takes ${podiumFloors} of the floors under 23 m, so it holds ${fmt(lowB.gfaM2 - lowP.gfaM2)} m² less than the low-rise block.`
-          : 'It reaches the same floor area as the low-rise block but puts the parking where the homes would get light and air.',
+          ? `${fmt(lowB.gfaM2 - lowP.gfaM2)} m² less than the low-rise block: parking takes ${podiumFloors} of the floors under 23 m.`
+          : 'Same floor area as the low-rise block, with parking on lower floors in place of homes.',
       });
     }
   }
@@ -210,7 +210,7 @@ export function generateDesigns(ctx: Ctx): DesignSet {
     const slab = build(ctx, envHigh, high, { id: 'tower', name: 'Slab', sizeClass: 'high', placement: 'basement', platesFor: 'full', shown: false });
     if (slab) also.push({
       id: 'slab', name: 'Slab on the full plate', rule: null,
-      lostBecause: `It reaches ${fmt(slab.gfaM2)} m² like the tower, in ${slab.floors.filter((f) => f.level > 0).length} floors, but covers ${fmt(slab.coverageM2)} m² of ground against the tower's ${fmt(tower.coverageM2)} m²: less open, planted ground and a longer wall on the street.`,
+      lostBecause: `${fmt(slab.gfaM2)} m² in ${slab.floors.filter((f) => f.level > 0).length} floors, as the tower; ${fmt(slab.coverageM2)} m² of ground covered against ${fmt(tower.coverageM2)} m²: less open, planted ground and a longer street wall.`,
     });
   }
 

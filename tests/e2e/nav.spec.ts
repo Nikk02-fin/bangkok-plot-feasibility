@@ -138,7 +138,7 @@ test('at 1280 x 720 the controls, the hint and the gesture list stay on the map,
   await expect(help).toContainText('Shift + Left and Right Arrow');
   const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
   const map = await box('[data-testid="map"]');
-  const memo = await box('.memo');
+  const memo = await box('.panel');
   const toolbar = await box('.toolbar');
   for (const sel of ['.nav-pad', '.nav-hint', '.nav-help']) {
     const b = await box(sel);

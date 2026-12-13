@@ -16,8 +16,8 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run e2e && npm run audit"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans-thai": "^5.3.1",
     "@protomaps/basemaps": "^5.7.2",
     "clipper2-ts": "3.0.0",
     "earcut": "^3.2.4",

@@ -437,6 +437,19 @@ Rotating or tilting needed Ctrl and a drag, and nothing on screen said so. **Fil
 - [ ] **Step 2:** impeccable audit (keyboard, contrast, responsive), then polish. States from the earlier M7: first load, loading, outside block, crossed outline, no legal building; attribution; assumptions drawer.
 - [ ] **Step 3: Check.** Rerun `orbit.spec.ts` on the full app: at or above 50 fps; update `docs/perf.md`. Screens at 1440 x 900 and 1280 x 720 in `docs/screens/`. Commit: `labels, audit and polish`.
 
+### Task M7.1: The panel, restructured (Sun 13 Dec, the candidate's call after M7 steps 1 and 2)
+
+Matched to the candidate's mockup `~/Desktop/GM-check/panel-v7.html` (reference only, never committed). M7's labels and fixes stay.
+
+- [ ] **Step 1: Type.** IBM Plex Sans Thai for text, IBM Plex Mono for numeric values only, self-hosted woff2 (Fontsource packages, bundled by Vite: no CDN, CSP `font-src 'self'` holds). Thai clauses render in the same family.
+- [ ] **Step 2: Header and fields.** "Your plot" with a small outline of the plot, its area large, then frontage · zone · the street the road edge faces (`data/site/streets.json`, named roads from the committed site file). Two equal-width plain dropdowns: Building (condo, office) and Road width (common widths, or type your own; an ARIA combobox), the "estimate" tag kept.
+- [ ] **Step 3: Tabs.** Answer | Designs (count) | Rules (count) | More, equal width, teal underline; ARIA tabs with arrow keys, Home and End; the open tab is in the share link (`tab=`, default Answer).
+- [ ] **Step 4: Answer.** The verdict as a plain label ("Up to 15 storeys, 48 m"), one line under it (building form, limiting rule, low-rise option); sellable area and units large in one soft grey panel; rows grouped Building (floor area, height, parking) / Open space and setbacks / Bonus options, each with its calculation small underneath, the value right-aligned in mono and "Why ›"; the whole row opens "why this number"; a "Limit" tag on the binding row; thin used-against-allowed bars on floor area, height against the sky plane, open space required against provided; "Click a row to see the law and the calculation". A note opens More when any of its options is off its default.
+- [ ] **Step 5: More, Designs, Rules.** More holds planned width, canal edges, rainwater bonus, parking what-if, our assumptions, land price. Designs and Rules keep their content in the new type and rules.
+- [ ] **Step 6: Why popover** beside the panel over the map, never on the numbers: the sum, the rule, "Limiting rule for this plot" when it binds, the clause with its PDF page link, the switches.
+- [ ] **Step 7: Copy and lines.** Plain factual labels only, swept across the whole UI ("fits here", "is what stops it" and every narrative sentence out); "1 floor", not "1 floors"; no divider lines in the panel except the tab bar. DESIGN.md gains the type, the no-dividers rule and the copy rule.
+- [ ] **Step 8: Check.** At 1280 x 720 the plot header, both dropdowns, the tabs, the verdict and the sellable and units pair show without scrolling; a road change updates everything with no tab switch; e2e for the tabs (roles, arrow keys) and the share link (tab kept); screenshots of all four tabs. Then the impeccable audit again on the new panel, then M7 step 3.
+
 ### Task M8: Harden and break-it (Sun 18:30 to 21:30, S5)
 
 - [ ] **Step 1:** `echo build-m8 > trace/phase`. impeccable harden.

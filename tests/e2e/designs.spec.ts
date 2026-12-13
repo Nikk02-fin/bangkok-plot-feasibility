@@ -3,6 +3,7 @@
 // clearing the planned width restores the old numbers with no reload.
 import { expect, test, type Page } from '@playwright/test';
 import { LIVE_DOWN_MESSAGE, liveDown } from './live';
+import { openTab, pickRoad, rowCalc } from './panel';
 
 test.skip(liveDown(), LIVE_DOWN_MESSAGE);
 
@@ -16,6 +17,7 @@ for (const name of ['Car park off Thong Lo', 'L-shaped car park near Khlong Saen
     await page.goto('./');
     await ready(page);
     await page.getByRole('group', { name: 'Examples' }).getByRole('button', { name }).click();
+    await openTab(page, 'Designs');
     await expect(designs(page).first()).toBeVisible();
     const count = await designs(page).count();
     expect(count).toBeGreaterThanOrEqual(2);
@@ -47,7 +49,11 @@ test('a plot drawn on Soi 39: planned road preset, strip, smaller floor area; cl
   }
   const [ex, ey] = await screen(page, at(8, 0));
   await page.mouse.click(ex, ey);
-  await page.getByRole('button', { name: '10 m', exact: true }).click();
+  await pickRoad(page, 10);
+  // The answer moves with no tab switch: the floor area row reads the ratio area outside the strip.
+  await expect.poll(() => rowCalc(page, 'Floor area')).toContain('plot outside the planned road strip');
+  expect(await page.locator('.more-note').innerText()).toContain('planned width 16 m (preset)');
+  await openTab(page, 'More');
   await expect(page.getByLabel('Planned width (m)')).toHaveValue('16');
   await expect(page.getByText('Preset: road ข 38, Soi Sukhumvit 39, planned 16 m in the 2013 plan.')).toBeVisible();
   await expect(page.getByText(/Planned road strip: 3 m deep/)).toBeVisible();

@@ -112,7 +112,7 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
     const need = param('mr33.road10', 'frontageM');
     out.frontage = make({
       id: 'frontage', label: 'Road edge', value: r.frontageM, unit: 'm',
-      formula: `${m(r.frontageM)} along the edge marked as the road side. A high-rise needs at least ${need} m of plot on the road: ${r.frontageM >= need ? 'it has it' : 'it does not'}.`,
+      formula: `${m(r.frontageM)} road edge; high-rise minimum ${need} m: ${r.frontageM >= need ? 'met' : 'not met'}.`,
       ruleId: 'mr33.road10', binds: r.frontageM < need,
     });
   }
@@ -131,7 +131,7 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
   const byOsr = isOn(eng, 'plan.osr') ? Math.ceil(lead.gfaM2 * rule('plan.osr').value - 1e-9) : 0;
   out.open = make({
     id: 'open', label: 'Open space', value: open.m2, unit: 'm²',
-    formula: `The larger of ${pct(rule('plan.osr').value * 100)} of ${m2(lead.gfaM2)} of floor area = ${m2(byOsr)} (${rule('plan.osr').clause}) and ${pct(rule(lawId).value * 100)} of ${m2(r.ratioPlotAreaM2)} of plot = ${m2(byLaw)} (${rule(lawId).clause}): ${m2(open.m2)}. Half of the open ground must be planted soil (${rule('plan.permeable').clause}).`,
+    formula: `The larger of ${pct(rule('plan.osr').value * 100)} of ${m2(lead.gfaM2)} of floor area = ${m2(byOsr)} (${rule('plan.osr').clause}) and ${pct(rule(lawId).value * 100)} of ${m2(r.ratioPlotAreaM2)} of plot = ${m2(byLaw)} (${rule(lawId).clause}): ${m2(open.m2)}. Planted soil: at least half of the open ground (${rule('plan.permeable').clause}).`,
     ruleId: open.binding, binds: true,
     toggles: switchable(['plan.osr', lawId, 'plan.permeable']), options: ['permeableBase'],
   });
@@ -145,17 +145,17 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
   out.floorArea = make({
     id: 'floorArea', label: 'Floor area', value: lead.gfaM2, unit: 'm²',
     formula: [
-      `${m2(r.ratioPlotAreaM2)} x ${far} = ${m2(base)}`,
+      `${far} × ${m2(r.ratioPlotAreaM2)} = ${m2(base)}`,
       bonus.pct > 0 ? `, + ${shownPct(base, bonus.pct)} % rainwater bonus (${m2(extra)}) = ${m2(base + extra)}` : '',
-      L.maxGfaM2 < base + extra ? `; the ${capLabel} caps it at ${m2(L.maxGfaM2)}` : '',
-      reachesCap ? '.' : `; this ${lead.name.toLowerCase()} reaches ${m2(lead.gfaM2)} before ${lead.sizeClass === 'low' ? `the ${HIGH_RISE_M} m limit` : 'the sky plane'} stops it.`,
+      L.maxGfaM2 < base + extra ? `; capped at ${m2(L.maxGfaM2)} (${capLabel})` : '',
+      reachesCap ? '.' : `; this ${lead.name.toLowerCase()}: ${m2(lead.gfaM2)} (height limit: ${lead.sizeClass === 'low' ? `${HIGH_RISE_M} m` : 'the sky plane'}).`,
     ].join(''),
     ruleId: L.gfaBinding, binds: reachesCap,
     toggles: switchable([L.gfaBinding, ...(o.retentionM3 > 0 ? ['plan.bonus.retention', 'plan.bonus.cap'] : [])]),
     options: [...(strip > 0 ? ['stripInPlotArea' as const] : []), 'parkingCountsInFar'],
     note: whatIf
-      ? `What-if: "If parking didn't count" is on, so its ${m2(lead.parking.areaM2)} is built on top of this floor area. Counting it is the legal reading.`
-      : `Parking counts in this floor area (the legal reading: Plan ข้อ 4 and ข้อ 54, Bangkok announcement ป.281/2535).`,
+      ? `What-if: "If parking didn't count" is on: its ${m2(lead.parking.areaM2)} is built on top of this floor area. Legal reading: parking counts.`
+      : `Parking counts in this floor area (Plan ข้อ 4 and ข้อ 54, Bangkok announcement ป.281/2535).`,
   });
 
   if (o.retentionM3 > 0) {
@@ -164,7 +164,7 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
       id: 'bonus', label: 'Rainwater bonus', value: shownPct(base, bonus.pct), unit: '%',
       formula: steps < 1
         ? `${n(o.retentionM3)} m³ is under 1 m³ per ${RETENTION_M2_PER_M3} m² of plot (${n(Math.ceil(r.plotAreaM2 / RETENTION_M2_PER_M3))} m³ here): no bonus.`
-        : `${n(o.retentionM3)} m³ x ${RETENTION_M2_PER_M3} / ${m2(r.plotAreaM2)} = ${Math.round(steps * 10000) / 10000} x ${rule('plan.bonus.retention').value} % = ${bonus.capped ? `${pct(rule('plan.bonus.retention').value * steps)}, capped at ${rule('plan.bonus.cap').value} %` : `${shownPct(base, bonus.pct)} %`}; ${shownPct(base, bonus.pct)} % of ${m2(base)} = +${m2(extra)}.`,
+        : `${n(o.retentionM3)} m³ × ${RETENTION_M2_PER_M3} / ${m2(r.plotAreaM2)} = ${Math.round(steps * 10000) / 10000} × ${rule('plan.bonus.retention').value} % = ${bonus.capped ? `${pct(rule('plan.bonus.retention').value * steps)}, capped at ${rule('plan.bonus.cap').value} %` : `${shownPct(base, bonus.pct)} %`}; ${shownPct(base, bonus.pct)} % of ${m2(base)} = +${m2(extra)}.`,
       ruleId: bonus.capped ? 'plan.bonus.cap' : 'plan.bonus.retention', binds: bonus.pct > 0,
       toggles: switchable(['plan.bonus.retention', 'plan.bonus.cap']),
       note: 'Energy-saving (ข้อ 56) and below-market housing (ข้อ 52) bonuses are not modelled. No costs.',
@@ -175,7 +175,7 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
   const rest = built - a.big.sellableM2 - lead.parking.areaM2;
   out.sellable = make({
     id: 'sellable', label: i.type === 'condo' ? 'Sellable' : 'Lettable', value: a.big.sellableM2, unit: 'm²',
-    formula: `${m2(built)} built x ${pct(a.big.sharePct)} = ${m2(a.big.sellableM2)}. Of the ${m2(built)}: ${m2(a.big.sellableM2)} to sell, ${m2(lead.parking.areaM2)} of parking, ${rest >= 0 ? `${m2(rest)} for corridors, lifts and plant` : `and the share leaves ${m2(-rest)} short for corridors, lifts and plant: check the assumption`}.`,
+    formula: `${m2(built)} built × ${pct(a.big.sharePct)} = ${m2(a.big.sellableM2)}. Of the ${m2(built)}: ${m2(a.big.sellableM2)} to sell, ${m2(lead.parking.areaM2)} of parking, ${rest >= 0 ? `${m2(rest)} for corridors, lifts and plant` : `${m2(-rest)} short for corridors, lifts and plant: check the share`}.`,
     ruleId: null, binds: false, tag: whatIf ? 'What-if' : 'Assumption',
   });
 
@@ -195,7 +195,7 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
       : `1 space per unit of 60 m² or more: ${n(park.spaces)} spaces`;
   out.parking = make({
     id: 'parking', label: 'Parking', value: lead.parking.spaces, unit: 'spaces',
-    formula: `${parkWhy}; ${n(lead.parking.spaces)} x ${PARKING_M2_PER_SPACE} m² (a space with its share of driveway, our figure) = ${m2(lead.parking.areaM2)}, ${lead.parking.placement === 'basement' ? 'below ground' : 'on the lower floors'}.`,
+    formula: `${parkWhy}; ${n(lead.parking.spaces)} × ${PARKING_M2_PER_SPACE} m² (a space with its share of driveway, our figure) = ${m2(lead.parking.areaM2)}, ${lead.parking.placement === 'basement' ? 'below ground' : 'on the lower floors'}.`,
     ruleId: park.binding, binds: true, toggles: switchable([park.binding, ...PARKING_RULES.filter(off)]),
     options: ['parkingCountsInFar'],
   });
@@ -204,15 +204,15 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
     const perM2 = i.landPriceBahtPerSqWah / M2_PER_SQ_WAH;
     out.landCost = make({
       id: 'landCost', label: 'Land cost per sellable m²', value: a.big.landCostPerSellableM2, unit: 'baht',
-      formula: `${n(i.landPriceBahtPerSqWah)} baht per sq wah / ${M2_PER_SQ_WAH} = ${n(perM2)} baht per m²; x ${m2(r.plotAreaM2)} = ${n(perM2 * r.plotAreaM2)} baht; / ${m2(a.big.sellableM2)} sellable = ${n(a.big.landCostPerSellableM2)} baht.`,
+      formula: `${n(i.landPriceBahtPerSqWah)} baht per sq wah / ${M2_PER_SQ_WAH} = ${n(perM2)} baht per m²; × ${m2(r.plotAreaM2)} = ${n(perM2 * r.plotAreaM2)} baht; / ${m2(a.big.sellableM2)} sellable = ${n(a.big.landCostPerSellableM2)} baht.`,
       ruleId: null, binds: false, tag: 'Assumption', note: 'No construction cost, margin or verdict on the price.',
     });
   }
 
   const storeys = lead.floors.filter((f) => f.level > 0).length;
   out.height = make({
-    id: 'height', label: 'How tall', value: lead.heightM, unit: 'm',
-    formula: `${storeys} floors at ${m(o.floorToFloorM)} floor to floor = ${m(lead.heightM)} to the roof deck, + ${m(lead.rooftopM)} of rooftop rooms (our assumption) = ${m(lead.heightM + lead.rooftopM)}. ${lead.sizeClass === 'low' ? `A low-rise stays under ${HIGH_RISE_M} m to the roof deck.` : 'Every floor stays under the sky plane: 2 x (distance from the road + road width).'}`,
+    id: 'height', label: 'Height', value: lead.heightM, unit: 'm',
+    formula: `${storeys} ${storeys === 1 ? 'floor' : 'floors'} × ${m(o.floorToFloorM)} = ${m(lead.heightM)} to the roof deck, + ${m(lead.rooftopM)} rooftop rooms (our assumption) = ${m(lead.heightM + lead.rooftopM)}. ${lead.sizeClass === 'low' ? `Low-rise limit: under ${HIGH_RISE_M} m to the roof deck.` : 'Every floor under the sky plane: 2 × (distance from the road + road width).'}`,
     ruleId: lead.sizeClass === 'low' ? 'bma.highrise' : 'bma.skyplane', binds: !reachesCap,
     toggles: lead.sizeClass === 'high' ? switchable(['bma.skyplane']) : [],
   });
@@ -221,7 +221,7 @@ function build(r: Result, i: AppInput): Partial<Record<FigureId, Derivation>> {
   const fp = env ? Math.round(areaM2(env.footprint)) : null;
   out.footprint = make({
     id: 'footprint', label: 'Inside the building lines', value: fp ?? 0, unit: 'm²',
-    formula: `${fp !== null ? `The building lines leave ${m2(fp)} of the ${m2(r.plotAreaM2)} plot (${m(L.setbackRoadM)} from the road, ${m(L.setbackNeighbourM)} from the other edges); ` : ''}this ${lead.name.toLowerCase()}'s largest floor covers ${m2(lead.coverageM2)} of it.`,
+    formula: `${fp !== null ? `Inside the building lines: ${m2(fp)} of the ${m2(r.plotAreaM2)} plot (${m(L.setbackRoadM)} from the road, ${m(L.setbackNeighbourM)} from the other edges). ` : ''}Largest floor of this ${lead.name.toLowerCase()}: ${m2(lead.coverageM2)}.`,
     ruleId: L.setbackRoadRule, binds: L.setbackRoadRule !== null,
     toggles: out.setback.toggles,
   });

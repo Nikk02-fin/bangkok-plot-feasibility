@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { latencyBudgetMs } from '../budget';
 import { LIVE_DOWN_MESSAGE, liveDown } from './live';
+import { pickRoad, roadBox } from './panel';
 
 test.skip(liveDown(), LIVE_DOWN_MESSAGE);
 
@@ -44,12 +45,14 @@ test('M4 Check: example plot, road set to 16 m, envelope within 100 ms; a 2 s co
   await page.getByRole('group', { name: 'Examples' }).getByRole('button', { name: 'Car park off Thong Lo' }).click();
   await page.waitForFunction(() => window.__feasibility!.three.stats().envelopeTriangles > 0);
 
-  // Road to 16 m: time from the click to the new envelope reaching the 3D layer.
+  // Road to 16 m: time from the click on "16 m" in the list to the new envelope reaching the 3D layer.
+  await roadBox(page).click();
+  await expect(page.getByRole('option', { name: '16 m', exact: true })).toBeVisible();
   await page.evaluate(() => {
     const w = window as unknown as { __clickAt: number };
     document.addEventListener('click', () => { w.__clickAt = performance.now(); }, { capture: true, once: true });
   });
-  await page.getByRole('button', { name: '16 m', exact: true }).click();
+  await page.getByRole('option', { name: '16 m', exact: true }).click();
   // The first envelope stamped after the click: an earlier update still in flight cannot satisfy the wait.
   const latency = await (await page.waitForFunction(() => {
     const at = (window as unknown as { __clickAt?: number }).__clickAt;
@@ -59,7 +62,7 @@ test('M4 Check: example plot, road set to 16 m, envelope within 100 ms; a 2 s co
   console.log(`M4 CHECK road 16 m: envelope set ${latency.toFixed(1)} ms after the click`);
   expect(latency).toBeGreaterThan(0);
   expect(latency).toBeLessThan(latencyBudgetMs()); // 100 ms here, 400 ms in CI
-  await expect(page.getByRole('spinbutton', { name: 'Road width (m)' })).toHaveValue('16');
+  await expect(roadBox(page)).toHaveValue('16');
   expect((await result(page)).problems).toEqual([]);
 
   // Drag the third corner for 2 s. In the page, count the frames in which the outline changed (one or more
@@ -120,10 +123,10 @@ test('Review Focus 3: a plot drawn at Asok shows the what-if banner and still ge
   await page.waitForFunction(() => !window.__feasibility!.map.isMoving());
   await drawPlot(page, ll(asok, [[-20, -30], [20, -30], [20, 30], [-20, 30]]));
   await expect(page.locator('.toolbar').getByText('Click the edge that faces the road')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Click the edge that faces the road to see what fits.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Road edge: click it on the map.');
   const [ex, ey] = await screen(page, ll(asok, [[0, -30]])[0]!);
   await page.mouse.click(ex, ey);
-  await page.getByRole('button', { name: '16 m', exact: true }).click();
+  await pickRoad(page, 16);
   await expect(page.getByRole('alert').filter({ hasText: 'Outside the traced ย.10-4 block. Rules shown as a what-if.' })).toBeVisible();
   await page.waitForFunction(() => window.__feasibility!.three.stats().envelopeTriangles > 0);
   const r = await result(page);
@@ -136,7 +139,7 @@ test('Review Focus 1: dragging a corner across an edge says so in words and keep
   await page.goto('./');
   await ready(page);
   await page.getByRole('group', { name: 'Examples' }).getByRole('button', { name: 'Car park off Thong Lo' }).click();
-  await page.getByRole('button', { name: '16 m', exact: true }).click();
+  await pickRoad(page, 16);
   await page.waitForFunction(() => window.__feasibility!.three.stats().envelopeTriangles > 0);
   const ring = await page.evaluate(() => window.__feasibility!.app.getState().input.ringLngLat);
   // Corner 1 pushed out across the opposite edge (corner 2 to corner 3): edge 0 now crosses edge 2.
@@ -162,7 +165,7 @@ test('the outline round-trips through the link: reload shows the same plot and r
   await page.goto('./');
   await ready(page);
   await page.getByRole('group', { name: 'Examples' }).getByRole('button', { name: 'Sukhumvit 53 corner site' }).click();
-  await page.getByRole('button', { name: '18 m', exact: true }).click();
+  await pickRoad(page, 18);
   await page.waitForFunction(() => location.hash.includes('w=18'));
   const before = await page.evaluate(() => window.__feasibility!.app.getState().input);
   await page.reload();

@@ -442,7 +442,7 @@
       "refersTo": "button-primary",
       "description": "The one primary action on a surface.",
       "html": "<button class=\"ds-btn ds-btn-primary\">Draw a plot</button>",
-      "css": ".ds-btn { font: 500 12.5px/1.45 \"Geist Variable\", system-ui, sans-serif; padding: 6px 12px; border-radius: 6px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-btn-primary { background: #0d7480; border-color: #0d7480; color: #ffffff; } .ds-btn-primary:hover { background: #0a5f69; } .ds-btn:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); }"
+      "css": ".ds-btn { font: 500 12.5px/1.45 \"IBM Plex Sans Thai\", system-ui, sans-serif; padding: 6px 12px; border-radius: 6px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-btn-primary { background: #0d7480; border-color: #0d7480; color: #ffffff; } .ds-btn-primary:hover { background: #0a5f69; } .ds-btn:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); }"
     },
     {
       "name": "Default Button",
@@ -450,7 +450,7 @@
       "refersTo": "button-default",
       "description": "Secondary actions.",
       "html": "<button class=\"ds-btn\">Copy link</button>",
-      "css": ".ds-btn { font: 500 12.5px/1.45 \"Geist Variable\", system-ui, sans-serif; padding: 6px 12px; border-radius: 6px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-btn:hover { border-color: #0d7480; } .ds-btn:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); }"
+      "css": ".ds-btn { font: 500 12.5px/1.45 \"IBM Plex Sans Thai\", system-ui, sans-serif; padding: 6px 12px; border-radius: 6px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-btn:hover { border-color: #0d7480; } .ds-btn:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); }"
     },
     {
       "name": "Road Chips",
@@ -458,7 +458,7 @@
       "refersTo": "chip-road",
       "description": "Common road widths; pressed is the current width.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip\">8 m</button><button class=\"ds-chip\" aria-pressed=\"true\">16 m</button><button class=\"ds-chip\">18 m</button></div>",
-      "css": ".ds-chips { display: flex; gap: 6px; } .ds-chip { font: 400 12.5px/1.45 \"Geist Variable\", system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 999px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-chip[aria-pressed=\"true\"] { background: #0d7480; border-color: #0d7480; color: #ffffff; } .ds-chip:hover { border-color: #0d7480; } .ds-chip:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-chip:active { transform: translateY(1px); }"
+      "css": ".ds-chips { display: flex; gap: 6px; } .ds-chip { font: 400 12.5px/1.45 \"IBM Plex Sans Thai\", system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 999px; border: 1px solid #dbe2e5; background: #ffffff; color: #1f3038; cursor: pointer; } .ds-chip[aria-pressed=\"true\"] { background: #0d7480; border-color: #0d7480; color: #ffffff; } .ds-chip:hover { border-color: #0d7480; } .ds-chip:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; } .ds-chip:active { transform: translateY(1px); }"
     },
     {
       "name": "Stat Card",
@@ -466,7 +466,7 @@
       "refersTo": "stat-card",
       "description": "A headline figure with the rule that sets it.",
       "html": "<div class=\"ds-stat\"><span class=\"ds-stat-label\">Floor area</span><span class=\"ds-stat-value\">17,622 m²</span><span class=\"ds-stat-note\">FAR 8 : 1</span></div>",
-      "css": ".ds-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 10px; background: #ecf0f2; font-family: \"Geist Variable\", system-ui, sans-serif; color: #1f3038; width: 180px; } .ds-stat-label { font-size: 12.5px; color: #5d6c73; } .ds-stat-value { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-stat-note { font-size: 11px; color: #5d6c73; }"
+      "css": ".ds-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 10px; background: #ecf0f2; font-family: \"IBM Plex Sans Thai\", system-ui, sans-serif; color: #1f3038; width: 180px; } .ds-stat-label { font-size: 12.5px; color: #5d6c73; } .ds-stat-value { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-stat-note { font-size: 11px; color: #5d6c73; }"
     },
     {
       "name": "Status Mark",
@@ -474,7 +474,7 @@
       "refersTo": "pass-green",
       "description": "Pass, fail, to confirm: glyph and word, never colour alone.",
       "html": "<span class=\"ds-status ds-pass\"><b>✓</b> Pass</span> <span class=\"ds-status ds-fail\"><b>✕</b> Fail</span> <span class=\"ds-status ds-caution\"><b>!</b> To confirm</span>",
-      "css": ".ds-status { font: 500 12.5px/1.45 \"Geist Variable\", system-ui, sans-serif; display: inline-flex; gap: 4px; } .ds-pass { color: #3f7d14; } .ds-fail { color: #b42318; } .ds-caution { color: #a15c00; }"
+      "css": ".ds-status { font: 500 12.5px/1.45 \"IBM Plex Sans Thai\", system-ui, sans-serif; display: inline-flex; gap: 4px; } .ds-pass { color: #3f7d14; } .ds-fail { color: #b42318; } .ds-caution { color: #a15c00; }"
     },
     {
       "name": "Tags",
@@ -482,7 +482,7 @@
       "refersTo": "tag-binding",
       "description": "Binding rule and estimate markers.",
       "html": "<span class=\"ds-tag\">binding</span> <span class=\"ds-tag ds-tag-estimate\">estimate</span>",
-      "css": ".ds-tag { font: 500 11px/1.45 \"Geist Variable\", system-ui, sans-serif; padding: 1px 6px; border-radius: 6px; background: #dcecee; color: #0d7480; } .ds-tag-estimate { background: #fbefdc; color: #a15c00; }"
+      "css": ".ds-tag { font: 500 11px/1.45 \"IBM Plex Sans Thai\", system-ui, sans-serif; padding: 1px 6px; border-radius: 6px; background: #dcecee; color: #0d7480; } .ds-tag-estimate { background: #fbefdc; color: #a15c00; }"
     },
     {
       "name": "Map Card",
@@ -490,12 +490,12 @@
       "refersTo": "map-card",
       "description": "A card floating over the map: the plot toolbar.",
       "html": "<div class=\"ds-mapcard\"><button class=\"ds-mapcard-primary\">Draw a plot</button><span class=\"ds-mapcard-label\">or start from an example</span><button class=\"ds-mapcard-quiet\" aria-pressed=\"true\">Car park off Thong Lo</button></div>",
-      "css": ".ds-mapcard { display: flex; flex-direction: column; gap: 8px; width: 300px; padding: 12px; border-radius: 10px; border: 1px solid #dbe2e5; background: #ffffff; box-shadow: 0 6px 24px rgba(31, 48, 56, 0.12); font-family: \"Geist Variable\", system-ui, sans-serif; } .ds-mapcard-primary { font: 500 14px/1.45 inherit; padding: 8px 12px; border-radius: 6px; border: 0; background: #0d7480; color: #fff; cursor: pointer; } .ds-mapcard-primary:hover { background: #0a5f69; } .ds-mapcard-label { font-size: 11px; color: #5d6c73; padding: 2px 8px; } .ds-mapcard-quiet { text-align: left; font: 500 12.5px/1.45 inherit; padding: 4px 8px; border-radius: 6px; border: 0; background: transparent; color: #1f3038; cursor: pointer; } .ds-mapcard-quiet[aria-pressed=\"true\"] { background: #dcecee; color: #06464e; } .ds-mapcard-quiet:focus-visible, .ds-mapcard-primary:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; }"
+      "css": ".ds-mapcard { display: flex; flex-direction: column; gap: 8px; width: 300px; padding: 12px; border-radius: 10px; border: 1px solid #dbe2e5; background: #ffffff; box-shadow: 0 6px 24px rgba(31, 48, 56, 0.12); font-family: \"IBM Plex Sans Thai\", system-ui, sans-serif; } .ds-mapcard-primary { font: 500 14px/1.45 inherit; padding: 8px 12px; border-radius: 6px; border: 0; background: #0d7480; color: #fff; cursor: pointer; } .ds-mapcard-primary:hover { background: #0a5f69; } .ds-mapcard-label { font-size: 11px; color: #5d6c73; padding: 2px 8px; } .ds-mapcard-quiet { text-align: left; font: 500 12.5px/1.45 inherit; padding: 4px 8px; border-radius: 6px; border: 0; background: transparent; color: #1f3038; cursor: pointer; } .ds-mapcard-quiet[aria-pressed=\"true\"] { background: #dcecee; color: #06464e; } .ds-mapcard-quiet:focus-visible, .ds-mapcard-primary:focus-visible { outline: 2px solid #0d7480; outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "The Slate Survey",
-    "overview": "A surveyor's plate laid over the real city. The map is quiet ground: pale slate earth, white streets, every neighbouring building a soft, untextured block. On that ground one thing is coloured: the plot and the space the law allows above it, in a single slate teal. The client should read the subject first and the city second, and every number beside it should feel measured, not marketed.\n\nThe mood is calm and serious, the register of a feasibility memo rather than a sales deck. Panels are white paper with hairline rules; figures are set in tabular Geist at a modest size; the only shouting is the teal envelope. Status is always spelled out (a glyph and a word), never left to colour, because a planner will screenshot this and a print or a colour-blind reader must still get \"Fail\".\n\nRejected, by the candidate's review of the M2 site: a busy basemap full of restaurant labels in two languages, labels drawn under the 3D massing, an envelope that reads as a thin blue sliver, every building the same flat grey with no depth, and a camera that opens too far out.",
+    "overview": "A surveyor's plate laid over the real city. The map is quiet ground: pale slate earth, white streets, every neighbouring building a soft, untextured block. On that ground one thing is coloured: the plot and the space the law allows above it, in a single slate teal. The client should read the subject first and the city second, and every number beside it should feel measured, not marketed.\n\nThe mood is calm and serious, the register of a feasibility memo rather than a sales deck. Panels are white paper with hairline rules; numbers are set in tabular IBM Plex Mono, text in IBM Plex Sans Thai; the only shouting is the teal envelope. Status is always spelled out (a glyph and a word), never left to colour, because a planner will screenshot this and a print or a colour-blind reader must still get \"Fail\".\n\nRejected, by the candidate's review of the M2 site: a busy basemap full of restaurant labels in two languages, labels drawn under the 3D massing, an envelope that reads as a thin blue sliver, every building the same flat grey with no depth, and a camera that opens too far out.",
     "keyCharacteristics": [
       "One accent (slate teal) reserved for the plot, the allowed space and primary actions.",
       "Context massing in two quiet whites: measured heights solid, estimated heights paler and translucent.",

@@ -48,7 +48,7 @@ export function Toolbar() {
     <section className="toolbar" aria-label="Plot">
       <button type="button" className="btn btn-primary" onClick={startDrawing}>Draw a plot</button>
       <Examples />
-      {mode === 'frontage' && <output className="tool-prompt">Now click the edge that faces the road.</output>}
+      {mode === 'frontage' && <output className="tool-prompt">Click the edge that faces the road.</output>}
       {mode === 'idle' && <p className="tool-tip">Drag a corner to reshape the plot. Click an edge to make it the road side.</p>}
     </section>
   );

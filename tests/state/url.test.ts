@@ -55,3 +55,19 @@ describe('share link', () => {
     });
   }
 });
+
+describe('the open tab in the link', () => {
+  it('Answer is the default and is left out; the other tabs round-trip', async () => {
+    const { encodeHash: enc, readLink: read } = await import('../../src/state/url');
+    const i = ok(enc(ok('#v=1&p=100.57,13.73;100.571,13.73;100.571,13.731&f=0&w=16&t=condo&c=auto')));
+    expect(enc(i)).not.toContain('tab=');
+    for (const tab of ['designs', 'rules', 'more'] as const) {
+      const h = enc(i, tab);
+      expect(h).toContain(`tab=${tab}`);
+      const r = read(h);
+      expect(r.kind === 'ok' && r.tab).toBe(tab);
+    }
+    expect(read('#v=1&p=100.57,13.73;100.571,13.73;100.571,13.731&f=0&w=16&t=condo&c=auto&tab=answer').kind).toBe('bad');
+    expect(read('#v=1&p=100.57,13.73;100.571,13.73;100.571,13.731&f=0&w=16&t=condo&c=auto&tab=nope').kind).toBe('bad');
+  });
+});

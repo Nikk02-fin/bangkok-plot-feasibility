@@ -2,13 +2,19 @@
 // plot with a plain note and no page error.
 import { expect, test, type Page } from '@playwright/test';
 import { LIVE_DOWN_MESSAGE, liveDown } from './live';
+import { openTab, pickRoad, tab } from './panel';
 
 test.skip(liveDown(), LIVE_DOWN_MESSAGE);
 
-const FIGURES = ['fig-plot-area', 'fig-floor-area', 'fig-height', 'fig-setback', 'fig-open-space'];
+/** Every number the Answer tab shows: the plot area, the verdict, the sellable and units pair, each row's value. */
 async function figures(page: Page): Promise<string[]> {
-  for (const id of FIGURES) await expect(page.getByTestId(id)).toBeVisible();
-  return Promise.all(FIGURES.map((id) => page.getByTestId(id).innerText()));
+  await expect(page.locator('.row-v').first()).toBeVisible();
+  return [
+    await page.getByTestId('fig-plot-area').innerText(),
+    await page.getByRole('heading', { level: 1 }).innerText(),
+    ...(await page.locator('.hero-v').allInnerTexts()),
+    ...(await page.locator('.row-v').allInnerTexts()),
+  ];
 }
 const ready = (page: Page) => page.waitForFunction(() => window.__feasibility?.ready === true);
 
@@ -17,7 +23,7 @@ test('a copied link opens in a fresh page with identical numbers', async ({ page
   await page.goto('./');
   await ready(page);
   await page.getByRole('group', { name: 'Examples' }).getByRole('button', { name: 'Sukhumvit 53 corner site' }).click();
-  await page.getByRole('button', { name: '18 m', exact: true }).click();
+  await pickRoad(page, 18);
   const before = await figures(page);
   const input = await page.evaluate(() => window.__feasibility!.app.getState().input);
   await page.getByRole('button', { name: 'Copy link' }).click();
@@ -59,3 +65,24 @@ for (const [what, hash] of BAD) {
     expect(errors).toEqual([]);
   });
 }
+
+test('the open tab travels in the link: a copied link on Rules opens on Rules; arrow keys move between tabs', async ({ page, context, browser }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./');
+  await ready(page);
+  await openTab(page, 'Rules');
+  await expect(page).toHaveURL(/tab=rules/);
+  await page.getByRole('button', { name: 'Copy link' }).click();
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  expect(url).toContain('tab=rules');
+  const fresh = await browser.newContext();
+  const other = await fresh.newPage();
+  await other.goto(url);
+  await ready(other);
+  await expect(tab(other, 'Rules')).toHaveAttribute('aria-selected', 'true');
+  await expect(other.getByRole('tabpanel', { name: /^Rules/ })).toBeVisible();
+  await fresh.close();
+  // Back to Answer: the link drops the tab key again.
+  await openTab(page, 'Answer');
+  await expect(page).not.toHaveURL(/tab=/);
+});
