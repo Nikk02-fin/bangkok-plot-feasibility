@@ -1,0 +1,5570 @@
+[
+  {
+    "id": "P-condo-w0",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 0,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "bad-road-width",
+        "clause": "BMA ข้อ 5 (4) (right-of-way): a width of 0 or less is not a road"
+      }
+    },
+    "working": "W = 0: no right-of-way, no road."
+  },
+  {
+    "id": "P-condo-w5.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 5.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 2000,
+        "clause": "BMA ข้อ 90 (car park of 15+ spaces needs a public road >= 6 m); ข้อ 84 (16), (6), ข้อ 85"
+      },
+      "setback_road_m": {
+        "value": 3.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 0,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 5.99 < 10: high class barred (MR 33 ข้อ 2). Low: 8 x 5,000 = 40,000, under 10,000 -> 9,999; but W < 6 so the car park must stay under 15 spaces (BMA ข้อ 90). Condo, units unknown: parking only as a large building (> 2,000 m2, 1 per 120): 2,001 m2 -> ceil(16.68) = 17 >= 15, so 2,000 m2. Road setback 6 - 5.99 / 2 = 3.005 m. Open space max(0.30 x 5,000 = 1,500, 0.04 x 2,000 = 80) = 1,500. Parking at 2,000 m2: not a large building, 0."
+  },
+  {
+    "id": "P-condo-w6",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 6,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 6 < 10: high class barred. Low: 8 x 5,000 = 40,000 capped under 10,000 -> 9,999. W >= 6 so BMA ข้อ 90 is met. Road setback 6 - 6 / 2 = 3 m. Open space max(1,500, 0.04 x 9,999 = 399.96) = 1,500. Parking 9,999 / 120 = 83.325 -> 84."
+  },
+  {
+    "id": "P-condo-w9.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 9.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 9.99 < 10: high class barred. Low: 8 x 5,000 = 40,000 capped under 10,000 -> 9,999. W >= 6 so BMA ข้อ 90 is met. Road setback 6 - 9.99 / 2 = 1.005 m. Open space max(1,500, 0.04 x 9,999 = 399.96) = 1,500. Parking 9,999 / 120 = 83.325 -> 84."
+  },
+  {
+    "id": "P-condo-w10",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 10,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 10 in [10, 18): high class allowed, total floor area up to 30,000 (MR 33 ข้อ 2 para 1; above needs 18 m). 8 x 5,000 = 40,000 -> 30,000. Setbacks 6 / 6 (MR 33 ข้อ 4 beats W/10 <= 1.8). Open space max(1,500, 0.04 x 30,000 = 1,200) = 1,500. Parking 30,000 / 120 = 250."
+  },
+  {
+    "id": "P-condo-w11.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 11.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 11.99 in [10, 18): high class allowed, total floor area up to 30,000 (MR 33 ข้อ 2 para 1; above needs 18 m). 8 x 5,000 = 40,000 -> 30,000. Setbacks 6 / 6 (MR 33 ข้อ 4 beats W/10 <= 1.8). Open space max(1,500, 0.04 x 30,000 = 1,200) = 1,500. Parking 30,000 / 120 = 250."
+  },
+  {
+    "id": "P-condo-w12",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 12,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 12 in [10, 18): high class allowed, total floor area up to 30,000 (MR 33 ข้อ 2 para 1; above needs 18 m). 8 x 5,000 = 40,000 -> 30,000. Setbacks 6 / 6 (MR 33 ข้อ 4 beats W/10 <= 1.8). Open space max(1,500, 0.04 x 30,000 = 1,200) = 1,500. Parking 30,000 / 120 = 250."
+  },
+  {
+    "id": "P-condo-w17.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 17.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 17.99 in [10, 18): high class allowed, total floor area up to 30,000 (MR 33 ข้อ 2 para 1; above needs 18 m). 8 x 5,000 = 40,000 -> 30,000. Setbacks 6 / 6 (MR 33 ข้อ 4 beats W/10 <= 1.8). Open space max(1,500, 0.04 x 30,000 = 1,200) = 1,500. Parking 30,000 / 120 = 250."
+  },
+  {
+    "id": "P-condo-w18",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 18,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 18 >= 18: FAR is the only cap, 8 x 5,000 = 40,000 (MR 33 FAR 10 = 50,000 does not bind). Setbacks 6 / 6 (MR 33 ข้อ 4 beats BMA's W/10). Open space max(1,500, 0.04 x 40,000 = 1,600) = 1,600. Parking 40,000 / 120 = 333.33 -> 334."
+  },
+  {
+    "id": "P-condo-w20",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 20 >= 18: FAR is the only cap, 8 x 5,000 = 40,000 (MR 33 FAR 10 = 50,000 does not bind). Setbacks 6 / 6 (MR 33 ข้อ 4 beats BMA's W/10). Open space max(1,500, 0.04 x 40,000 = 1,600) = 1,600. Parking 40,000 / 120 = 333.33 -> 334."
+  },
+  {
+    "id": "P-condo-w20.01",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20.01,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 20.01 >= 18: FAR is the only cap, 8 x 5,000 = 40,000 (MR 33 FAR 10 = 50,000 does not bind). Setbacks 6 / 6 (MR 33 ข้อ 4 beats BMA's 2 m). Open space max(1,500, 0.04 x 40,000 = 1,600) = 1,600. Parking 40,000 / 120 = 333.33 -> 334."
+  },
+  {
+    "id": "P-condo-w80",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 80,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 80 >= 18: FAR is the only cap, 8 x 5,000 = 40,000 (MR 33 FAR 10 = 50,000 does not bind). Setbacks 6 / 6 (MR 33 ข้อ 4 beats BMA's 2 m). Open space max(1,500, 0.04 x 40,000 = 1,600) = 1,600. Parking 40,000 / 120 = 333.33 -> 334."
+  },
+  {
+    "id": "P-office-w0",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 0,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "bad-road-width",
+        "clause": "BMA ข้อ 5 (4) (right-of-way): a width of 0 or less is not a road"
+      }
+    },
+    "working": "W = 0: no road."
+  },
+  {
+    "id": "P-office-w5.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 5.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 840,
+        "clause": "BMA ข้อ 90 (car park of 15+ spaces needs a public road >= 6 m); ข้อ 84 (16), (6), ข้อ 85"
+      },
+      "setback_road_m": {
+        "value": 3.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 500,
+        "clause": "BMA ข้อ 52 (2); MR 33 ข้อ 6 (2) (non-residential: 10 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 14,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 5.99: low class only. Office parking 1 per 60 m2 (BMA ข้อ 84 (6)); 15 spaces from 841 m2 (ceil(14.02)); W < 6 so the car park stays under 15 (BMA ข้อ 90): 840 m2 (14 spaces). Road setback 3.005. Open space max(0.10 x 5,000 = 500, 0.04 x 840 = 33.6) = 500. Parking ceil(840 / 60) = 14."
+  },
+  {
+    "id": "P-office-w6",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 6,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 500,
+        "clause": "BMA ข้อ 52 (2); MR 33 ข้อ 6 (2) (non-residential: 10 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 6: low class, 9,999. Road setback 6 - 6 / 2 = 3. Open space max(500, 399.96) = 500. Parking max(ceil(9,999 / 60 = 166.65) = 167, ceil(9,999 / 120) = 84) = 167."
+  },
+  {
+    "id": "P-office-w9.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 9.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 500,
+        "clause": "BMA ข้อ 52 (2); MR 33 ข้อ 6 (2) (non-residential: 10 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 9.99: low class, 9,999. Road setback 6 - 9.99 / 2 = 1.005. Open space max(500, 399.96) = 500. Parking max(ceil(9,999 / 60 = 166.65) = 167, ceil(9,999 / 120) = 84) = 167."
+  },
+  {
+    "id": "P-office-w10",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 10,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 10000,
+        "clause": "Plan ข้อ 17 para 2 (10) (office over 10,000 m2 only on W >= 12 m or within 500 m of a station)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 500,
+        "clause": "BMA ข้อ 52 (2); MR 33 ข้อ 6 (2) (non-residential: 10 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 10 in [10, 12): high class allowed, but an office over 10,000 m2 needs W >= 12 (Plan ข้อ 17 para 2 (10)); exactly 10,000 is not \"over\", and 10,000 > low class 9,999, so high at 10,000. Setbacks 6 / 6. Open space max(500, 400) = 500. Parking ceil(10,000 / 60 = 166.67) = 167."
+  },
+  {
+    "id": "P-office-w11.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 11.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 10000,
+        "clause": "Plan ข้อ 17 para 2 (10) (office over 10,000 m2 only on W >= 12 m or within 500 m of a station)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 500,
+        "clause": "BMA ข้อ 52 (2); MR 33 ข้อ 6 (2) (non-residential: 10 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 11.99 in [10, 12): high class allowed, but an office over 10,000 m2 needs W >= 12 (Plan ข้อ 17 para 2 (10)); exactly 10,000 is not \"over\", and 10,000 > low class 9,999, so high at 10,000. Setbacks 6 / 6. Open space max(500, 400) = 500. Parking ceil(10,000 / 60 = 166.67) = 167."
+  },
+  {
+    "id": "P-office-w12",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 12,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1200,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 500,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 12 in [12, 18): office limit lifted; MR 33 ข้อ 2 caps 30,000. Open space max(500, 1,200) = 1,200. Parking 30,000 / 60 = 500."
+  },
+  {
+    "id": "P-office-w17.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 17.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1200,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 500,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 17.99 in [12, 18): office limit lifted; MR 33 ข้อ 2 caps 30,000. Open space max(500, 1,200) = 1,200. Parking 30,000 / 60 = 500."
+  },
+  {
+    "id": "P-office-w18",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 18,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 667,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 18 >= 18: 8 x 5,000 = 40,000. Open space max(500, 1,600) = 1,600. Parking 40,000 / 60 = 666.67 -> 667."
+  },
+  {
+    "id": "P-office-w20",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 667,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 20 >= 18: 8 x 5,000 = 40,000. Open space max(500, 1,600) = 1,600. Parking 40,000 / 60 = 666.67 -> 667."
+  },
+  {
+    "id": "P-office-w20.01",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20.01,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 667,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 20.01 >= 18: 8 x 5,000 = 40,000. Open space max(500, 1,600) = 1,600. Parking 40,000 / 60 = 666.67 -> 667."
+  },
+  {
+    "id": "P-office-w80",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 80,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 667,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "W 80 >= 18: 8 x 5,000 = 40,000. Open space max(500, 1,600) = 1,600. Parking 40,000 / 60 = 666.67 -> 667."
+  },
+  {
+    "id": "P11-condo-w5.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 5.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 2000,
+        "clause": "BMA ข้อ 90 (car park of 15+ spaces needs a public road >= 6 m); ข้อ 84 (16), (6), ข้อ 85"
+      },
+      "setback_road_m": {
+        "value": 3.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 0,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 < 12 and W < 10: low only. Under 15 spaces on W < 6: 2,000 m2 (2,001 -> 17 spaces). Road 6 - 2.995 = 3.005. Open space max(0.30 x 2,200 = 660, 80) = 660. Parking 0."
+  },
+  {
+    "id": "P11-office-w5.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 5.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 840,
+        "clause": "BMA ข้อ 90 (car park of 15+ spaces needs a public road >= 6 m); ข้อ 84 (16), (6), ข้อ 85"
+      },
+      "setback_road_m": {
+        "value": 3.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 220,
+        "clause": "BMA ข้อ 52 (2); MR 33 ข้อ 6 (2) (non-residential: 10 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 14,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Office on W < 6: 840 m2 (14 spaces). Road 3.005. Open space max(220, 33.6) = 220. Parking 14."
+  },
+  {
+    "id": "P11-condo-w6",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 6,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 6: 6 - 6 / 2 = 3. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w6",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 6,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 3. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w9.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 9.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 9.99: 6 - 9.99 / 2 = 1.005. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w9.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 9.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 1.005. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w10",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 10,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 10: 10 / 10 = 1. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w10",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 10,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 1. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w11.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 11.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.199,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 11.99: 11.99 / 10 = 1.199. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w11.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 11.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.199,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 1.199. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w12",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 12,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.2,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 12: 12 / 10 = 1.2. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w12",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 12,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.2,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 1.2. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w17.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 17.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.799,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 17.99: 17.99 / 10 = 1.799. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w17.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 17.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.799,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 1.799. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w18",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 18,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.8,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 18: 18 / 10 = 1.8. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w18",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 18,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.8,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 1.8. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w20",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 20: 20 / 10 = 2. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w20",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 2. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w20.01",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20.01,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (3) (W > 20 m: 2 m from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 20.01: 2 (W > 20) = 2. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w20.01",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20.01,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (3) (W > 20 m: 2 m from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 2. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "P11-condo-w80",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 80,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (3) (W > 20 m: 2 m from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 660,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11 m < 12: no high class on any road (MR 33 ข้อ 2). Low: 8 x 2,200 = 17,600 -> 9,999. Road setback for W 80: 2 (W > 20) = 2. Open space max(660, 399.96) = 660. Parking ceil(83.325) = 84."
+  },
+  {
+    "id": "P11-office-w80",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11, 0],
+        [11, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 80,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (3) (W > 20 m: 2 m from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 399.96,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Frontage 11: low only, 9,999. Road setback 2. Open space max(0.10 x 2,200 = 220, 0.04 x 9,999 = 399.96) = 399.96. Parking ceil(166.65) = 167."
+  },
+  {
+    "id": "v3-tri-condo-w16",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [60, 0],
+        [0, 60]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 14400,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 576,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 120,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Triangle, area 60 x 60 / 2 = 1,800, frontage 60. 8 x 1,800 = 14,400 (> 9,999, <= 30,000). Open space max(540, 576) = 576. Parking 14,400 / 120 = 120."
+  },
+  {
+    "id": "v3-tri-office-w11.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [60, 0],
+        [0, 60]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 11.99,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 10000,
+        "clause": "Plan ข้อ 17 para 2 (10) (office over 10,000 m2 only on W >= 12 m or within 500 m of a station)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 400,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Triangle 1,800 m2, office on 11.99: 14,400 capped at 10,000 (Plan ข้อ 17 para 2 (10)). Open space max(180, 400) = 400. Parking ceil(166.67) = 167."
+  },
+  {
+    "id": "v4-rect-condo-w16",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [0, 60]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 19200,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 768,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 160,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "40 x 60 = 2,400. 8 x 2,400 = 19,200. Open space max(720, 768) = 768. Parking 19,200 / 120 = 160."
+  },
+  {
+    "id": "v50-stair-condo-w16",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [96, 0],
+        [96, 10],
+        [92, 10],
+        [92, 11],
+        [88, 11],
+        [88, 12],
+        [84, 12],
+        [84, 13],
+        [80, 13],
+        [80, 14],
+        [76, 14],
+        [76, 15],
+        [72, 15],
+        [72, 16],
+        [68, 16],
+        [68, 17],
+        [64, 17],
+        [64, 18],
+        [60, 18],
+        [60, 19],
+        [56, 19],
+        [56, 20],
+        [52, 20],
+        [52, 21],
+        [48, 21],
+        [48, 22],
+        [44, 22],
+        [44, 23],
+        [40, 23],
+        [40, 24],
+        [36, 24],
+        [36, 25],
+        [32, 25],
+        [32, 26],
+        [28, 26],
+        [28, 27],
+        [24, 27],
+        [24, 28],
+        [20, 28],
+        [20, 29],
+        [16, 29],
+        [16, 30],
+        [12, 30],
+        [12, 31],
+        [8, 31],
+        [8, 32],
+        [4, 32],
+        [4, 33],
+        [0, 33]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 16512,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 660.48,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 138,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "50-vertex staircase: 24 strips 4 m wide, heights 10 to 33. Area 4 x sum(10..33) = 4 x 516 = 2,064. Frontage 96. 8 x 2,064 = 16,512. Open space max(619.2, 660.48) = 660.48. Parking 16,512 / 120 = 137.6 -> 138."
+  },
+  {
+    "id": "v200-stair-condo-w20",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [198, 0],
+        [198, 10],
+        [196, 10],
+        [196, 11],
+        [194, 11],
+        [194, 12],
+        [192, 12],
+        [192, 13],
+        [190, 13],
+        [190, 14],
+        [188, 14],
+        [188, 15],
+        [186, 15],
+        [186, 16],
+        [184, 16],
+        [184, 17],
+        [182, 17],
+        [182, 18],
+        [180, 18],
+        [180, 19],
+        [178, 19],
+        [178, 20],
+        [176, 20],
+        [176, 21],
+        [174, 21],
+        [174, 22],
+        [172, 22],
+        [172, 23],
+        [170, 23],
+        [170, 24],
+        [168, 24],
+        [168, 25],
+        [166, 25],
+        [166, 26],
+        [164, 26],
+        [164, 27],
+        [162, 27],
+        [162, 28],
+        [160, 28],
+        [160, 29],
+        [158, 29],
+        [158, 30],
+        [156, 30],
+        [156, 31],
+        [154, 31],
+        [154, 32],
+        [152, 32],
+        [152, 33],
+        [150, 33],
+        [150, 34],
+        [148, 34],
+        [148, 35],
+        [146, 35],
+        [146, 36],
+        [144, 36],
+        [144, 37],
+        [142, 37],
+        [142, 38],
+        [140, 38],
+        [140, 39],
+        [138, 39],
+        [138, 40],
+        [136, 40],
+        [136, 41],
+        [134, 41],
+        [134, 42],
+        [132, 42],
+        [132, 43],
+        [130, 43],
+        [130, 44],
+        [128, 44],
+        [128, 45],
+        [126, 45],
+        [126, 46],
+        [124, 46],
+        [124, 47],
+        [122, 47],
+        [122, 48],
+        [120, 48],
+        [120, 49],
+        [118, 49],
+        [118, 50],
+        [116, 50],
+        [116, 51],
+        [114, 51],
+        [114, 52],
+        [112, 52],
+        [112, 53],
+        [110, 53],
+        [110, 54],
+        [108, 54],
+        [108, 55],
+        [106, 55],
+        [106, 56],
+        [104, 56],
+        [104, 57],
+        [102, 57],
+        [102, 58],
+        [100, 58],
+        [100, 59],
+        [98, 59],
+        [98, 60],
+        [96, 60],
+        [96, 61],
+        [94, 61],
+        [94, 62],
+        [92, 62],
+        [92, 63],
+        [90, 63],
+        [90, 64],
+        [88, 64],
+        [88, 65],
+        [86, 65],
+        [86, 66],
+        [84, 66],
+        [84, 67],
+        [82, 67],
+        [82, 68],
+        [80, 68],
+        [80, 69],
+        [78, 69],
+        [78, 70],
+        [76, 70],
+        [76, 71],
+        [74, 71],
+        [74, 72],
+        [72, 72],
+        [72, 73],
+        [70, 73],
+        [70, 74],
+        [68, 74],
+        [68, 75],
+        [66, 75],
+        [66, 76],
+        [64, 76],
+        [64, 77],
+        [62, 77],
+        [62, 78],
+        [60, 78],
+        [60, 79],
+        [58, 79],
+        [58, 80],
+        [56, 80],
+        [56, 81],
+        [54, 81],
+        [54, 82],
+        [52, 82],
+        [52, 83],
+        [50, 83],
+        [50, 84],
+        [48, 84],
+        [48, 85],
+        [46, 85],
+        [46, 86],
+        [44, 86],
+        [44, 87],
+        [42, 87],
+        [42, 88],
+        [40, 88],
+        [40, 89],
+        [38, 89],
+        [38, 90],
+        [36, 90],
+        [36, 91],
+        [34, 91],
+        [34, 92],
+        [32, 92],
+        [32, 93],
+        [30, 93],
+        [30, 94],
+        [28, 94],
+        [28, 95],
+        [26, 95],
+        [26, 96],
+        [24, 96],
+        [24, 97],
+        [22, 97],
+        [22, 98],
+        [20, 98],
+        [20, 99],
+        [18, 99],
+        [18, 100],
+        [16, 100],
+        [16, 101],
+        [14, 101],
+        [14, 102],
+        [12, 102],
+        [12, 103],
+        [10, 103],
+        [10, 104],
+        [8, 104],
+        [8, 105],
+        [6, 105],
+        [6, 106],
+        [4, 106],
+        [4, 107],
+        [2, 107],
+        [2, 108],
+        [0, 108]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 93456,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 3738.24,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 779,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "200-vertex staircase: 99 strips 2 m wide, heights 10 to 108. Area 2 x sum(10..108) = 2 x 5,841 = 11,682. Frontage 198. W 20 >= 18: 8 x 11,682 = 93,456 (FAR 10 = 116,820 does not bind). Open space max(3,504.6, 3,738.24) = 3,738.24. Parking 93,456 / 120 = 778.8 -> 779."
+  },
+  {
+    "id": "v200-stair-office-w20",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [198, 0],
+        [198, 10],
+        [196, 10],
+        [196, 11],
+        [194, 11],
+        [194, 12],
+        [192, 12],
+        [192, 13],
+        [190, 13],
+        [190, 14],
+        [188, 14],
+        [188, 15],
+        [186, 15],
+        [186, 16],
+        [184, 16],
+        [184, 17],
+        [182, 17],
+        [182, 18],
+        [180, 18],
+        [180, 19],
+        [178, 19],
+        [178, 20],
+        [176, 20],
+        [176, 21],
+        [174, 21],
+        [174, 22],
+        [172, 22],
+        [172, 23],
+        [170, 23],
+        [170, 24],
+        [168, 24],
+        [168, 25],
+        [166, 25],
+        [166, 26],
+        [164, 26],
+        [164, 27],
+        [162, 27],
+        [162, 28],
+        [160, 28],
+        [160, 29],
+        [158, 29],
+        [158, 30],
+        [156, 30],
+        [156, 31],
+        [154, 31],
+        [154, 32],
+        [152, 32],
+        [152, 33],
+        [150, 33],
+        [150, 34],
+        [148, 34],
+        [148, 35],
+        [146, 35],
+        [146, 36],
+        [144, 36],
+        [144, 37],
+        [142, 37],
+        [142, 38],
+        [140, 38],
+        [140, 39],
+        [138, 39],
+        [138, 40],
+        [136, 40],
+        [136, 41],
+        [134, 41],
+        [134, 42],
+        [132, 42],
+        [132, 43],
+        [130, 43],
+        [130, 44],
+        [128, 44],
+        [128, 45],
+        [126, 45],
+        [126, 46],
+        [124, 46],
+        [124, 47],
+        [122, 47],
+        [122, 48],
+        [120, 48],
+        [120, 49],
+        [118, 49],
+        [118, 50],
+        [116, 50],
+        [116, 51],
+        [114, 51],
+        [114, 52],
+        [112, 52],
+        [112, 53],
+        [110, 53],
+        [110, 54],
+        [108, 54],
+        [108, 55],
+        [106, 55],
+        [106, 56],
+        [104, 56],
+        [104, 57],
+        [102, 57],
+        [102, 58],
+        [100, 58],
+        [100, 59],
+        [98, 59],
+        [98, 60],
+        [96, 60],
+        [96, 61],
+        [94, 61],
+        [94, 62],
+        [92, 62],
+        [92, 63],
+        [90, 63],
+        [90, 64],
+        [88, 64],
+        [88, 65],
+        [86, 65],
+        [86, 66],
+        [84, 66],
+        [84, 67],
+        [82, 67],
+        [82, 68],
+        [80, 68],
+        [80, 69],
+        [78, 69],
+        [78, 70],
+        [76, 70],
+        [76, 71],
+        [74, 71],
+        [74, 72],
+        [72, 72],
+        [72, 73],
+        [70, 73],
+        [70, 74],
+        [68, 74],
+        [68, 75],
+        [66, 75],
+        [66, 76],
+        [64, 76],
+        [64, 77],
+        [62, 77],
+        [62, 78],
+        [60, 78],
+        [60, 79],
+        [58, 79],
+        [58, 80],
+        [56, 80],
+        [56, 81],
+        [54, 81],
+        [54, 82],
+        [52, 82],
+        [52, 83],
+        [50, 83],
+        [50, 84],
+        [48, 84],
+        [48, 85],
+        [46, 85],
+        [46, 86],
+        [44, 86],
+        [44, 87],
+        [42, 87],
+        [42, 88],
+        [40, 88],
+        [40, 89],
+        [38, 89],
+        [38, 90],
+        [36, 90],
+        [36, 91],
+        [34, 91],
+        [34, 92],
+        [32, 92],
+        [32, 93],
+        [30, 93],
+        [30, 94],
+        [28, 94],
+        [28, 95],
+        [26, 95],
+        [26, 96],
+        [24, 96],
+        [24, 97],
+        [22, 97],
+        [22, 98],
+        [20, 98],
+        [20, 99],
+        [18, 99],
+        [18, 100],
+        [16, 100],
+        [16, 101],
+        [14, 101],
+        [14, 102],
+        [12, 102],
+        [12, 103],
+        [10, 103],
+        [10, 104],
+        [8, 104],
+        [8, 105],
+        [6, 105],
+        [6, 106],
+        [4, 106],
+        [4, 107],
+        [2, 107],
+        [2, 108],
+        [0, 108]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 93456,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 3738.24,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 1558,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Same plot, office: 93,456. Open space max(1,168.2, 3,738.24) = 3,738.24. Parking 93,456 / 60 = 1,557.6 -> 1,558."
+  },
+  {
+    "id": "collinear-sides",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 30],
+        [40, 60],
+        [20, 60],
+        [0, 60],
+        [0, 30]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 19200,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 768,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 160,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "40 x 60 with extra points on the side and rear edges: same land, same answers as v4-rect-condo-w16."
+  },
+  {
+    "id": "collinear-frontage-split",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [10, 0],
+        [20, 0],
+        [30, 0],
+        [40, 0],
+        [40, 60],
+        [0, 60]
+      ],
+      "frontage_edge": 1,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 19200,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 768,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 160,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "40 x 60 with the road side drawn as four 10 m collinear pieces, frontage edge 1. The land side on the road is still 40 m; MR 33 ข้อ 2 asks for one side of the land >= 12 m on the road, so the high class is allowed: same answers as the rectangle."
+  },
+  {
+    "id": "collinear-only",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [10, 0],
+        [20, 0],
+        [30, 0]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "zero-area",
+        "clause": "docs/spec/geometry.md 2.1 step 3 (all points on one line)"
+      }
+    },
+    "working": "Four points on one line."
+  },
+  {
+    "id": "collinear-closed",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [10, 0],
+        [20, 0],
+        [0, 0]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "zero-area",
+        "clause": "docs/spec/geometry.md 2.1 step 3 (all points on one line)"
+      }
+    },
+    "working": "Closing point dropped, three collinear points left."
+  },
+  {
+    "id": "dup-consecutive-and-closing",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [40, 60],
+        [0, 60],
+        [0, 0]
+      ],
+      "frontage_edge": 1,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 19200,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 768,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 160,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Rectangle with a doubled first point, a doubled third point and a closing point. Input edge 1 runs (0,0) to (40,0), the road side. Same answers as the rectangle."
+  },
+  {
+    "id": "dup-all-same",
+    "input": {
+      "ring_m": [
+        [5, 5],
+        [5, 5],
+        [5, 5],
+        [5, 5]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "too-few-points",
+        "clause": "docs/spec/geometry.md 2.1 step 2"
+      }
+    },
+    "working": "All points equal: one point after merging."
+  },
+  {
+    "id": "dup-vertex-touch",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [20, 30],
+        [40, 0],
+        [40, 60],
+        [20, 30],
+        [0, 60]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "self-intersecting",
+        "clause": "docs/spec/geometry.md 2.1 step 4"
+      }
+    },
+    "working": "Point (20,30) appears twice, not consecutively: edges 0 and 3 (not neighbours) share it."
+  },
+  {
+    "id": "bowtie",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 60],
+        [40, 0],
+        [0, 60]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "self-intersecting",
+        "clause": "docs/spec/geometry.md 2.1 step 4"
+      }
+    },
+    "working": "Edges 0 and 2 cross at (20, 30)."
+  },
+  {
+    "id": "foldback",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [20, 0],
+        [20, 30]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "self-intersecting",
+        "clause": "docs/spec/geometry.md 2.1 step 4"
+      }
+    },
+    "working": "Edges 0 and 1 overlap from x 20 to 40."
+  },
+  {
+    "id": "vertex-on-edge",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [20, 0],
+        [0, 60]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "self-intersecting",
+        "clause": "docs/spec/geometry.md 2.1 step 4"
+      }
+    },
+    "working": "Point (20,0) lies inside edge 0; edges 2 and 3 (not neighbours of edge 0) touch it."
+  },
+  {
+    "id": "spike-overlap",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [0, 60],
+        [20, 0]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "self-intersecting",
+        "clause": "docs/spec/geometry.md 2.1 step 4"
+      }
+    },
+    "working": "Edge 4 runs (20,0) to (0,0) back over edge 0: neighbours overlapping along 20 m."
+  },
+  {
+    "id": "two-points",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [10, 0]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "too-few-points",
+        "clause": "docs/spec/geometry.md 2.1 step 2"
+      }
+    },
+    "working": "Two points."
+  },
+  {
+    "id": "empty-ring",
+    "input": {
+      "ring_m": [],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "too-few-points",
+        "clause": "docs/spec/geometry.md 2.1 step 2"
+      }
+    },
+    "working": "No points."
+  },
+  {
+    "id": "road-null",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [0, 60]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": null,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "no-road-width",
+        "clause": "docs/plan.md Result.problems: no road width given"
+      }
+    },
+    "working": "No road width."
+  },
+  {
+    "id": "road-negative",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [0, 60]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": -5,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "bad-road-width",
+        "clause": "BMA ข้อ 5 (4) (right-of-way): a width of 0 or less is not a road"
+      }
+    },
+    "working": "Negative width."
+  },
+  {
+    "id": "frontage-out-of-range",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [0, 60]
+      ],
+      "frontage_edge": 4,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "no-frontage",
+        "clause": "docs/spec/geometry.md 1 (frontage edge index 0 to n - 1)"
+      }
+    },
+    "working": "A 4-point ring has edges 0 to 3."
+  },
+  {
+    "id": "frontage-negative",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [0, 60]
+      ],
+      "frontage_edge": -1,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "no-frontage",
+        "clause": "docs/spec/geometry.md 1 (frontage edge index 0 to n - 1)"
+      }
+    },
+    "working": "Edge -1 does not exist."
+  },
+  {
+    "id": "frontage-null",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [40, 0],
+        [40, 60],
+        [0, 60]
+      ],
+      "frontage_edge": null,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "problem": {
+        "value": "no-frontage",
+        "clause": "docs/spec/geometry.md 1 (frontage edge index 0 to n - 1)"
+      }
+    },
+    "working": "No frontage edge."
+  },
+  {
+    "id": "a20-condo-w8",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [4, 0],
+        [4, 5],
+        [0, 5]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 8,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 160,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 6.4,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 0,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "4 x 5 = 20 m2. W 8: low. 8 x 20 = 160. Road 6 - 4 = 2. Open space max(6, 6.4) = 6.4. Parking 0 (not large, units unknown)."
+  },
+  {
+    "id": "a20-office-w8",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [4, 0],
+        [4, 5],
+        [0, 5]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 8,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 160,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 6.4,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 0,
+        "clause": "BMA ข้อ 83 (6) (office parking only from 300 m2 of work rooms); ข้อ 84 (16) (not over 2,000 m2)"
+      }
+    },
+    "working": "Office 160 m2: under 300 m2 of work rooms, so no office parking (BMA ข้อ 83 (6)); not large. Open space max(2, 6.4) = 6.4."
+  },
+  {
+    "id": "a250-condo-w16",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [10, 0],
+        [10, 25],
+        [0, 25]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 2000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 1.6,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 80,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 0,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "10 x 25 = 250, frontage 10 < 12: low only. 8 x 250 = 2,000. Road 16 / 10 = 1.6. Open space max(75, 80) = 80. 2,000 is not over 2,000: parking 0."
+  },
+  {
+    "id": "a251-condo-w16",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [10, 0],
+        [10, 25.1],
+        [0, 25.1]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 2008,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 1.6,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 80.32,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 17,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "10 x 25.1 = 251. 8 x 251 = 2,008 (a large building). Open space max(75.3, 80.32) = 80.32. Parking 2,008 / 120 = 16.73 -> 17."
+  },
+  {
+    "id": "a251-condo-w5.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [10, 0],
+        [10, 25.1],
+        [0, 25.1]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 5.99,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 2000,
+        "clause": "BMA ข้อ 90 (car park of 15+ spaces needs a public road >= 6 m); ข้อ 84 (16), (6), ข้อ 85"
+      },
+      "setback_road_m": {
+        "value": 3.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 80,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 0,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "251 m2 on a 5.99 m road: 2,008 would need 17 spaces on a road under 6 m (BMA ข้อ 90), so 2,000. Open space max(75.3, 80) = 80. Parking 0."
+  },
+  {
+    "id": "a1000-condo-w16",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [25, 0],
+        [25, 40],
+        [0, 40]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 8000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "open_space_min_m2": {
+        "value": 320,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 67,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "25 x 40 = 1,000. 8,000 in either class (tie), so class-specific keys are not asserted. Open space max(300, 320) = 320. Parking 8,000 / 120 = 66.67 -> 67."
+  },
+  {
+    "id": "a1250-condo-w16",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [25, 0],
+        [25, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 10000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 400,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "25 x 50 = 1,250. 8 x 1,250 = 10,000: extra-large, allowed on 16 m; 10,000 > low 9,999. Open space max(375, 400) = 400. Parking 10,000 / 120 = 83.33 -> 84."
+  },
+  {
+    "id": "a3750-condo-w16",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [50, 0],
+        [50, 75],
+        [0, 75]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1200,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "50 x 75 = 3,750. 8 x 3,750 = 30,000, exactly the MR 33 ข้อ 2 para 1 limit (not over). Open space max(1,125, 1,200) = 1,200. Parking 250."
+  },
+  {
+    "id": "a50000-condo-w20",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [250, 0],
+        [250, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 400000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 16000,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 3334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "250 x 200 = 50,000. W 20: 8 x 50,000 = 400,000. Open space max(15,000, 16,000) = 16,000. Parking 400,000 / 120 = 3,333.33 -> 3,334."
+  },
+  {
+    "id": "a50000-office-w80",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [250, 0],
+        [250, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 80,
+      "type": "office",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 400000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 16000,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 6667,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Office on an 80 m road: 400,000. Open space max(5,000, 16,000) = 16,000. Parking 400,000 / 60 = 6,666.67 -> 6,667."
+  },
+  {
+    "id": "cw-rect-frontage3",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [0, 60],
+        [40, 60],
+        [40, 0]
+      ],
+      "frontage_edge": 3,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 19200,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 768,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 160,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Rectangle drawn clockwise; input edge 3 runs (40,0) to (0,0), the 40 m road side. Same as the rectangle."
+  },
+  {
+    "id": "rect-rotated-37deg",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [31.945420401891713, 24.072600926081932],
+        [-4.1634809872311855, 71.9907315289195],
+        [-36.1089013891229, 47.91813060283757]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 19200,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 768,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 160,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Rectangle rotated 37 degrees: area still 2,400. Same as the rectangle."
+  },
+  {
+    "id": "frontage-12.00",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [12, 0],
+        [12, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 19200,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 768,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 160,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "12 x 200 = 2,400, frontage exactly 12.00 m: MR 33 ข้อ 2 says not less than 12.00 m, so the high class is allowed. 19,200; open space 768; parking 160."
+  },
+  {
+    "id": "frontage-12.00-rotated-37deg",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [9.583626120567514, 7.221780277824579],
+        [-110.77937850984213, 166.94888228728317],
+        [-120.36300463040965, 159.72710200945858]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 19200,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 768,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 160,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Same plot rotated 37 degrees: the 12.00 m frontage must survive the lng/lat round trip."
+  },
+  {
+    "id": "frontage-11.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [11.99, 0],
+        [11.99, 200],
+        [0, 200]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (no side of 12.00 m on the road)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 1.6,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 719.4,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "11.99 x 200 = 2,398, frontage 11.99 < 12: low only, 9,999. Road 1.6. Open space max(0.30 x 2,398 = 719.4, 399.96) = 719.4. Parking 84."
+  },
+  {
+    "id": "semicircle-ccw",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [80, 0],
+        [79.65779445495241, 5.221047688802063],
+        [78.63703305156272, 10.35276180410083],
+        [76.95518130045147, 15.307337294603592],
+        [74.64101615137756, 19.999999999999996],
+        [71.73413361164941, 24.350457160348824],
+        [68.2842712474619, 28.2842712474619],
+        [64.35045716034882, 31.734133611649405],
+        [60, 34.64101615137754],
+        [55.30733729460359, 36.95518130045147],
+        [50.35276180410083, 38.63703305156273],
+        [45.22104768880207, 39.657794454952416],
+        [40, 40],
+        [34.77895231119795, 39.65779445495242],
+        [29.647238195899167, 38.63703305156273],
+        [24.692662705396412, 36.95518130045147],
+        [20.000000000000007, 34.64101615137755],
+        [15.649542839651176, 31.734133611649405],
+        [11.715728752538102, 28.284271247461902],
+        [8.265866388350588, 24.350457160348817],
+        [5.358983848622451, 19.999999999999996],
+        [3.0448186995485287, 15.307337294603595],
+        [1.3629669484372755, 10.35276180410084],
+        [0.3422055450475838, 5.221047688802063]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 20048,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 801.92,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 168,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Semicircle, frontage edge 0 = 80 m, every other edge 5.23 m. 8 x 2,506.10 = 20,048.8 -> 20,048 (> 9,999, high class). Open space max(0.30 x 2,506.10 = 751.83, 0.04 x 20,048 = 801.92) = 801.92. Parking 20,048 / 120 = 167.07 -> 168."
+  },
+  {
+    "id": "semicircle-cw-dups",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [0.3422055450475838, 5.221047688802063],
+        [1.3629669484372755, 10.35276180410084],
+        [3.0448186995485287, 15.307337294603595],
+        [5.358983848622451, 19.999999999999996],
+        [5.358983848622451, 19.999999999999996],
+        [8.265866388350588, 24.350457160348817],
+        [11.715728752538102, 28.284271247461902],
+        [15.649542839651176, 31.734133611649405],
+        [20.000000000000007, 34.64101615137755],
+        [24.692662705396412, 36.95518130045147],
+        [29.647238195899167, 38.63703305156273],
+        [34.77895231119795, 39.65779445495242],
+        [40, 40],
+        [45.22104768880207, 39.657794454952416],
+        [50.35276180410083, 38.63703305156273],
+        [55.30733729460359, 36.95518130045147],
+        [60, 34.64101615137754],
+        [64.35045716034882, 31.734133611649405],
+        [68.2842712474619, 28.2842712474619],
+        [71.73413361164941, 24.350457160348824],
+        [74.64101615137756, 19.999999999999996],
+        [76.95518130045147, 15.307337294603592],
+        [78.63703305156272, 10.35276180410083],
+        [79.65779445495241, 5.221047688802063],
+        [80, 0],
+        [0, 0]
+      ],
+      "frontage_edge": 25,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": []
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 20048,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 801.92,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 168,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Same semicircle drawn clockwise, one arc point doubled (index 5) and a closing point (index 26). Input edge 25 runs (80,0) to (0,0), the road side. If the index is mapped to any other edge, the frontage is 5.23 m and the high class is lost. 8 x 2,506.10 = 20,048.8 -> 20,048 (> 9,999, high class). Open space max(0.30 x 2,506.10 = 751.83, 0.04 x 20,048 = 801.92) = 801.92. Parking 20,048 / 120 = 167.07 -> 168."
+  },
+  {
+    "id": "off-plan.far",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "condo",
+      "disabled_rules": [
+        "plan.far"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 50000,
+        "clause": "MR 33 ข้อ 5 (FAR 10 : 1, high-rise or extra-large)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 2000,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 417,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "FAR 8 off, W 20: next cap is MR 33 ข้อ 5 FAR 10: 50,000. Open space max(1,500, 2,000) = 2,000. Parking 50,000 / 120 = 416.67 -> 417."
+  },
+  {
+    "id": "off-mr33.far10",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "condo",
+      "disabled_rules": [
+        "mr33.far10"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "FAR 10 never binds under FAR 8: unchanged from P-condo-w20."
+  },
+  {
+    "id": "off-plan.osr",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20,
+      "type": "condo",
+      "disabled_rules": [
+        "plan.osr"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "OSR off at 40,000: open space falls to 30 % of the plot, 1,500."
+  },
+  {
+    "id": "off-plan.permeable",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "plan.permeable"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Permeable share does not touch these keys: unchanged from P-condo-w16."
+  },
+  {
+    "id": "off-plan.office12",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 10,
+      "type": "office",
+      "disabled_rules": [
+        "plan.office12"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1200,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 500,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Office 10,000 limit off, W 10: MR 33 ข้อ 2 para 1 caps 30,000. Open space 1,200. Parking 500."
+  },
+  {
+    "id": "off-plan.roadstrip",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "plan.roadstrip"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "No planned road on this plot: unchanged."
+  },
+  {
+    "id": "off-plan.roadline",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "plan.roadline"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "No planned road on this plot: unchanged."
+  },
+  {
+    "id": "off-plan.bonus.retention",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "plan.bonus.retention"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "No retention claimed: unchanged."
+  },
+  {
+    "id": "off-plan.bonus.cap",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "plan.bonus.cap"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "No bonus claimed: unchanged."
+  },
+  {
+    "id": "off-mr33.road10",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 8,
+      "type": "condo",
+      "disabled_rules": [
+        "mr33.road10"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "The 10 m road test off, W 8: high class allowed; MR 33 ข้อ 2 para 2 (over 30,000 needs 18 m) still caps 30,000. W >= 6 so BMA ข้อ 90 is met. Road setback max(MR 33 6 m from the boundary, 6 - 4 = 2) = 6. Open space 1,500. Parking 250."
+  },
+  {
+    "id": "off-mr33.road18",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "mr33.road18"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "The 18 m road test off, W 16: nothing limits a building over 30,000; FAR 8 gives 40,000. Open space 1,600. Parking 334."
+  },
+  {
+    "id": "off-mr33.setback6",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "mr33.setback6"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 1.6,
+        "clause": "BMA ข้อ 50 para 2 (2) (10 m <= W <= 20 m: W / 10 from the road boundary)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "MR 33 ข้อ 4 off, W 16: road setback falls to 16 / 10 = 1.6 (BMA ข้อ 50 para 2 (2)); neighbours 3 m for walls with openings over 9 m (BMA ข้อ 54). The fire lane (MR 33 ข้อ 3) is not a setback in rules.md. Other keys unchanged."
+  },
+  {
+    "id": "off-bma.road6c",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 8,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.road6c"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Centre-line setback off, W 8: no other road-edge clause in rules.md for 6 <= W < 10, so the road setback is not asserted. Other keys unchanged from P-condo-w8."
+  },
+  {
+    "id": "off-bma.road10pct",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.road10pct"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "High class on 16 m keeps MR 33 ข้อ 4: unchanged."
+  },
+  {
+    "id": "off-bma.road2m",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 20.01,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.road2m"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 40000,
+        "clause": "Plan ข้อ 17 para 3 (1) (FAR 8 : 1)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1600,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 334,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "High class on 20.01 m keeps MR 33 ข้อ 4: unchanged."
+  },
+  {
+    "id": "off-bma.openings3",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 8,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.openings3"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Openings rule off, W 8: the side value then depends on which part of BMA ข้อ 54 / ข้อ 55 remains, not fixed by the texts; not asserted. Other keys unchanged."
+  },
+  {
+    "id": "off-bma.skyplane",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.skyplane"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Sky plane does not touch these keys: unchanged."
+  },
+  {
+    "id": "off-bma.open30",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.open30"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1200,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "30 % of the plot off, 30,000 m2: open space falls to OSR 0.04 x 30,000 = 1,200."
+  },
+  {
+    "id": "off-bma.open10",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 10,
+      "type": "office",
+      "disabled_rules": [
+        "bma.open10"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 10000,
+        "clause": "Plan ข้อ 17 para 2 (10) (office over 10,000 m2 only on W >= 12 m or within 500 m of a station)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 400,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "10 % of the plot off, office at 10,000 m2: open space falls to OSR 400."
+  },
+  {
+    "id": "off-bma.parkUnit",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.parkUnit"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Units unknown (0): unchanged."
+  },
+  {
+    "id": "off-bma.park60",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 12,
+      "type": "office",
+      "disabled_rules": [
+        "bma.park60"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1200,
+        "clause": "Plan ข้อ 17 para 3 (2) (OSR 4 % of total floor area)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 84 (16) (large building: 1 per 120 m2); ข้อ 85"
+      }
+    },
+    "working": "Office 1 per 60 off, W 12, 30,000 m2: the large-building rule 1 per 120 remains: 250."
+  },
+  {
+    "id": "off-bma.park120",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.park120"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 0,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Large-building 1 per 120 off; condo units unknown (0 per-unit spaces): 0."
+  },
+  {
+    "id": "off-bma.park120-w5.99",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 5.99,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.park120"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 3.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 0,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Large-building parking off, W 5.99: the condo needs 0 spaces, so BMA ข้อ 90 never triggers: 9,999. Road 3.005. Parking 0."
+  },
+  {
+    "id": "off-bma.park15road6",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 5.99,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.park15road6"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 3.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "The 6 m car park road rule off, W 5.99: low class 9,999. Parking 84."
+  },
+  {
+    "id": "off-bma.park15road6-office",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 5.99,
+      "type": "office",
+      "disabled_rules": [
+        "bma.park15road6"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 3.005,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 500,
+        "clause": "BMA ข้อ 52 (2); MR 33 ข้อ 6 (2) (non-residential: 10 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 167,
+        "clause": "BMA ข้อ 83 (6), ข้อ 84 (6) (office: 1 per 60 m2 of floor area); ข้อ 84 (16) (the larger); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Same, office: 9,999, open space max(500, 399.96) = 500, parking 167."
+  },
+  {
+    "id": "off-mr55.water",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 16,
+      "type": "condo",
+      "disabled_rules": [
+        "mr55.water"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": true,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 30000,
+        "clause": "MR 33 ข้อ 2 para 1 (up to 30,000 m2 on W >= 10 m); para 2 (over 30,000 m2 needs W >= 18 m)"
+      },
+      "setback_road_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "setback_side_m": {
+        "value": 6,
+        "clause": "MR 33 ข้อ 4 (6.00 m from a neighbour boundary or a public road)"
+      },
+      "height_cap_m": {
+        "value": null,
+        "clause": "Plan ข้อ 17 (no zone height cap); sky plane only (BMA ข้อ 49)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 250,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "No water edge: unchanged."
+  },
+  {
+    "id": "off-bma.xl",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 8,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.xl"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "Extra-large is a definition (BMA ข้อ 5 (102)); switching the id off cannot let a 10,000 m2 building onto an 8 m road (MR 33 ข้อ 2). Unchanged from P-condo-w8."
+  },
+  {
+    "id": "off-bma.highrise",
+    "input": {
+      "ring_m": [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50]
+      ],
+      "frontage_edge": 0,
+      "road_width_m": 8,
+      "type": "condo",
+      "disabled_rules": [
+        "bma.highrise"
+      ]
+    },
+    "expect": {
+      "highrise_allowed": {
+        "value": false,
+        "clause": "MR 33 ข้อ 2 para 1 (one side >= 12.00 m on a public road with right-of-way >= 10.00 m)"
+      },
+      "max_gfa_m2": {
+        "value": 9999,
+        "clause": "BMA ข้อ 5 (102) (extra-large is 10,000 m2 and more); MR 33 ข้อ 2 para 1"
+      },
+      "setback_road_m": {
+        "value": 2,
+        "clause": "BMA ข้อ 50 para 2 (1) (W < 10 m: 6 m from the road centre line)"
+      },
+      "setback_side_m": {
+        "value": 3,
+        "clause": "BMA ข้อ 54; MR 55 ข้อ 50 (2) (openings, over 9 m: 3 m)",
+        "alt": {
+          "value": 2,
+          "clause": "BMA ข้อ 55 para 2 (blank walls, over 15 m: 2 m all round)"
+        }
+      },
+      "height_cap_m": {
+        "value": 23,
+        "clause": "BMA ข้อ 5 (110); MR 33 ข้อ 1, ข้อ 2 (low class: under 23 m to the roof-deck floor)"
+      },
+      "open_space_min_m2": {
+        "value": 1500,
+        "clause": "BMA ข้อ 52 (1); MR 33 ข้อ 6 (1) (residential: 30 % of the plot)"
+      },
+      "parking_min_spaces": {
+        "value": 84,
+        "clause": "BMA ข้อ 83 (3), ข้อ 84 (3) (per unit only for units >= 60 m2; units unknown = 0); ข้อ 84 (16) (large building > 2,000 m2: 1 per 120 m2); ข้อ 85 (fractions round up)"
+      }
+    },
+    "working": "High-rise is a definition (BMA ข้อ 5 (110)); the low class stays under 23 m on an 8 m road. Unchanged."
+  }
+]

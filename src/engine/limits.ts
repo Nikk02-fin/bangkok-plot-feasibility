@@ -217,7 +217,8 @@ export function parkingMin(i: EngineInput, gfaM2: number, units60: number, heigh
   const units = Number.isFinite(units60) && units60 > 0 ? Math.floor(units60) : 0;
   const useId = i.type === 'condo' ? 'bma.parkUnit' : 'bma.park60';
   let byUse = 0;
-  if (isOn(i, useId)) byUse = i.type === 'condo' ? units * rule(useId).value : ceilWhole(gfa / rule(useId).value);
+  // An office parks from 300 m² of work rooms (BMA ข้อ 83 (6)); floor area stands in for them (it is never less).
+  if (isOn(i, useId)) byUse = i.type === 'condo' ? units * rule(useId).value : gfa >= param(useId, 'minAreaM2') ? ceilWhole(gfa / rule(useId).value) : 0;
   const isLarge = gfa > param('bma.park120', 'areaM2') || (heightM >= param('bma.park120', 'tallM') && gfa > param('bma.park120', 'tallAreaM2'));
   const large = isOn(i, 'bma.park120') && isLarge ? ceilWhole(gfa / rule('bma.park120').value) : 0;
   return large > byUse ? { spaces: large, binding: 'bma.park120' } : { spaces: byUse, binding: useId };

@@ -9,7 +9,7 @@ import type { BuildingType, ClassLimits, EngineInput, InputProblem, Options, Rul
 import { buildEnvelope, type Envelope, type PlotGeom } from './geo/envelope';
 import { envelopeMesh, type EnvelopeMesh } from './geo/mesh';
 import { stripOf } from './geo/strip';
-import { areaM2, normalise, toLocal, type NormaliseError, type Pt, type Ring } from './geo/project';
+import { areaM2, COLLINEAR_M, normalise, toLocal, type NormaliseError, type Pt, type Ring } from './geo/project';
 import { zoneCheck, type ZoneCheck } from './site/zone';
 
 export interface AppInput {
@@ -93,9 +93,17 @@ function mapFrontage(local: Ring, edge: number | null, ring: Ring): number | nul
   const a = local[edge]!;
   const b = local[(edge + 1) % local.length]!;
   if (same(a, b)) return null;
+  // The normalised edge that holds the input edge: the same edge, or the straight side it is a piece of.
+  const on = (p: Pt, q: Pt, x: Pt) => {
+    const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy);
+    if (L === 0) return false;
+    const along = ((x[0] - p[0]) * dx + (x[1] - p[1]) * dy) / L;
+    const off = Math.abs((x[0] - p[0]) * dy - (x[1] - p[1]) * dx) / L;
+    return off <= COLLINEAR_M && along >= -COLLINEAR_M && along <= L + COLLINEAR_M;
+  };
   for (let j = 0; j < ring.length; j++) {
     const p = ring[j]!, q = ring[(j + 1) % ring.length]!;
-    if ((same(p, a) && same(q, b)) || (same(p, b) && same(q, a))) return j;
+    if (on(p, q, a) && on(p, q, b)) return j;
   }
   return null;
 }
@@ -111,7 +119,8 @@ export function compute(input: AppInput): Result {
   let frontageM: number | null = null;
   if (ring && frontageEdge !== null) {
     const a = ring[frontageEdge]!, b = ring[(frontageEdge + 1) % ring.length]!;
-    frontageM = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    // To the millimetre: the lng/lat round trip leaves 12.00 m as 11.9999999996 m, which a 12 m test would fail.
+    frontageM = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1000) / 1000;
   }
 
   // Water edges, mapped onto the normalised ring like the frontage; the road edge is never one.

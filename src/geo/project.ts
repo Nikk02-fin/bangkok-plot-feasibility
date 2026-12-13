@@ -88,5 +88,24 @@ export function normalise(input: Ring): { ring: Ring } | { error: NormaliseError
   }
   const area = signedArea(ring);
   if (Math.abs(area) < ZERO_AREA_M2) return { error: 'zero-area' };
-  return { ring: area > 0 ? ring : ring.reverse() };
+  return { ring: mergeCollinear(area > 0 ? ring : ring.reverse()) };
+}
+
+/** Corners within this distance of the straight line through their neighbours sit on it. */
+export const COLLINEAR_M = 1e-3;
+
+/**
+ * A side drawn in several straight pieces is one side of the land (MR 33 ข้อ 2 para 1 measures "one side" on the
+ * road): drop every corner that lies on the line between its neighbours, to the millimetre, heading the same way.
+ */
+function mergeCollinear(ring: Ring): Ring {
+  const out = [...ring];
+  for (let k = 0; out.length > 3 && k < out.length;) {
+    const a = out[(k + out.length - 1) % out.length]!, b = out[k]!, c = out[(k + 1) % out.length]!;
+    const ac = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    const ahead = (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) > 0;
+    if (ac > 0 && ahead && Math.abs(cross(a, b, c)) / ac <= COLLINEAR_M) out.splice(k, 1);
+    else k++;
+  }
+  return out;
 }

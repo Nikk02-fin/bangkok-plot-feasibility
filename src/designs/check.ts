@@ -3,7 +3,7 @@
 // ! to confirm (a requirement the tool cannot prove from the geometry; never shown as a pass).
 import type { AppInput, Result } from '../compute';
 import { shownPct } from '../engine/bonus';
-import { farBonus, farCapM2, openSpaceMin, parkingMin, permeableMin, skyPlaneHeightM } from '../engine/limits';
+import { farBonus, farCapM2, isOn, openSpaceMin, parkingMin, permeableMin, skyPlaneHeightM } from '../engine/limits';
 import { param, rule } from '../engine/rules';
 import { buildEnvelope } from '../geo/envelope';
 import { clip } from '../geo/clip';
@@ -48,8 +48,11 @@ export function checkDesign(d: Design, r: Result, i: AppInput): CheckItem[] {
   const above = d.floors.filter((f) => f.level > 0);
   const below = d.floors.filter((f) => f.level < 0);
   const items: CheckItem[] = [];
-  const add = (id: string, label: string, required: string, actual: string, status: CheckStatus, note?: string) =>
+  // A rule the user switched off is not checked: the design was built without it (M8 rule-off sweep).
+  const add = (id: string, label: string, required: string, actual: string, status: CheckStatus, note?: string) => {
+    if (!isOn(engine, id)) return;
     items.push({ rule: id, label, required, actual, status, clause: rule(id).clause, ...(note ? { note } : {}) });
+  };
 
   // Floor area: the zone's ratio with any rainwater bonus (Plan ข้อ 55, ข้อ 57), then the class's own cap.
   const far = rule('plan.far').value;

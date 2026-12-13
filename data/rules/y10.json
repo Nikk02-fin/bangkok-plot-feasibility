@@ -308,8 +308,11 @@
       "label": "Parking, office",
       "value": 60,
       "unit": "m2 per space",
+      "params": {
+        "minAreaM2": 300
+      },
       "display": "1 space per 60 m² of floor area",
-      "condition": "Office",
+      "condition": "Office with 300 m² of work rooms or more; applied from 300 m² of floor area, which reaches 300 m² no later (stricter)",
       "clause": "BMA ข้อ 83 (6), ข้อ 84 (6)",
       "source": "bma p. 27",
       "confidence": "high"
