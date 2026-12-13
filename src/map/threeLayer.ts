@@ -49,13 +49,18 @@ export function createThreeLayer(id: string, c: ThreeColours): ThreeLayer {
   sun.position.set(Math.sin(az) * Math.sin(pol), Math.cos(az) * Math.sin(pol), Math.cos(pol));
   scene.add(sun);
 
-  const envMat = new THREE.MeshLambertMaterial({ color: c.envelope, transparent: true, opacity: c.envelopeOpacity, depthWrite: false, side: THREE.DoubleSide });
+  // The envelope's walls lie exactly on the design's walls wherever the design is cut to the building lines: drawn
+  // at the same depth, the two fought per triangle and the tower showed white stripes. A polygon offset pulls the
+  // envelope a hair towards the eye, so it always wins on a shared face and the tint is even.
+  const envMat = new THREE.MeshLambertMaterial({ color: c.envelope, transparent: true, opacity: c.envelopeOpacity, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
   const edgeMat = new THREE.LineBasicMaterial({ color: c.envelopeEdge });
   // A space with no height rule is drawn flat at the tallest design: its top outline is dashed, so it never reads
   // as a limit (the candidate's call, 13 Dec).
   const dashMat = new THREE.LineDashedMaterial({ color: c.envelopeEdge, dashSize: 2, gapSize: 1.4 });
   let topEdges: THREE.LineSegments | null = null;
-  const designMat = new THREE.MeshLambertMaterial({ color: c.design });
+  // Flat shading: walls and caps share vertices, so averaged normals tilted every wall and each floor shaded light at
+  // one end and dark at the other, which read as stripes. Each face now takes its own normal.
+  const designMat = new THREE.MeshLambertMaterial({ color: c.design, flatShading: true });
   let envelope: THREE.Mesh | null = null;
   let edges: THREE.LineSegments | null = null;
   let designGroup: THREE.Group | null = null;

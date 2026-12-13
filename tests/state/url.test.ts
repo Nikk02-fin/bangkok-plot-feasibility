@@ -71,3 +71,16 @@ describe('the open tab in the link', () => {
     expect(read('#v=1&p=100.57,13.73;100.571,13.73;100.571,13.731&f=0&w=16&t=condo&c=auto&tab=nope').kind).toBe('bad');
   });
 });
+
+describe('the view mode in the link', () => {
+  it('2D writes m=2d and reads back; 3D writes nothing', () => {
+    const h2 = encodeHash(input, 'answer', false, '2d');
+    expect(h2).toContain('m=2d');
+    const r = readLink(h2);
+    expect(r.kind === 'ok' && r.view).toBe('2d');
+    expect(encodeHash(input)).not.toContain('m=');
+    const r3 = readLink(encodeHash(input));
+    expect(r3.kind === 'ok' && r3.view).toBe('3d');
+    expect(readLink(`${h2.replace('m=2d', 'm=3d')}`).kind).toBe('bad');
+  });
+});

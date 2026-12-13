@@ -62,7 +62,7 @@ export function hitTest(pts: XY[], p: XY): Hit {
   return best ? { kind: 'edge', i: (best as { i: number }).i } : null;
 }
 
-export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined): () => void {
+export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined, onEdgeHover?: (i: number | null) => void): () => void {
   const empty = fc([]);
   map.addSource(SRC.plot, { type: 'geojson', data: empty });
   map.addSource(SRC.edges, { type: 'geojson', data: empty });
@@ -153,6 +153,7 @@ export function attachDraw(map: MlMap, t: MapTokens, before: string | undefined)
     }
     const hit = under(e);
     setCursor(hit?.kind === 'vertex' ? 'grab' : hit ? 'pointer' : '');
+    onEdgeHover?.(hit?.kind === 'edge' ? hit.i : null);
   };
   const onDown = (e: MapMouseEvent) => {
     const hit = under(e);

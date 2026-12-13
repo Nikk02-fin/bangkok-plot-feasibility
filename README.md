@@ -5,7 +5,7 @@ Live: https://nikk02-fin.github.io/bangkok-plot-feasibility/
 Draw a plot in zone ย.10 of Bangkok (Bangkok Comprehensive Plan B.E. 2556), click the edge that faces the road, set the road width and pick condo or office. The tool answers how much can be built there:
 
 - **Answer:** the most floors and height, the sellable area and units, then floor area, floors, height, parking, open space, setbacks and the rainwater bonus. Each calculation names its inputs and where each comes from: the zone, a law, or our assumption.
-- **3D:** the space the law allows, drawn on the real street in 3D with the neighbouring buildings, the setbacks and the sky plane. Each edge is labelled with its length and setback.
+- **3D and 2D:** the space the law allows, drawn on the real street in 3D with the neighbouring buildings and the sky plane, or as a true plan view from straight above. Each edge carries its length, the way a drawing is dimensioned; the setback is drawn once, as the dashed building line with its value on it.
 - **Designs:** up to 3 buildings that fit (a tower, a podium and tower, a low-rise block), each with a pass/fail checklist against every rule and a floor-by-floor table.
 - **Rules:** every rule that applies, with its Thai clause. Rules can be switched off to see what each one costs.
 - **More:** planned road widening, canal edges, the rainwater bonus, a parking what-if, our assumptions and a land price.
@@ -23,9 +23,9 @@ npm ci
 npm run dev                    # http://localhost:5173
 npm run build                  # typecheck, then a static build into dist/
 npm run preview                # serves dist/ with its security policy: http://localhost:4173
-npm test                       # 1,265 unit tests, then 7 timing tests (Vitest)
+npm test                       # 1,267 unit tests, then 7 timing tests (Vitest)
 npx playwright install chromium
-npm run e2e                    # 58 browser tests (Playwright, its own server on port 4317)
+npm run e2e                    # 59 browser tests (Playwright, its own server on port 4317)
 npm run check                  # everything CI runs: typecheck, lint, unit, e2e, npm audit
 ```
 

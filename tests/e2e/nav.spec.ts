@@ -151,7 +151,7 @@ test('at 1280 x 720 the controls, the hint and the gesture list stay on the map,
     expect(b.x >= toolbar.x + toolbar.width || b.y >= toolbar.y + toolbar.height, `${sel} clear of the drawing card`).toBe(true);
   }
   const names = await page.getByTestId('nav').locator('button').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label') ?? ''));
-  expect(names.length).toBe(10);
+  expect(names.length).toBe(12); // 2D, 3D, zoom in and out, rotate both ways, tilt both ways, compass, reset, help, Got it
   expect(names.every((n) => n.trim().length > 0)).toBe(true);
   await page.keyboard.press('Escape');
   await expect(help).toHaveCount(0);

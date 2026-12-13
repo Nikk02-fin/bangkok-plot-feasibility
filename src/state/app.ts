@@ -10,7 +10,7 @@ import plannedRoads from '../../data/site/planned-roads.json';
 import { plannedRoadFor, type PlannedMatch, type PlannedRoad } from '../site/planned';
 import { PRESETS, type Preset } from '../site/presets';
 import { createAppStore, type AppState } from './store';
-import { encodeHash, readLink, type TabId } from './url';
+import { encodeHash, readLink, type TabId, type ViewMode } from './url';
 
 export function presetInput(p: Preset, keep?: Pick<AppInput, 'type' | 'options' | 'withinStation500m'>): AppInput {
   return {
@@ -53,6 +53,8 @@ export interface UiState {
   why: FigureId | null;
   /** The panel tab on screen (in the share link when it is not Answer). */
   tab: TabId;
+  /** The map's view: 3D, or the 2D plan view (in the share link when 2D). */
+  view: ViewMode;
   /** The printed report while it is being printed: when it was asked for, and the 3D picture (null: none). */
   report: { at: number; img: string | null } | null;
 }
@@ -60,7 +62,7 @@ export const ui = createStore<UiState>()(() => ({
   mode: 'idle', draft: [], roadEstimated: fromLink === null, presetId: fromLink === null ? first.id : null,
   modelledHeights: false, frameRequest: 1, linkNote: link.kind === 'bad', needBack: false, designId: null,
   plannedSource: link.kind === 'ok' && link.plannedTyped ? 'typed' : null, plannedMatch: null,
-  why: null, tab: link.kind === 'ok' ? link.tab : 'answer', report: null,
+  why: null, tab: link.kind === 'ok' ? link.tab : 'answer', view: link.kind === 'ok' ? link.view : '3d', report: null,
 }));
 
 /** Fly the camera back to the plot, framed, pitch 60. */
@@ -86,12 +88,12 @@ export function syncLink(): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const write = () => {
     timer = null;
-    const h = encodeHash(app.getState().input, ui.getState().tab, ui.getState().plannedSource === 'typed');
+    const h = encodeHash(app.getState().input, ui.getState().tab, ui.getState().plannedSource === 'typed', ui.getState().view);
     if (h !== location.hash) history.replaceState(null, '', h);
   };
   if (ui.getState().linkNote) write(); // an unreadable link is replaced, so a reload or a copy does not repeat it
   const unsub = app.subscribe((s, prev) => { if (s.input !== prev.input && timer === null) timer = setTimeout(write, 400); });
-  const unsubUi = ui.subscribe((s, prev) => { if ((s.tab !== prev.tab || s.plannedSource !== prev.plannedSource) && timer === null) timer = setTimeout(write, 400); });
+  const unsubUi = ui.subscribe((s, prev) => { if ((s.tab !== prev.tab || s.view !== prev.view || s.plannedSource !== prev.plannedSource) && timer === null) timer = setTimeout(write, 400); });
   return () => { unsub(); unsubUi(); if (timer) clearTimeout(timer); };
 }
 

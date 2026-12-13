@@ -124,8 +124,9 @@ export function envelopeMesh(env: Envelope, origin: [number, number], topM?: num
   return { positions: new Float32Array(pos), indices: new Uint32Array(idx), origin, ...(noSkyPlane && topM !== undefined && env.capM === null ? { flatTopM: topM } : {}) };
 }
 
-/** Gap under each floor's top, so stacked floors read as floors. */
-const SLAB_GAP_M = 0.2;
+/** Gap under each floor's top. Zero since 13 Dec: a 0.2 m gap aliased into fine stripes on a shaded wall at a grazing
+ * angle; the design now reads as one clean mass, and its floors are counted in the panel. */
+const SLAB_GAP_M = 0;
 
 /**
  * One mesh for a design's floors above ground: per floor a closed prism over its plate, from its bottom to just
@@ -134,8 +135,16 @@ const SLAB_GAP_M = 0.2;
 export function designMesh(floors: { level: number; bottomM: number; topM: number; plate: Ring[][] }[], origin: [number, number]): EnvelopeMesh {
   const pos: number[] = [];
   const idx: number[] = [];
+  // Floors with the same plate stacked one on another are drawn as one block: no seam between them to alias.
+  const blocks: { bottomM: number; topM: number; plate: Ring[][]; key: string }[] = [];
   for (const f of floors) {
     if (f.level < 1) continue;
+    const key = JSON.stringify(f.plate);
+    const last = blocks[blocks.length - 1];
+    if (last && last.key === key && Math.abs(last.topM - f.bottomM) < 1e-6) last.topM = f.topM;
+    else blocks.push({ bottomM: f.bottomM, topM: f.topM, plate: f.plate, key });
+  }
+  for (const f of blocks) {
     const z0 = f.bottomM, z1 = Math.max(z0, f.topM - SLAB_GAP_M);
     for (const poly of f.plate) {
       const flat: number[] = [];

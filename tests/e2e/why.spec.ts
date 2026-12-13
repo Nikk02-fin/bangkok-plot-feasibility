@@ -146,7 +146,10 @@ test('the sky plane switched off in the Height popover: the space goes flat, its
   await sw.uncheck();
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__feasibility!.three.stats().dashedTopSegments > 0);
-  await expect(page.locator('.plot-label-road')).toContainText(/No height rule: shown up to [\d.]+ m/);
+  // Hover the road edge: its detail names the flat top.
+  const mid = await page.evaluate(() => { const f = window.__feasibility!; const r = f.app.getState().input.ringLngLat; const a = f.screen(r[0]!), b = f.screen(r[1]!); return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; });
+  await page.mouse.move(mid.x, mid.y);
+  await expect(page.locator('.dim-detail')).toContainText(/No height rule: shown up to [\d.]+ m/);
   await expect(page.locator('[data-row="Height"] .row-calc')).toContainText('With the sky plane switched off, there is no height rule.');
   await expect(page).toHaveURL(/off=bma\.skyplane/);
 });

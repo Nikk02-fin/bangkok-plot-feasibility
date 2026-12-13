@@ -9,9 +9,11 @@ import type { MapTokens } from '../ui/tokens';
 import { BASEMAP_SOURCE, basemapStyle, dataUrl, registerPmtiles } from './basemap';
 import { attachDraw } from './draw';
 import { needsBack, PIN_BELOW_ZOOM, pinAt } from './finder';
-import { attachLabelPills } from './labelPills';
-import { plotLabels } from './labels';
-import { RESET_BEARING, RESET_PITCH } from './nav';
+import { attachDims } from './dims';
+import { NO_DIMS, plotDims } from './labels';
+import { PITCH_MAX, RESET_BEARING, RESET_PITCH } from './nav';
+import { toLngLat } from '../compute';
+import { areaM2 } from '../geo/project';
 import { NavControls } from './NavControls';
 import { registerMap } from './snapshot';
 import { designMesh } from '../geo/mesh';
@@ -141,6 +143,11 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         filter: ['all', building, ['!=', ['get', 'height_source'], 'estimate']] as never,
         paint: { 'fill-extrusion-color': t.measured, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': t.measuredOpacity, 'fill-extrusion-vertical-gradient': true },
       }, firstLabel);
+      // The 2D plan view: the same buildings as flat footprints.
+      map.addLayer({
+        id: 'site-flat', type: 'fill', source: SITE_SOURCE, filter: building as never, layout: { visibility: 'none' },
+        paint: { 'fill-color': t.measured, 'fill-opacity': 0.9, 'fill-outline-color': t.estimated },
+      }, firstLabel);
       // The planned road strip: closed to building (Plan ข้อ 45).
       map.addSource('plan-strip', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({ id: 'plan-strip-fill', type: 'fill', source: 'plan-strip', paint: { 'fill-color': '#a15c00', 'fill-opacity': 0.22 } }, firstLabel);
@@ -155,17 +162,27 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
       cleanups.push(app.subscribe(showStrip));
       showStrip();
       map.addLayer(three); // the subject draws over the labels; context massing stays under them
-      // The app's own labels on the 3D: pills over everything, upright to the viewer (DESIGN.md).
-      const pills = attachLabelPills(map, () => (ui.getState().mode === 'drawing' ? [] : app.getState().input.ringLngLat));
-      cleanups.push(pills.destroy);
+      // 2D: the design picked, as its footprint (under the building line and the plot's own lines).
+      map.addSource('design-footprint', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({ id: 'design-footprint', type: 'fill', source: 'design-footprint', layout: { visibility: 'none' }, paint: { 'fill-color': t.envelope, 'fill-opacity': 0.5 } });
+      // The building line: where the allowed space meets the ground, dashed, in both views.
+      map.addSource('building-line', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({ id: 'building-line', type: 'line', source: 'building-line', paint: { 'line-color': t.envelopeEdge, 'line-width': 1.5, 'line-dasharray': [3, 2] } });
+      // Dimensions along the edges and the setback written once (labels.ts, dims.ts).
+      const dims = attachDims(map);
+      cleanups.push(dims.destroy);
       const showLabels = () => {
         const { result, input } = app.getState();
         const { mode, designId } = ui.getState();
         const picked = result.designs.find((x) => x.id === designId) ?? result.designs[0];
-        const data = mode === 'drawing' ? { type: 'FeatureCollection' as const, features: [] } : plotLabels(result, input, picked?.sizeClass);
-        pills.set(data);
+        const d = mode === 'drawing' ? NO_DIMS : plotDims(result, input, picked?.sizeClass);
+        dims.set(d);
+        (map.getSource('building-line') as maplibregl.GeoJSONSource).setData({
+          type: 'FeatureCollection',
+          features: (d.buildingLine?.rings ?? []).map((r) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [...r, r[0]!] } })),
+        });
       };
-      cleanups.push(attachDraw(map, t, firstLabel));
+      cleanups.push(attachDraw(map, t, firstLabel, dims.hoverEdge));
 
       // Envelope: a new mesh per result. Hidden while a new outline is being drawn.
       let shown: EnvelopeMesh | null | undefined;
@@ -190,6 +207,7 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         const keep = ['!', ['in', ['get', 'i'], ['literal', ids]]];
         map.setFilter('site-estimated', ['all', building, ['==', ['get', 'height_source'], 'estimate'], keep] as never);
         map.setFilter('site-measured', ['all', building, ['!=', ['get', 'height_source'], 'estimate'], keep] as never);
+        map.setFilter('site-flat', ['all', building, keep] as never);
       };
       const frame = (duration: number, bearing = map.getBearing()) => {
         const ring = app.getState().input.ringLngLat;
@@ -200,12 +218,12 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         const { clientWidth: w, clientHeight: h } = map.getContainer();
         const cam = map.cameraForBounds([[a, b], [c, d]], {
           padding: { top: Math.round(h * framing.headroom), bottom: Math.round(h * 0.14) + framing.bottomPx, left: Math.round(w * 0.3), right: Math.round(w * 0.18) },
-          pitch: RESET_PITCH, bearing, maxZoom: 17.6,
+          pitch: ui.getState().view === '2d' ? 0 : RESET_PITCH, bearing, maxZoom: 17.6,
         });
         if (!cam) return;
         const top = envelopeTopM(app.getState().result.mesh);
         const zoom = (cam.zoom ?? 16) - (top > TALL_M ? Math.log2(top / TALL_M) * 0.4 : 0);
-        const target = { center: cam.center, zoom, pitch: RESET_PITCH, bearing };
+        const target = { center: cam.center, zoom, pitch: ui.getState().view === '2d' ? 0 : RESET_PITCH, bearing };
         // Reduced motion: the camera cuts to the plot instead of flying (the state change is the same).
         const still = duration === 0 || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
         if (still) map.jumpTo(target); else map.flyTo({ ...target, duration, essential: true });
@@ -242,6 +260,13 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         if (d === designShown) return;
         designShown = d;
         three.setDesign(d && result.origin ? [designMesh(d.floors, result.origin)] : null);
+        // Its footprint for the 2D view: the largest floor above ground.
+        const above = d ? d.floors.filter((f) => f.level > 0) : [];
+        const plate = above.length && result.origin ? above.reduce((x, y) => (areaM2(y.plate) > areaM2(x.plate) ? y : x)).plate : [];
+        (map.getSource('design-footprint') as maplibregl.GeoJSONSource).setData({
+          type: 'FeatureCollection',
+          features: plate.map((poly) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: poly.map((r) => { const ll = toLngLat(r, result.origin!); return [...ll, ll[0]!]; }) } })),
+        });
       };
       const onResult = (s: AppState, prev: AppState) => {
         if (s.result !== prev.result) { showEnvelope(); clearUnderPlot(); showDesign(); showLabels(); }
@@ -253,12 +278,32 @@ export function MapView({ tokens, onSiteError }: { tokens: MapTokens; onSiteErro
         if (s.frameRequest !== prev.frameRequest) frame(1200);
         if (s.modelledHeights !== prev.modelledHeights) map.setPaintProperty('site-estimated', 'fill-extrusion-height', s.modelledHeights ? HEIGHT_MODELLED : HEIGHT_DEFAULT);
       };
-      cleanups.push(app.subscribe(onResult), ui.subscribe(onUi));
+      // 2D / 3D (candidate's call, 13 Dec). 2D is a true plan view: pitch 0 and the pitch locked at 0, so no gesture,
+      // key or button can tilt it (rotation still works); buildings and the design lie flat, the envelope is hidden.
+      // 3D brings back the last 3D camera.
+      let last3d: maplibregl.CameraOptions | null = null;
+      const applyView = (view: '2d' | '3d') => {
+        const flat = view === '2d';
+        for (const id of ['site-estimated', 'site-measured', three.id]) map.setLayoutProperty(id, 'visibility', flat ? 'none' : 'visible');
+        for (const id of ['site-flat', 'design-footprint']) map.setLayoutProperty(id, 'visibility', flat ? 'visible' : 'none');
+        if (flat) {
+          if (map.getMaxPitch() > 0) last3d = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+          map.stop();
+          map.setMaxPitch(0);
+        } else {
+          map.setMaxPitch(PITCH_MAX);
+          if (last3d) map.jumpTo(last3d); else frame(0);
+        }
+        map.getContainer().classList.toggle('is-plan', flat);
+      };
+      const onView = (s: UiState, prev: UiState) => { if (s.view !== prev.view) applyView(s.view); };
+      cleanups.push(app.subscribe(onResult), ui.subscribe(onUi), ui.subscribe(onView));
       resetRef.current = () => frame(900, RESET_BEARING);
       showEnvelope();
       showDesign();
       showLabels();
       frame(0);
+      if (ui.getState().view === '2d') applyView('2d'); // a 2D link: the framed 3D camera is kept for the way back
       updateFinder();
 
       fetch(dataUrl('site.geojson'))

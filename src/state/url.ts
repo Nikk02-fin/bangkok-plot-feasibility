@@ -3,7 +3,7 @@
 //   s=1 (within 500 m of a station)  and the options that differ from the defaults: pk, ff, off (rules
 //   switched off), pb, op, rt (rainwater retention m³), sp (strip in plot area); pw (planned road width);
 //   wt (water edges: 2w,3n); rf (rooftop m); the sale assumptions the user set: eh and el (sellable % of gross,
-//   high-rise and low-rise), au (unit m2); lp (land price, baht per sq wah); tab (the open panel tab when it is not
+//   high-rise and low-rise), au (unit m2); lp (land price, baht per sq wah); m (2d: the plan view); tab (the open panel tab when it is not
 //   Answer: designs, rules or more).
 // readLink parses with a schema and never throws. Anything it cannot read in full is 'bad': the app then
 // shows the example plot with a note. A link is never half-applied.
@@ -46,17 +46,20 @@ const LinkSchema = z.strictObject({
   rf: z.optional(z.number().check(z.gte(0), z.lte(12))),
   au: z.optional(z.number().check(z.gte(10), z.lte(1000))),
   tab: z.optional(z.enum(['designs', 'rules', 'more'])),
+  m: z.optional(z.literal('2d')),
 });
 
 export const TABS = ['answer', 'designs', 'rules', 'more'] as const;
 export type TabId = (typeof TABS)[number];
+/** The map's view: the 3D model, or a true plan view from straight above. */
+export type ViewMode = '3d' | '2d';
 
 /** plannedTyped: the link fixes the planned width (a number, or "none" for "No planned road"), so the preset does not refill it. */
-export type LinkRead = { kind: 'none' } | { kind: 'ok'; input: AppInput; tab: TabId; plannedTyped: boolean } | { kind: 'bad' };
+export type LinkRead = { kind: 'none' } | { kind: 'ok'; input: AppInput; tab: TabId; plannedTyped: boolean; view: ViewMode } | { kind: 'bad' };
 
 const coord = (n: number) => String(Number(n.toFixed(7)));
 
-export function encodeHash(i: AppInput, tab: TabId = 'answer', plannedTyped = false): string {
+export function encodeHash(i: AppInput, tab: TabId = 'answer', plannedTyped = false, view: ViewMode = '3d'): string {
   const q = new URLSearchParams();
   q.set('v', VERSION);
   q.set('p', i.ringLngLat.map(([lng, lat]) => `${coord(lng)},${coord(lat)}`).join(';'));
@@ -82,6 +85,7 @@ export function encodeHash(i: AppInput, tab: TabId = 'answer', plannedTyped = fa
   if (i.sale?.avgUnitM2 !== undefined) q.set('au', String(i.sale.avgUnitM2));
   if (i.landPriceBahtPerSqWah !== undefined && i.landPriceBahtPerSqWah !== null) q.set('lp', String(i.landPriceBahtPerSqWah));
   if (tab !== 'answer') q.set('tab', tab);
+  if (view === '2d') q.set('m', '2d');
   return `#${q.toString().replaceAll('%2C', ',').replaceAll('%3B', ';')}`;
 }
 
@@ -115,6 +119,7 @@ export function readLink(hash: string): LinkRead {
     return {
       kind: 'ok',
       tab: l.tab ?? 'answer',
+      view: l.m ?? '3d',
       plannedTyped: l.pw !== undefined,
       input: {
         ringLngLat: l.p.map(([lng, lat]) => [lng, lat]),

@@ -2,7 +2,7 @@
 // first-time client is never stuck at one angle. Every MapLibre gesture and key stays as it was.
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { app } from '../state/app';
+import { app, ui, useUi } from '../state/app';
 import {
   GESTURES, HINT_KEY, HOLD_DELAY_MS, HOLD_EVERY_MS, PITCH_MAX, PITCH_MIN, ROTATE_STEP_DEG, TILT_STEP_DEG, ZOOM_STEP,
   hintFor, nextBearing, nextPitch, platformOf, wrapBearing, type Platform,
@@ -56,6 +56,8 @@ export function NavControls({ map, onReset }: { map: MapLibreMap; onReset(): voi
   const [hint, setHint] = useState(() => !readSeen());
   const [help, setHelp] = useState(false);
   const [cam, setCam] = useState(() => ({ bearing: Math.round(map.getBearing()), pitch: map.getPitch(), zoom: map.getZoom() }));
+  const view = useUi((s) => s.view);
+  const plan = view === '2d';
   const needle = useRef<SVGGElement>(null);
   const helpBtn = useRef<HTMLButtonElement>(null);
   const helpBox = useRef<HTMLDialogElement>(null);
@@ -121,6 +123,7 @@ export function NavControls({ map, onReset }: { map: MapLibreMap; onReset(): voi
 
   const rotate = (dir: 1 | -1) => () => { seen(); step({ bearing: nextBearing(current().bearing, dir) }); return true; };
   const tilt = (dir: 1 | -1) => () => {
+    if (ui.getState().view === '2d') return false; // the plan view stays flat
     const from = current().pitch;
     const to = nextPitch(from, dir);
     if (to === from) return false;
@@ -145,6 +148,11 @@ export function NavControls({ map, onReset }: { map: MapLibreMap; onReset(): voi
       <div className="nav-anchor">
       <fieldset className="nav-pad">
         <legend className="sr-only">Map view</legend>
+        <fieldset className="nav-view">
+          <legend className="sr-only">2D plan or 3D view</legend>
+          <button type="button" className="nav-view-btn" aria-label="2D plan view" aria-pressed={plan} title="2D plan view, from straight above" onClick={() => ui.setState({ view: '2d' })}>2D</button>
+          <button type="button" className="nav-view-btn" aria-label="3D view" aria-pressed={!plan} title="3D view" onClick={() => ui.setState({ view: '3d' })}>3D</button>
+        </fieldset>
         <button type="button" className="nav-btn" aria-label="Zoom in" title="Zoom in" aria-disabled={cam.zoom >= map.getMaxZoom() || undefined} onClick={zoom(1)}>
           <Icon d="M8 3.5v9M3.5 8h9" />
         </button>
@@ -157,10 +165,10 @@ export function NavControls({ map, onReset }: { map: MapLibreMap; onReset(): voi
         <HoldButton label={`Rotate right ${ROTATE_STEP_DEG}°`} onStep={rotate(1)} off={false}>
           <Icon d="M12.5 6.5A5 5 0 1 0 12.7 10M12.5 2.8v3.7H8.8" />
         </HoldButton>
-        <HoldButton label={`Tilt up ${TILT_STEP_DEG}°, toward the horizon`} onStep={tilt(1)} off={atTop}>
+        <HoldButton label={`Tilt up ${TILT_STEP_DEG}°, toward the horizon`} onStep={tilt(1)} off={atTop || plan}>
           <Icon d="M2 13.5h12M4.5 13.5 7 9.5h2l2.5 4M8 7.5V2.5M5.8 4.7 8 2.5l2.2 2.2" />
         </HoldButton>
-        <HoldButton label={`Tilt down ${TILT_STEP_DEG}°, toward a top-down view`} onStep={tilt(-1)} off={atFlat}>
+        <HoldButton label={`Tilt down ${TILT_STEP_DEG}°, toward a top-down view`} onStep={tilt(-1)} off={atFlat || plan}>
           <Icon d="M3 9.5h10v4H3zM8 2.5v5M5.8 5.3 8 7.5l2.2-2.2" />
         </HoldButton>
         <button type="button" className="nav-btn nav-compass" aria-label={`Face north (the view faces ${heading}°)`} title={`Face north (now ${heading}°)`}

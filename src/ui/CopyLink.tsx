@@ -5,7 +5,7 @@ import { app, ui } from '../state/app';
 import { encodeHash } from '../state/url';
 
 export function shareUrl(): string {
-  return `${location.origin}${location.pathname}${encodeHash(app.getState().input, ui.getState().tab, ui.getState().plannedSource === 'typed')}`;
+  return `${location.origin}${location.pathname}${encodeHash(app.getState().input, ui.getState().tab, ui.getState().plannedSource === 'typed', ui.getState().view)}`;
 }
 
 export function CopyLink() {
