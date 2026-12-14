@@ -5,7 +5,6 @@ Session `5fb07759-d5b0-46c6-acfe-f8165b4a88a3`, 12 Dec 21:50 IST to 12 Dec 22:33
 ---
 ## User · 12 Dec 21:50 IST
 
-<pasted_content id="3e2c">
 research only, no code. working dir ~/Desktop/GM.assignment. i'm building a bangkok plot feasibility tool for zone ย.10, brief in docs/brief.md. i want an independent check of the rules, done blind.
 
 1. don't open docs/research/rules.md yet. from the thai primary sources only (bangkok comprehensive plan B.E. 2556, ministerial regulations 33 and 55, the bangkok building control ordinance), write your own table for a condo in ย.10: FAR, open space, setbacks, sky plane, high-rise and extra-large thresholds, road width rules, parking. source + clause for each
@@ -14,7 +13,6 @@ research only, no code. working dir ~/Desktop/GM.assignment. i'm building a bang
 4. write it to docs/research/followup-recheck.md. don't touch any other file, don't commit
 
 flag anything you're not sure of instead of guessing. tavily is set up.
-</pasted_content id="3e2c">
 
 ## Claude · 12 Dec 21:52 IST
 
@@ -1644,14 +1642,12 @@ WHAT ABOUT RESEARCH 2
 
 ## User · 12 Dec 22:16 IST
 
-<pasted_content id="3e2c">
 good work, the numbers held. three you left open, 30 min max:
 1. inside bangkok, when MR 55 and the bangkok building ordinance disagree, which one governs. find the rule that decides it, or a court ruling or BMA statement, and quote it
 2. parking floors and FAR: try the BMA regulation again, or another primary text that settles it either way
 3. the bangkok ordinance's opening setback: per storey or the whole wall. quote the wording
 
 add it as part 4 of docs/research/followup-recheck.md. no other file, don't commit. if it's still unclear after 30 min, say so and stop.
-</pasted_content id="3e2c">
 
 ## Claude · 12 Dec 22:16 IST
 
